@@ -245,13 +245,6 @@ body {
 .topbar-date { font-size:12px; color:var(--muted); }
 .topbar-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
 
-/* Mobile floating save bar */
-.mobile-save-bar {
-  display:none; position:fixed;
-  left:0; right:0; bottom:68px; z-index:190;
-  padding:8px 14px;
-  background:linear-gradient(to top, var(--bg) 60%, transparent);
-}
 
 /* ===== TABLET (768px–900px): sidebar estreita visível ===== */
 @media(min-width:768px) and (max-width:900px) {
@@ -273,7 +266,6 @@ body {
   .hamburger { display:none; }
   .topbar { padding:12px 16px; padding-top:max(48px, calc(env(safe-area-inset-top,20px) + 12px)); }
   .topbar-title { font-size:17px; }
-  .mobile-save-bar { display:block; bottom:8px; }
   .content { padding:16px; padding-bottom:100px; }
   .grid-4 { grid-template-columns:1fr 1fr; }
 }
@@ -282,9 +274,7 @@ body {
   .topbar { padding:12px 14px; padding-top:max(48px, calc(env(safe-area-inset-top,20px) + 12px)); }
   .topbar-title { font-size:16px; }
   .topbar-date { font-size:11px; }
-  .topbar-save-btn { display:none !important; }
   #viewing-client-badge { display:none !important; }
-  .mobile-save-bar { display:block; }
 }
 
 /* ===== LOGIN MOBILE ===== */
@@ -1019,151 +1009,325 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 </style>
 <style id="sp-skin">
 /* ==========================================================================
-   STAYPERFIT — sistema retangular minimalista
-   Cantos retos, linhas de 1px, sem sombras, sem emojis na navegação,
-   hierarquia só por tipografia (DM Mono nas etiquetas, Bebas nos números).
-   Cor de marca: --accent (Admin → Personalizar). Padrão = carmesim do logo.
+   STAYPERFIT — visual tipo app de personal training (Hevy / Trainerize / TrueCoach)
+   Escuro, cartões arredondados com elevação subtil, números grandes,
+   barra de separadores fixa no telemóvel. Cor de marca: --accent (Admin → Personalizar).
    ========================================================================== */
 :root{
-  --bg:#09090a;
-  --surface:#09090a;           /* mesma cor do fundo: estrutura só por linhas */
-  --surface2:#111113;
-  --surface3:#19191c;
-  --border:#232326;
-  --text:#f4f4f5;
-  --muted:#85858c;
+  --bg:#0a0a0c;
+  --surface:#141417;
+  --surface2:#1b1b1f;
+  --surface3:#26262c;
+  --border:#26262b;
+  --border-strong:#34343b;
+  --text:#f5f5f7;
+  --muted:#8d8d96;
   --accent:#e8213f;
-  --accent2:#85858c;
-  --card-radius:0px;
-  --r:2px;
+  --accent2:#b9b9c2;
+  --success:#30d158;
+  --warning:#ff9f0a;
+  --danger:#ff453a;
+  --info:#64a8ff;
+  --card-radius:18px;
+  --r:12px;
+  --r-sm:10px;
+  --nav-h:62px;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+  --safe-t:env(safe-area-inset-top, 0px);
   --mono:'DM Mono',ui-monospace,monospace;
 }
-body{background:var(--bg);-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
-/* Cantos retos em toda a app (exceto círculos e interruptores) */
-.card,.stat-card,.client-card,.exercise-card,.rotina-card,.client-detail-header,.modal,.login-box,
-.btn,.login-btn,input,select,textarea,.search-bar,.tabs,.tab,.client-detail-tabs,.client-detail-tab,
-.macro-day-tabs,.macro-day-tab,.day-pill,.nav-item,.sidebar-user,.sidebar-logout,.status-badge,
-.role-badge,.demo-role,.semana-badge,.food-tag,.tip-badge,.progress-bar,.progress-fill,.modal-close,
-.mobile-nav-item,.perm-item,.q-item,.suppl-item,.set-row,.active-set-row,.done-btn,.workout-finish-btn,
-.rotina-start-btn,.client-avatar,.client-detail-avatar,.logo-pro,.demo-hint,.login-error,.plan-notes-card,
-.progress-chart-box,.stat-card-admin-edit{border-radius:var(--r)!important}
-[style*="border-radius"]:not([style*="50%"]):not([style*="border-radius:100"]):not([style*="border-radius: 100"]){border-radius:var(--r)!important}
-.toggle-slider,.toggle-slider::before{border-radius:0!important}
+/* ---------- App shell: só o conteúdo faz scroll, as barras ficam fixas ---------- */
+body.app-open{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body.app-open .app{height:100%;min-height:0}
+body.app-open .main{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.mobile-nav{display:none!important}
+body.app-open .mobile-nav{display:none!important}
 
-/* Tipografia */
-.topbar-title{font-size:18px;letter-spacing:.14em;text-transform:uppercase}
-.section-title{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
-  padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:16px}
-.modal-title{letter-spacing:.14em;text-transform:uppercase;font-size:16px}
-.stat-label,.card-title,.nav-label,thead th,label,.form-group label,.login-sub,.logo-sub,.topbar-date,.demo-hint-title{
-  font-family:var(--mono)!important;font-size:10px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.stat-val{font-size:34px;letter-spacing:.01em}
+/* ---------- Tipografia ---------- */
+.topbar-title{font-family:'DM Sans',sans-serif;font-size:20px;font-weight:700;letter-spacing:-.01em;text-transform:none}
+.topbar-date{font-family:'DM Sans',sans-serif!important;font-size:12px;letter-spacing:0;text-transform:capitalize;color:var(--muted)}
+.section-title{font-family:'DM Sans',sans-serif;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--text);margin-bottom:14px}
+.modal-title{font-family:'DM Sans',sans-serif;font-size:19px;font-weight:700;letter-spacing:-.01em;text-transform:none}
+.stat-label,.card-title,.nav-label,thead th,label,.form-group label,.login-sub,.logo-sub,.demo-hint-title{
+  font-family:'DM Sans',sans-serif!important;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card-title{font-size:12px;letter-spacing:.05em}
+.stat-val{font-size:36px;letter-spacing:.01em}
 
-/* Cartões: sem fundo, só linha */
-.card,.stat-card,.client-card,.exercise-card,.rotina-card,.client-detail-header,.progress-chart-box,.plan-notes-card{
-  background:transparent;border:1px solid var(--border);box-shadow:none;transition:border-color .15s}
-.card:hover,.stat-card:hover,.client-card:hover,.rotina-card:hover{border-color:#44444a;transform:none;box-shadow:none}
-.stat-card .accent-line{height:2px;width:100%;left:0;right:0;background:var(--accent)}
+/* ---------- Superfícies ---------- */
+.card,.stat-card,.client-card,.rotina-card,.client-detail-header,.progress-chart-box,.plan-notes-card,.active-ex-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+.card{padding:18px}
+.card:hover,.stat-card:hover{border-color:var(--border)}
+.client-card:hover,.rotina-card:hover{border-color:var(--border-strong);transform:none;box-shadow:none}
+.card-header{border-bottom:0;padding-bottom:0;margin-bottom:14px}
+.stat-card{padding:16px 16px 14px}
+.stat-card .accent-line{display:none}
 .stat-icon,.stat-card .stat-icon{display:none}
-.card-header{border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px}
-.client-avatar,.client-detail-avatar{background:var(--accent);color:var(--accent-text,#fff)}
+.exercise-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px}
+.client-avatar,.client-detail-avatar{background:color-mix(in srgb,var(--accent) 18%,var(--surface2));color:var(--accent);border-radius:50%!important}
+.plan-notes-card{border-left:3px solid var(--warning)}
 
-/* Login */
+/* ---------- Login ---------- */
 #login-screen::before,#login-screen::after{display:none}
-.login-box{background:transparent;border:1px solid var(--border);box-shadow:none;padding:44px 40px;max-width:400px}
-.login-title{font-size:13px;font-family:var(--mono);letter-spacing:.2em;text-transform:uppercase;font-weight:400;color:var(--muted)}
-.login-btn{background:var(--accent);color:var(--accent-text,#fff);text-transform:uppercase;letter-spacing:.18em;font-size:12px}
+#login-screen{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--accent) 10%,transparent) 0%,transparent 60%),var(--bg)}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:40px 32px;max-width:400px}
+.login-title{font-family:'DM Sans',sans-serif;font-size:20px;font-weight:700;color:var(--text);text-align:center}
+.login-btn{background:var(--accent);color:var(--accent-text,#fff);border-radius:14px;font-size:15px;font-weight:700;padding:15px;letter-spacing:.01em}
 .login-btn:hover{transform:none;background:var(--accent-hover,var(--accent))}
 
-/* Campos */
-input,select,textarea,.form-group input,.search-bar{background:var(--surface2);border:1px solid var(--border)}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:none}
+/* ---------- Campos ---------- */
+input,select,textarea,.form-group input{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px}
+.search-bar{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:11px 14px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 .search-bar:focus-within{border-color:var(--accent)}
+.search-bar input:focus{box-shadow:none}
 
-/* Botões */
-.btn{text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:600;padding:10px 16px;transition:background .15s,border-color .15s,color .15s}
+/* ---------- Botões ---------- */
+.btn{border-radius:var(--r);font-size:13px;font-weight:600;padding:10px 16px;letter-spacing:0;text-transform:none;transition:background .15s,border-color .15s,color .15s,transform .1s}
+.btn:active{transform:scale(.97)}
 .btn-accent{background:var(--accent);color:var(--accent-text,#fff)}
 .btn-accent:hover{background:var(--accent-hover,var(--accent));transform:none}
-.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
-.btn-ghost:hover{border-color:var(--text);color:var(--text)}
-.btn-sm{padding:6px 11px}
+.btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--border-strong);color:var(--text)}
+.btn-danger{background:color-mix(in srgb,var(--danger) 12%,transparent);border:1px solid color-mix(in srgb,var(--danger) 25%,transparent);color:var(--danger)}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:var(--r-sm)}
 
-/* Menu lateral: lista de texto, sem emojis */
-.sidebar{background:var(--bg);border-right:1px solid var(--border);width:224px}
-.main{margin-left:224px}
-.sidebar-logo{padding:22px 22px 20px;border-bottom:1px solid var(--border)}
-.logo-pro{background:transparent;color:var(--accent);border:1px solid var(--accent);font-family:var(--mono);letter-spacing:.14em}
-.nav{padding:14px 0}
-.nav-section{margin-bottom:18px}
-.nav-label{padding:0 22px;margin-bottom:6px;color:#55555c}
-.nav-item{position:relative;padding:9px 22px;font-size:13px;font-weight:400;color:var(--muted);background:none}
+/* ---------- Estado de gravação automática ---------- */
+.save-status{font-size:12px;font-weight:600;color:var(--muted);opacity:0;transition:opacity .2s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.save-status.saving,.save-status.saved{opacity:1}
+.save-status.saving::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--warning);animation:spPulse 1s ease-in-out infinite}
+.save-status.saved{color:var(--success)}
+.save-status.saved::before{content:'✓';font-weight:700}
+@keyframes spPulse{50%{opacity:.3}}
+.autosave-hint{font-size:12px;color:var(--muted);margin-top:12px}
+
+/* ---------- Menu lateral (desktop) ---------- */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);width:240px}
+.main{margin-left:240px}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:0}
+.logo-pro{border-radius:6px}
+.nav{padding:6px 10px}
+.nav-section{margin-bottom:14px}
+.nav-label{padding:0 12px;margin-bottom:6px;font-size:10.5px;color:#5c5c64}
+.nav-item{padding:10px 12px;border-radius:12px;font-size:14px;font-weight:500;color:var(--muted);margin-bottom:2px}
 .nav-item:hover{background:var(--surface2);color:var(--text)}
-.nav-item.active{background:var(--surface2);color:var(--text)}
-.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
-.nav-item .icon{display:none}
-.sidebar-user{margin:0;border:0;border-top:1px solid var(--border);background:transparent;padding:16px 22px}
-.sidebar-logout{border:1px solid var(--border);text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-family:var(--mono)}
-.sidebar-logout:hover{border-color:var(--accent);color:var(--accent)}
+.nav-item.active{color:var(--text)}
+.nav-item .icon{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;color:var(--muted)}
+.nav-item .icon svg{width:20px;height:20px}
+.nav-item:hover .icon{color:var(--text)}
+.sidebar-user{margin:0 10px 12px;border:1px solid var(--border);background:var(--surface2);border-radius:16px;padding:14px}
+.sidebar-logout{border-radius:10px;font-size:12px}
+.sidebar-logout:hover{border-color:var(--danger);color:var(--danger)}
 
-/* Topbar */
-.topbar{background:var(--bg);border-bottom:1px solid var(--border)}
-.content{padding:28px}
+/* ---------- Barra superior ---------- */
+.topbar{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid var(--border);padding:14px 28px}
+.content{padding:24px 28px 48px}
 
-/* Tabs / dias */
-.tabs,.client-detail-tabs,.macro-day-tabs{background:transparent;border:1px solid var(--border);padding:0;gap:0}
-.tab,.client-detail-tab,.macro-day-tab{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-right:1px solid var(--border)}
-.tab:last-child,.client-detail-tab:last-child,.macro-day-tab:last-child{border-right:0}
-.tab.active,.client-detail-tab.active,.macro-day-tab.active{background:var(--accent);color:var(--accent-text,#fff);box-shadow:none}
-.day-pill{background:transparent}
-.day-pill.treino{background:transparent;border-color:var(--accent)}
-.day-pill.descanso{background:transparent;border-color:var(--border)}
+/* ---------- Separadores segmentados ---------- */
+.tabs,.client-detail-tabs,.macro-day-tabs{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:4px;gap:4px}
+.tab,.client-detail-tab,.macro-day-tab{border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);border:0;background:transparent;padding:9px 12px}
+.macro-day-tab{font-size:12px;padding:7px 12px}
+.tab.active,.client-detail-tab.active,.macro-day-tab.active{background:var(--surface3);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.client-detail-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.client-detail-tabs::-webkit-scrollbar{display:none}
+.client-detail-tab{flex:0 0 auto;min-width:auto}
+
+/* ---------- Dias da semana ---------- */
+.day-pill{border-radius:12px;background:var(--surface2);border:1px solid var(--border);padding:10px 4px}
+.day-pill.descanso{background:var(--surface2)}
 .day-pill.descanso .day-type{color:var(--muted)}
 
-/* Progresso e anéis */
-.progress-bar{height:3px;background:var(--surface3)}
+/* ---------- Progresso e anéis ---------- */
+.progress-bar{height:6px;border-radius:6px;background:var(--surface3)}
+.progress-fill{border-radius:6px}
 .fill-purple{background:var(--text)}
 .fill-orange{background:var(--muted)}
-.ring-fill[stroke="#7b5ea7"]{stroke:#f4f4f5!important}
-.ring-fill[stroke="#ffa502"]{stroke:#6a6a72!important}
-.ring-fill{stroke-linecap:butt;stroke-width:5}
-.ring-bg{stroke-width:5}
+.ring-fill[stroke="#7b5ea7"]{stroke:#f5f5f7!important}
+.ring-fill[stroke="#ffa502"]{stroke:#6e6e78!important}
+.ring-fill{stroke-linecap:round;stroke-width:7}
+.ring-bg{stroke-width:7;stroke:var(--surface3)}
 .macro-ring .ring-label{color:var(--text)!important}
 
-/* Tabelas */
-table{border-collapse:collapse}
-thead th{border-bottom:1px solid var(--text);padding:10px 11px}
+/* ---------- Tabelas ---------- */
+.card table{font-variant-numeric:tabular-nums}
+thead th{border-bottom:1px solid var(--border);padding:10px 11px}
 tbody td{border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:var(--surface2)}
 
-/* Modais */
-.modal-overlay{background:rgba(0,0,0,.82);backdrop-filter:none}
-.modal{background:var(--bg);border:1px solid #3a3a40;box-shadow:none;transform:none}
-.modal-close:hover{background:var(--surface2);transform:none}
+/* ---------- Modais (folha inferior no telemóvel) ---------- */
+.modal-overlay{z-index:450;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal{background:var(--surface);border:1px solid var(--border-strong);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal-close{width:32px;height:32px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:14px;top:16px;right:16px}
 
-/* Distintivos */
-.role-badge.admin,.demo-role.admin,.status-badge.success{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-.role-badge.client,.demo-role.client{background:transparent;color:var(--muted);border:1px solid var(--border)}
-.status-badge,.role-badge,.semana-badge,.tip-badge,.food-tag{font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;font-size:9.5px}
+/* ---------- Distintivos ---------- */
+.status-badge,.role-badge,.semana-badge,.food-tag,.demo-role{border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.01em;text-transform:none}
+.status-badge.success{background:color-mix(in srgb,var(--success) 14%,transparent);color:var(--success)}
+.status-badge.danger{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.role-badge.admin,.demo-role.admin{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border:0}
+.role-badge.client,.demo-role.client{background:var(--surface3);color:var(--muted);border:0}
+.semana-badge{background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);color:var(--accent);padding:7px 14px}
 
-/* Interruptor retangular */
-.toggle{width:34px;height:18px}
-.toggle-slider{background:var(--surface3);border:1px solid var(--border)}
-.toggle-slider::before{width:12px;height:12px;left:2px;bottom:2px;background:var(--muted)}
-.toggle input:checked + .toggle-slider{background:transparent;border-color:var(--accent)}
-.toggle input:checked + .toggle-slider::before{transform:translateX(16px);background:var(--accent)}
+/* ---------- Interruptor estilo iOS ---------- */
+.toggle{width:46px;height:28px}
+.toggle-slider{background:var(--surface3);border:0;border-radius:999px!important}
+.toggle-slider::before{width:22px;height:22px;left:3px;bottom:3px;background:#fff;border-radius:50%!important;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.toggle input:checked + .toggle-slider{background:var(--success)!important}
+.toggle input:checked + .toggle-slider::before{transform:translateX(18px);background:#fff!important}
+.perm-item{border-radius:14px;background:var(--surface2)}
 
-/* Navegação móvel: mantém ícones (precisa deles), mas reta */
-.mobile-nav{background:var(--bg)!important;border-top:1px solid var(--border)!important;backdrop-filter:none}
-.mobile-nav-item.active{background:transparent;color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+/* ---------- Rotinas (lista de treinos do cliente) ---------- */
+.rotina-card{padding:16px;gap:14px}
+.rotina-card-day{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+.rotina-card-name{font-family:'DM Sans',sans-serif;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.rotina-card-meta{font-size:12px}
+.rotina-card.rest-day{opacity:.45;background:transparent}
+.rotina-card.rest-day .rotina-card-day{color:var(--muted)}
+.rotina-start-btn{background:var(--accent);color:var(--accent-text,#fff);border-radius:999px;padding:11px 20px;font-size:14px}
+.rotina-start-btn:hover{transform:none;opacity:.9}
 
-/* Tablet: barra estreita precisa dos ícones */
+/* ---------- Treino ativo ---------- */
+.workout-topbar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);margin:-24px -28px 18px;padding:14px 28px}
+body.in-workout .topbar{display:none}
+.workout-timer-display{font-size:34px;color:var(--text);font-variant-numeric:tabular-nums}
+.workout-day-name{color:var(--accent);font-weight:700}
+.workout-finish-btn{background:var(--success);color:#04140a;border-radius:999px;padding:11px 20px;font-size:14px}
+.workout-discard-btn{background:transparent;border:1px solid var(--border-strong);color:var(--muted);border-radius:999px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.workout-discard-btn:hover{color:var(--danger);border-color:var(--danger)}
+.active-ex-card{padding:16px}
+.active-ex-name{font-size:16px}
+.active-set-row{padding:4px;margin:0 -4px 4px;border-radius:10px}
+.active-set-row.done{opacity:1;background:color-mix(in srgb,var(--success) 12%,transparent)}
+.active-set-row.done input{background:transparent!important;border-color:transparent!important}
+.active-set-row input,.prev-val,.set-idx{border-radius:10px}
+.active-set-row input{font-size:16px;padding:9px 4px}
+.done-btn{border-radius:10px;width:38px;height:38px}
+.done-btn.done{background:var(--success);border-color:var(--success);color:#04140a}
+.set-type-badge{border-radius:10px;height:38px}
+#rest-timer-bar{background:var(--surface);border:1px solid var(--border-strong);border-bottom:0;border-radius:20px 20px 0 0;padding:16px 20px calc(16px + var(--safe-b));box-shadow:0 -16px 40px rgba(0,0,0,.5)}
+.rest-timer-count{color:var(--text);font-variant-numeric:tabular-nums}
+.rest-timer-skip{border-radius:999px;padding:9px 18px}
+.rest-timer-progress{height:6px;border-radius:6px}
+.rest-timer-fill{background:var(--accent);border-radius:6px;transition:width .5s linear}
+
+/* Grelhas nunca alargam além do ecrã */
+.grid-2>*,.grid-3>*,.grid-4>*,.form-row>*{min-width:0}
+.week-grid>*{min-width:0}
+.week-grid .day-pill{overflow:hidden;text-overflow:ellipsis}
+/* Fora do ecrã do treino, o descanso aparece na mini-barra */
+body:not(.in-workout) #rest-timer-bar{display:none!important}
+
+/* Mini-barra "Treino em curso" (noutras abas) */
+#workout-mini{position:fixed;z-index:210;left:calc(240px + 20px);right:20px;bottom:20px;display:none;align-items:center;gap:12px;padding:12px 16px;
+  background:var(--surface2);border:1px solid var(--border-strong);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.5);cursor:pointer;max-width:520px}
+#workout-mini.visible{display:flex}
+.wm-dot{width:10px;height:10px;border-radius:50%;background:var(--success);box-shadow:0 0 0 4px color-mix(in srgb,var(--success) 22%,transparent);animation:spPulse 1.6s ease-in-out infinite;flex-shrink:0}
+.wm-info{flex:1;min-width:0}
+.wm-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.wm-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-time{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.wm-go{background:var(--accent);color:var(--accent-text,#fff);font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px}
+
+/* Folha "Mais" */
+.sheet-overlay{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-overlay.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border-strong);border-radius:24px 24px 0 0;
+  padding:8px 16px calc(16px + var(--safe-b));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:85vh;overflow-y:auto;overscroll-behavior:contain}
+.sheet-overlay.open .sheet{transform:none}
+.sheet-handle{width:40px;height:5px;border-radius:3px;background:var(--surface3);margin:4px auto 12px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:0 4px}
+.sheet-user-name{font-size:17px;font-weight:700}
+.sheet-user-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.sheet-close{width:32px;height:32px;border-radius:50%;border:0;background:var(--surface2);color:var(--muted);font-size:14px;cursor:pointer}
+.sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sheet-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 6px;min-height:86px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer}
+.sheet-item-icon{color:var(--muted);display:flex}
+.sheet-item.active{border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.sheet-item.active .sheet-item-icon{color:var(--accent)}
+.sheet-logout{width:100%;margin-top:12px;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--danger) 30%,transparent);background:transparent;color:var(--danger);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+
+/* Toast */
+#toast{border-radius:14px;background:var(--surface3);color:var(--text);border:1px solid var(--border-strong);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#toast.error-toast{background:var(--danger);color:#fff;border-color:transparent}
+
+/* ---------- Tablet: barra estreita ---------- */
 @media(min-width:768px) and (max-width:900px){
-  .sidebar{width:64px}.main{margin-left:64px}
-  .nav-item{padding:10px 0}.nav-item .icon{display:block;font-size:19px;filter:grayscale(1)}
-  .nav-item.active .icon{filter:none}
+  .sidebar{width:72px}.main{margin-left:72px}
+  .nav{padding:8px 8px}
+  .nav-item{padding:11px 0;justify-content:center}
+  .nav-item .icon{width:22px;height:22px}
+  .nav-item .icon svg{width:22px;height:22px}
+  .sidebar-user{margin:0 8px 10px;padding:8px}
+  #workout-mini{left:calc(72px + 16px)}
 }
-@media(max-width:767px){.sidebar{width:248px}.main{margin-left:0}.content{padding:16px}}
+
+/* ==========================================================================
+   TELEMÓVEL (e tablets em pé)
+   ========================================================================== */
+@media(max-width:900px){
+  .sidebar{display:none!important}
+  .main{margin-left:0}
+
+  /* Barra de separadores fixa: 5 itens, sem scroll horizontal */
+  body.app-open .mobile-nav{display:block!important}
+  .mobile-nav{position:fixed;left:0;right:0;bottom:0;z-index:300;overflow:hidden;touch-action:none;
+    background:color-mix(in srgb,var(--surface) 92%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);
+    border-top:1px solid var(--border)!important;padding:6px 6px calc(6px + var(--safe-b));
+    -webkit-user-select:none;user-select:none}
+  .mobile-nav-track{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%}
+  .mobile-nav-item{min-width:0;padding:6px 2px 4px;gap:3px;height:52px;justify-content:center;border-radius:12px;background:none!important;box-shadow:none!important;color:var(--muted);font-size:10.5px;font-weight:600}
+  .mobile-nav-item .mn-icon{display:flex;font-size:0}
+  .mobile-nav-item .mn-icon svg{width:24px;height:24px}
+  .mobile-nav-item .mn-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .mobile-nav-item.active{color:var(--accent)}
+  .mobile-nav-item:active{transform:scale(.94)}
+
+  /* Barra superior compacta, respeita o notch */
+  .topbar{padding:10px 16px;padding-top:calc(var(--safe-t) + 10px)}
+  .topbar-title{font-size:22px}
+  .topbar-date{display:none}
+  body.in-workout .topbar{display:none}
+
+  .content{padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 28px)}
+  body.workout-mini-on .content{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 100px)}
+  .section-title{font-size:18px}
+  .card{padding:16px}
+  .stat-val{font-size:30px}
+  .grid-4{grid-template-columns:1fr 1fr;gap:10px}
+  .grid-3{grid-template-columns:1fr;gap:10px}
+  .grid-2{grid-template-columns:1fr;gap:10px}
+  .form-row.cols-3,.form-row.cols-4{grid-template-columns:1fr 1fr}
+  input,select,textarea{font-size:16px} /* evita zoom automático no iPhone */
+  .btn{min-height:42px}
+  .btn-sm{min-height:34px}
+  .card table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+
+  /* Treino ativo: cabeçalho próprio no topo (modo foco) */
+  .workout-topbar{margin:-16px -16px 16px;padding:12px 16px;padding-top:calc(var(--safe-t) + 12px)}
+  .workout-timer-display{font-size:30px}
+  .workout-finish-btn{padding:11px 18px}
+  .plan-legend-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
+  .plan-legend-bar::-webkit-scrollbar{display:none}
+  .set-legend{white-space:nowrap;flex-shrink:0}
+  .active-set-header,.active-set-row{grid-template-columns:34px 58px 1fr 1fr 40px;gap:6px}
+
+  #rest-timer-bar{bottom:calc(var(--nav-h) + var(--safe-b));padding-bottom:16px;z-index:290}
+  #workout-mini{left:12px;right:12px;bottom:calc(var(--nav-h) + var(--safe-b) + 8px);max-width:none}
+  #toast{left:16px;right:16px;bottom:calc(var(--nav-h) + var(--safe-b) + 14px);max-width:none;text-align:center}
+
+  /* Modais como folha inferior */
+  .modal-overlay{align-items:flex-end}
+  .modal{max-width:none;border-radius:24px 24px 0 0;max-height:92dvh;padding:24px 18px calc(24px + var(--safe-b));border-bottom:0;transform:translateY(30px)}
+  .modal-overlay.open .modal{transform:none}
+
+  .login-box{border-radius:22px;padding:32px 22px}
+  .client-detail-header{flex-wrap:wrap}
+}
 </style>
 
 </head>
@@ -1287,13 +1451,9 @@ tbody tr:hover{background:var(--surface2)}
       </div>
       <div class="topbar-right">
         <span id="viewing-client-badge" style="display:none;font-size:12px;color:var(--muted);background:var(--surface2);padding:5px 11px;border-radius:8px;border:1px solid var(--border);"></span>
-        <button class="btn btn-accent btn-sm topbar-save-btn" onclick="saveCurrentClientData()">💾 Guardar</button>
+        <span class="save-status" id="save-status" aria-live="polite"></span>
       </div>
     </header>
-    <!-- Mobile floating save bar -->
-    <div class="mobile-save-bar" id="mobile-save-bar">
-      <button class="btn btn-accent" style="width:100%;font-size:15px;padding:13px;" onclick="saveCurrentClientData()">💾 Guardar</button>
-    </div>
 
     <div class="content">
 
@@ -1351,7 +1511,7 @@ tbody tr:hover{background:var(--surface2)}
           <div class="card">
             <div class="card-header">
               <div class="card-title">Permissões de Edição</div>
-              <button class="btn btn-accent btn-sm" onclick="saveClientPerms()">Guardar</button>
+              <span class="autosave-hint">Guardado automaticamente</span>
             </div>
             <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Define o que este cliente pode editar na sua área.</p>
             <div class="perm-grid">
@@ -1671,7 +1831,7 @@ tbody tr:hover{background:var(--surface2)}
             <div><label>Divisão Semanal</label><select id="p-divisao-semana"><option>5 dias Treino / 2 Descanso</option><option>4 dias Treino / 3 Descanso</option><option>3 dias Treino / 4 Descanso</option><option>Push/Pull/Legs x2</option><option>Full Body 3x</option></select></div>
           </div>
           <div class="form-row"><div><label>Notas do Personal Trainer</label><textarea id="p-notas" placeholder="Notas sobre o cliente..."></textarea></div></div>
-          <button class="btn btn-accent admin-only" onclick="saveCurrentClientData()" style="display:none;margin-top:8px;">💾 Guardar Perfil</button>
+          <div class="autosave-hint admin-only" style="display:none;">As alterações são guardadas automaticamente.</div>
           <button class="btn btn-ghost" onclick="doLogout()" style="margin-top:10px;width:100%;color:var(--danger);border-color:rgba(255,71,87,.3);">⏏ Terminar Sessão</button>
         </div>
       </div>
@@ -1751,7 +1911,7 @@ tbody tr:hover{background:var(--surface2)}
             <div id="treino-exercises-container"></div>
             <div style="display:flex;gap:9px;margin-top:14px;" id="treino-add-group-row">
               <button class="btn btn-ghost btn-sm" onclick="addExerciseGroup()">+ Grupo</button>
-              <button class="btn btn-accent btn-sm" onclick="saveTrainingDay()">💾 Guardar Plano</button>
+              <span class="autosave-hint" style="margin-left:auto;align-self:center;">Guardado automaticamente</span>
             </div>
           </div>
         </div>
@@ -1782,7 +1942,10 @@ tbody tr:hover{background:var(--surface2)}
               <div class="workout-timer-display" id="workout-timer-display">00:00</div>
               <div class="workout-day-name" id="workout-day-label">—</div>
             </div>
-            <button class="workout-finish-btn" onclick="finishWorkout()">✅ Terminar</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="workout-discard-btn" onclick="discardWorkout()">Descartar</button>
+              <button class="workout-finish-btn" onclick="finishWorkout()">Terminar</button>
+            </div>
           </div>
           <div class="plan-legend-bar">
             <span class="set-legend" style="background:rgba(84,160,255,.12);border-color:rgba(84,160,255,.35);color:var(--info);">W — Aquecimento</span>
@@ -2394,6 +2557,27 @@ tbody tr:hover{background:var(--surface2)}
   <option>Pré-Treino</option><option>Pós-Treino</option>
 </datalist>
 <!-- MOBILE BOTTOM CAROUSEL NAV -->
+<!-- Treino em curso (visível noutras abas) -->
+<div id="workout-mini" onclick="goToActiveWorkout()" role="button" aria-label="Voltar ao treino em curso">
+  <span class="wm-dot"></span>
+  <div class="wm-info"><div class="wm-label" id="wm-label">Treino em curso</div><div class="wm-name" id="wm-name">—</div></div>
+  <div class="wm-time" id="wm-time">00:00</div>
+  <span class="wm-go">Voltar</span>
+</div>
+
+<!-- Menu "Mais" (telemóvel) -->
+<div id="more-sheet" class="sheet-overlay" onclick="if(event.target===this)closeMoreSheet()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div><div class="sheet-user-name" id="sheet-user-name">—</div><div class="sheet-user-meta" id="sheet-user-meta"></div></div>
+      <button class="sheet-close" onclick="closeMoreSheet()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="sheet-grid" id="more-sheet-grid"></div>
+    <button class="sheet-logout" onclick="closeMoreSheet();doLogout()">Terminar sessão</button>
+  </div>
+</div>
+
 <nav class="mobile-nav" id="mobile-nav">
   <div class="mobile-nav-track" id="mobile-nav-track">
     <!-- items injected by JS -->
@@ -2647,6 +2831,14 @@ document.addEventListener('keydown', e => {
 });
 
 function doLogout() {
+  flushAllAutoSaves();
+  saveActiveWorkoutState();
+  clearInterval(_workoutTimerInterval); _workoutTimerInterval = null;
+  _workoutRenderedFor = null;
+  stopRestTimer();
+  releaseWakeLock();
+  document.body.classList.remove('app-open', 'in-workout');
+  document.getElementById('workout-mini')?.classList.remove('visible');
   currentUser = null; viewingClientId = null; appData = null;
   sessionStorage.removeItem('fc_session');
   localStorage.removeItem('fc_session_remember');
@@ -2758,10 +2950,11 @@ function applyBrand() {
     .stat-card .accent-line { background: var(--accent) !important; }
     .toggle input:checked + .toggle-slider { background: rgba(${hexToRgb(brand.accent)},0.3) !important; }
     .toggle input:checked + .toggle-slider::before { background: var(--accent) !important; }
-    .nav-item.active { background: rgba(${hexToRgb(brand.accent)},0.12) !important; color: var(--accent) !important; }
+    .nav-item.active { background: rgba(${hexToRgb(brand.accent)},0.12) !important; color: var(--text) !important; }
+    .nav-item.active .icon { color: var(--accent) !important; }
     .day-pill.treino { background: rgba(${hexToRgb(brand.accent)},0.1) !important; border-color: rgba(${hexToRgb(brand.accent)},0.3) !important; }
     .day-pill.treino .day-type { color: var(--accent) !important; }
-    .tab.active { background: var(--surface) !important; }
+    .tab.active { background: var(--surface3) !important; color: var(--text) !important; }
     .client-card:hover { border-color: var(--accent) !important; }
     .color-option.selected { border-color: white !important; }
     .q-btn.selected { background: var(--accent) !important; color: var(--accent-text) !important; border-color: var(--accent) !important; }
@@ -2903,6 +3096,7 @@ function checkRenovacaoExpirada() {
 // Chamado pelo Firebase listener quando há dados novos do servidor
 function reloadAfterSync() {
   if (!currentUser) return;
+  flushAllAutoSaves();
   if (viewingClientId) {
     appData = JSON.parse(JSON.stringify(getClientData(viewingClientId)));
     updateDashboard();
@@ -2949,8 +3143,10 @@ function reloadAfterSync() {
 function loadApp() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app-screen').style.display = 'flex';
+  document.body.classList.add('app-open');
   applyBrand();
   buildMobileNav();
+  setupAutoSave();
   checkRenovacaoExpirada(); // Auto-block expired clients
   // Ativar escuta em tempo real do Firebase
   if (typeof window._fbListen === 'function') window._fbListen();
@@ -2985,7 +3181,13 @@ function loadApp() {
     const navAlim = document.getElementById('nav-alimentos');
     if (navAlim) navAlim.style.display = 'none';
     loadClientData(currentUser.id);
-    showPanel('dashboard', document.getElementById('nav-dashboard'));
+    if (getActiveWorkout()) {
+      // Treino em curso: reabre diretamente no treino
+      ensureWorkoutTimer();
+      goToActiveWorkout();
+    } else {
+      showPanel('dashboard', document.getElementById('nav-dashboard'));
+    }
     applyClientPermissions();
     updatePaymentBadge();
     // Mostrar dica fitness a cada 2 semanas
@@ -3017,6 +3219,7 @@ function setClientData(clientId, data) {
 }
 
 function loadClientData(clientId) {
+  flushAllAutoSaves();
   viewingClientId = clientId;
   appData = JSON.parse(JSON.stringify(getClientData(clientId)));
   if (currentUser.role === 'admin' && clientId !== currentUser.id) {
@@ -3056,12 +3259,13 @@ function loadClientData(clientId) {
   }
 }
 
-function saveCurrentClientData() {
+function saveCurrentClientData(silent) {
   if (!viewingClientId || !appData) return;
   collectPerfilForm();
   setClientData(viewingClientId, appData);
-  showToast('✅ Dados guardados!');
+  if (!silent) showToast('✅ Dados guardados!');
   updatePaymentBadge();
+  updateDashboard();
   if (currentUser.role === 'admin') renderClientCards();
 }
 
@@ -3308,7 +3512,6 @@ function renderClientDetailPanels(clientId) {
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-ghost btn-sm" onclick="showPanel('admin',document.querySelector('[onclick=\\'showPanel(\\'admin\\',this)\\']'))">&larr; Voltar</button>
-      <button class="btn btn-accent btn-sm" onclick="saveCurrentClientData()">💾 Guardar</button>
     </div>
   `;
 }
@@ -3628,7 +3831,7 @@ function renderClientDetailTab(tabId) {
           </div>
         </div>
         <div class="form-row"><div><label>Notas do Personal Trainer</label><textarea id="cd-p-notas" placeholder="Notas...">${p.notas||''}</textarea></div></div>
-        <button class="btn btn-accent" onclick="saveClientDetailPerfil()">💾 Guardar Perfil</button>
+        <div class="autosave-hint">As alterações são guardadas automaticamente.</div>
       </div>
     `;
     setTimeout(recalcCdMacros, 0);
@@ -3703,7 +3906,7 @@ function removeClientDetailFood(type, meal, idx) {
   setTimeout(() => switchCdPaTab(type === 'descanso' ? 'descanso' : 'treino'), 0);
 }
 
-function saveClientDetailPerfil() {
+function saveClientDetailPerfil(silent) {
   if (!appData) return;
   recalcCdMacros(); // ensure hidden fields are up to date
   const cdv = id => document.getElementById(id)?.value||'';
@@ -3722,7 +3925,7 @@ function saveClientDetailPerfil() {
   setClientData(viewingClientId, appData);
   renderClientDetailPanels(viewingClientId);
   renderClientDetailTab('cd-dashboard');
-  showToast('✅ Perfil guardado!');
+  if (!silent) showToast('✅ Perfil guardado!');
 }
 
 function editClientPermsQuick(clientId) {
@@ -3819,7 +4022,7 @@ function loadClientPerms(clientId) {
   document.getElementById('perm-progresso').checked=!!p.progresso;
 }
 
-function saveClientPerms() {
+function saveClientPerms(silent) {
   const clientId = document.getElementById('perms-client-select').value;
   if (!clientId) return;
   const cd = getClientData(clientId);
@@ -3832,7 +4035,7 @@ function saveClientPerms() {
     progresso:document.getElementById('perm-progresso').checked,
   };
   setClientData(clientId, cd);
-  showToast('✅ Permissões guardadas!');
+  if (!silent) showToast('✅ Permissões guardadas!');
 }
 
 // ============================================================
@@ -4184,7 +4387,7 @@ function removeDiarioEntry(i) {
 // ============================================================
 // TREINO — HEVY-LIKE
 // ============================================================
-let currentTrainingDay = 0, exerciseGroupCount = 1;
+let currentTrainingDay = 0, exerciseGroupCount = 1, _treinoLoading = false;
 let _workoutTimerInterval = null, _workoutStartTime = null;
 let _restTimerInterval = null, _restTimerTotal = 90, _restEndTime = null;
 
@@ -4196,6 +4399,26 @@ function initTreinoPanel() {
   const activeView = document.getElementById('treino-active-view');
 
   if (adminView) adminView.style.display = isAdmin ? '' : 'none';
+
+  // Cliente com treino em curso: volta sempre ao treino (não reinicia)
+  if (!isAdmin) {
+    const aw = getActiveWorkout();
+    if (aw && appData && appData.treinoPlano && appData.treinoPlano[aw.dayIndex]) {
+      if (rotinasView) rotinasView.style.display = 'none';
+      const container = document.getElementById('workout-exercises-container');
+      const alreadyRendered = _workoutRenderedFor === aw.startTime && container && container.children.length;
+      if (alreadyRendered) {
+        if (activeView) activeView.style.display = '';
+        ensureWorkoutTimer();
+        updateWorkoutIndicator();
+      } else {
+        startWorkout(aw.dayIndex, true);
+      }
+      return;
+    }
+    if (aw && appData && appData.treinoPlano && !appData.treinoPlano[aw.dayIndex]) clearActiveWorkout();
+  }
+
   if (rotinasView) rotinasView.style.display = isAdmin ? 'none' : '';
   if (activeView) activeView.style.display = 'none';
 
@@ -4264,6 +4487,7 @@ function renderTreinoWeekSelect() {
 }
 
 function selectTrainingDay(dayIndex, el) {
+  flushAllAutoSaves();
   currentTrainingDay = dayIndex;
   document.querySelectorAll('#treino-week-select .day-pill').forEach(d => d.style.outline = '');
   el.style.outline = '2px solid var(--accent)';
@@ -4281,6 +4505,7 @@ function loadTreinoDay(dayIndex) {
   if (!container) return;
   const titleInpStyle = "font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1px;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--accent);padding:2px 4px;margin-bottom:8px;outline:none;width:200px;";
   const plan = appData.treinoPlano && appData.treinoPlano[dayIndex];
+  _treinoLoading = true;
   container.innerHTML = '';
   exerciseGroupCount = 0;
 
@@ -4326,10 +4551,11 @@ function loadTreinoDay(dayIndex) {
     container.appendChild(groupDiv);
     addExerciseRow(1);
   }
+  _treinoLoading = false;
 }
 
 // ---- ADMIN: save plan for day ----
-function saveTrainingDay() {
+function saveTrainingDay(silent) {
   if (!appData) return;
   if (!viewingClientId) { showToast('⚠️ Seleciona primeiro um cliente!', true); return; }
   const colors = appData.weekColors || ['treino','treino','treino','descanso','treino','descanso','descanso'];
@@ -4361,7 +4587,7 @@ function saveTrainingDay() {
   if (!appData.treinoPlano) appData.treinoPlano = {};
   appData.treinoPlano[currentTrainingDay] = {grupos: groups};
   setClientData(viewingClientId, appData);
-  showToast(`✅ Plano "${dayLabel}" guardado!`);
+  if (!silent) showToast(`✅ Plano "${dayLabel}" guardado!`);
 }
 
 // ---- ADMIN: exercise/set helpers ----
@@ -4396,6 +4622,7 @@ function addSetRow(exUid) {
 function removeSetRow(suid, exUid) {
   const el = document.getElementById(suid);
   if (el) el.remove();
+  scheduleTreinoAutosave();
 }
 function addExerciseRow(groupId) {
   const container = document.getElementById(`exercise-rows-${groupId}`);
@@ -4405,7 +4632,7 @@ function addExerciseRow(groupId) {
   const last = cards[cards.length-1];
   if (last) addSetRow(last.id);
 }
-function removeExerciseRow(uid) { const el = document.getElementById(uid); if (el) el.remove(); }
+function removeExerciseRow(uid) { const el = document.getElementById(uid); if (el) el.remove(); scheduleTreinoAutosave(); }
 function addExerciseGroup() {
   exerciseGroupCount++;
   const container = document.getElementById('treino-exercises-container');
@@ -4425,6 +4652,7 @@ function renderRotinas() {
   const dayLabels = ['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
   const semana = appData.treinoSemanaAtual || 1;
   const plan = appData.treinoPlano || {};
+  const activeW = getActiveWorkout();
 
   const badgeWrap = document.getElementById('semana-badge-wrap');
   if (badgeWrap) badgeWrap.innerHTML = `<div class="semana-badge">🏋️ Semana ${semana}</div>`;
@@ -4457,17 +4685,117 @@ function renderRotinas() {
         <div class="rotina-card-meta">${hasPlan ? `${exCount} exercício${exCount!==1?'s':''}${lastDate}` : 'Sem plano definido pelo trainer'}</div>
       </div>
       <button class="rotina-start-btn" ${hasPlan ? `onclick="startWorkout(${i})"` : 'disabled'}>
-        ${hasPlan ? '▶ Iniciar' : 'Sem plano'}
+        ${hasPlan ? (activeW && activeW.dayIndex === i ? 'Continuar' : 'Iniciar') : 'Sem plano'}
       </button>
     </div>`;
   }).join('');
 }
 
+// ---- CLIENT: ACTIVE WORKOUT PERSISTENCE ----
+// O treino em curso é guardado no dispositivo: mudar de aba, sair da app
+// ou recarregar a página não o termina. Só acaba com "Terminar" ou "Descartar".
+const ACTIVE_WORKOUT_KEY = 'sp_active_workout';
+let _workoutRenderedFor = null, _wakeLock = null;
+
+function getActiveWorkout() {
+  try {
+    const w = JSON.parse(localStorage.getItem(ACTIVE_WORKOUT_KEY) || 'null');
+    if (w && currentUser && w.clientId === currentUser.id) return w;
+  } catch(e) {}
+  return null;
+}
+function _writeActiveWorkout(w) {
+  try { localStorage.setItem(ACTIVE_WORKOUT_KEY, JSON.stringify(w)); } catch(e) {}
+}
+function saveActiveWorkoutState() {
+  const w = getActiveWorkout();
+  if (!w) return;
+  const sets = {};
+  document.querySelectorAll('#workout-exercises-container .active-set-row').forEach(r => {
+    sets[r.id] = {
+      kg: document.getElementById(`${r.id}_kg`)?.value || '',
+      reps: document.getElementById(`${r.id}_reps`)?.value || '',
+      done: r.classList.contains('done')
+    };
+  });
+  w.sets = sets;
+  w.restEnd = (_restEndTime && _restEndTime > Date.now()) ? _restEndTime : null;
+  w.restTotal = _restTimerTotal;
+  _writeActiveWorkout(w);
+}
+function clearActiveWorkout() {
+  try { localStorage.removeItem(ACTIVE_WORKOUT_KEY); } catch(e) {}
+  _workoutRenderedFor = null;
+  clearInterval(_workoutTimerInterval);
+  _workoutTimerInterval = null;
+  releaseWakeLock();
+  updateWorkoutIndicator();
+}
+function _tickWorkoutTimer() {
+  if (!_workoutStartTime) return;
+  const e = Math.max(0, Math.floor((Date.now() - _workoutStartTime) / 1000));
+  const h = Math.floor(e/3600), m = Math.floor((e%3600)/60), sec = e%60;
+  const txt = (h ? h + ':' + String(m).padStart(2,'0') : String(m).padStart(2,'0')) + ':' + String(sec).padStart(2,'0');
+  setText('workout-timer-display', txt);
+  setText('wm-time', txt);
+}
+function ensureWorkoutTimer() {
+  const aw = getActiveWorkout();
+  if (!aw) return;
+  _workoutStartTime = aw.startTime;
+  if (!_workoutTimerInterval) _workoutTimerInterval = setInterval(_tickWorkoutTimer, 1000);
+  _tickWorkoutTimer();
+}
+function updateWorkoutIndicator() {
+  const aw = getActiveWorkout();
+  const treinoActive = document.getElementById('panel-treino')?.classList.contains('active');
+  const activeView = document.getElementById('treino-active-view');
+  const onWorkout = !!aw && treinoActive && activeView && activeView.style.display !== 'none';
+  document.body.classList.toggle('in-workout', onWorkout);
+  const mini = document.getElementById('workout-mini');
+  if (mini) mini.classList.toggle('visible', !!aw && !onWorkout);
+  document.body.classList.toggle('workout-mini-on', !!aw && !onWorkout);
+  if (aw) {
+    const dayNames = (appData && appData.dayNames) || [];
+    setText('wm-name', dayNames[aw.dayIndex] || 'Treino');
+  }
+}
+function goToActiveWorkout() {
+  showPanel('treino', document.querySelector('.nav-item[onclick*="\'treino\'"]'));
+}
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !_wakeLock) {
+      _wakeLock = await navigator.wakeLock.request('screen');
+      _wakeLock.addEventListener('release', () => { _wakeLock = null; });
+    }
+  } catch(e) { _wakeLock = null; }
+}
+function releaseWakeLock() {
+  try { if (_wakeLock) _wakeLock.release(); } catch(e) {}
+  _wakeLock = null;
+}
+
 // ---- CLIENT: START WORKOUT ----
-function startWorkout(dayIndex) {
+function startWorkout(dayIndex, resume) {
   if (!appData) return;
   const plan = appData.treinoPlano && appData.treinoPlano[dayIndex];
   if (!plan) return;
+
+  let state = getActiveWorkout();
+  if (!resume && state && state.dayIndex !== dayIndex) {
+    if (!confirm('Já tens um treino em curso. Queres descartá-lo e começar este?')) {
+      startWorkout(state.dayIndex, true);
+      return;
+    }
+    state = null;
+  }
+  if (!resume || !state) {
+    if (!(state && state.dayIndex === dayIndex)) {
+      state = { clientId: currentUser.id, dayIndex, startTime: Date.now(), sets: {} };
+      _writeActiveWorkout(state);
+    }
+  }
   currentTrainingDay = dayIndex;
 
   const colors = appData.weekColors || [];
@@ -4477,14 +4805,10 @@ function startWorkout(dayIndex) {
   document.getElementById('treino-rotinas-view').style.display = 'none';
   document.getElementById('treino-active-view').style.display = '';
 
-  // Start workout timer
-  _workoutStartTime = Date.now();
+  // Cronómetro baseado na hora de início guardada (continua certo após sair da app)
   clearInterval(_workoutTimerInterval);
-  _workoutTimerInterval = setInterval(() => {
-    const e = Math.floor((Date.now() - _workoutStartTime) / 1000);
-    document.getElementById('workout-timer-display').textContent =
-      String(Math.floor(e/60)).padStart(2,'0') + ':' + String(e%60).padStart(2,'0');
-  }, 1000);
+  _workoutTimerInterval = null;
+  ensureWorkoutTimer();
 
   // Render exercises
   const container = document.getElementById('workout-exercises-container');
@@ -4540,6 +4864,25 @@ function startWorkout(dayIndex) {
       container.appendChild(card);
     });
   });
+
+  // Repor o que já foi registado neste treino
+  Object.entries(state.sets || {}).forEach(([suid, sv]) => {
+    const row = document.getElementById(suid);
+    if (!row) return;
+    const kgEl = document.getElementById(`${suid}_kg`), repsEl = document.getElementById(`${suid}_reps`);
+    if (kgEl && sv.kg) kgEl.value = sv.kg;
+    if (repsEl && sv.reps) repsEl.value = sv.reps;
+    if (sv.done) {
+      row.classList.add('done');
+      document.getElementById(`${suid}_btn`)?.classList.add('done');
+    }
+  });
+  if (resume && state.restEnd && state.restEnd > Date.now()) {
+    startRestTimer(state.restTotal || 90, state.restEnd);
+  }
+  _workoutRenderedFor = state.startTime;
+  requestWakeLock();
+  updateWorkoutIndicator();
 }
 
 // ---- SET DONE + REST TIMER ----
@@ -4549,14 +4892,17 @@ function toggleSetDone(suid) {
   if (!row || !btn) return;
   const isDone = row.classList.toggle('done');
   btn.classList.toggle('done', isDone);
-  if (isDone) startRestTimer(90);
-  else stopRestTimer();
+  if (isDone) {
+    if (navigator.vibrate) navigator.vibrate(30);
+    startRestTimer(90);
+  } else stopRestTimer();
+  saveActiveWorkoutState();
 }
 
-function startRestTimer(seconds) {
+function startRestTimer(seconds, endTime) {
   stopRestTimer();
   _restTimerTotal = seconds;
-  _restEndTime = Date.now() + seconds * 1000;
+  _restEndTime = endTime || (Date.now() + seconds * 1000);
   const bar = document.getElementById('rest-timer-bar');
   const count = document.getElementById('rest-timer-count');
   const fill = document.getElementById('rest-timer-fill');
@@ -4564,6 +4910,7 @@ function startRestTimer(seconds) {
   function tick() {
     const remaining = Math.max(0, Math.ceil((_restEndTime - Date.now()) / 1000));
     if (count) count.textContent = remaining;
+    setText('wm-label', remaining > 0 ? `Descanso · ${remaining}s` : 'Treino em curso');
     if (fill) fill.style.width = ((remaining / _restTimerTotal) * 100) + '%';
     if (remaining <= 0) {
       clearInterval(_restTimerInterval);
@@ -4577,23 +4924,33 @@ function startRestTimer(seconds) {
 
 function stopRestTimer() {
   clearInterval(_restTimerInterval);
+  _restEndTime = null;
+  setText('wm-label', 'Treino em curso');
   const bar = document.getElementById('rest-timer-bar');
   if (bar) bar.classList.remove('visible');
 }
 
-function skipRestTimer() { stopRestTimer(); }
+function skipRestTimer() { stopRestTimer(); saveActiveWorkoutState(); }
+
+function discardWorkout() {
+  if (!confirm('Descartar este treino? O que registaste não será guardado.')) return;
+  stopRestTimer();
+  clearActiveWorkout();
+  returnToRotinas();
+}
 
 // ---- FINISH WORKOUT ----
 function finishWorkout() {
-  clearInterval(_workoutTimerInterval);
-  stopRestTimer();
   if (!appData) return;
+  const doneCount = document.querySelectorAll('#workout-exercises-container .active-set-row.done').length;
+  if (!doneCount && !confirm('Ainda não marcaste nenhuma série como feita. Terminar o treino mesmo assim?')) return;
+  stopRestTimer();
 
   const colors = appData.weekColors || [];
   const dayNames = appData.dayNames || colors.map(c => c==='treino'?'Treino':'Descanso');
   const dayLabel = dayNames[currentTrainingDay] || `Dia ${currentTrainingDay+1}`;
   const plan = appData.treinoPlano && appData.treinoPlano[currentTrainingDay];
-  if (!plan) { returnToRotinas(); return; }
+  if (!plan) { clearActiveWorkout(); returnToRotinas(); return; }
 
   if (!appData.treinoSemanaAtual) appData.treinoSemanaAtual = 1;
   const semanaAtual = appData.treinoSemanaAtual;
@@ -4647,14 +5004,18 @@ function finishWorkout() {
     const falta = trainingDays.length - loggedThisWeek.size;
     showToast(`✅ Treino guardado! (${duracao}) — Faltam ${falta} treino(s) esta semana`);
   }
+  clearActiveWorkout();
   returnToRotinas();
 }
 
 function returnToRotinas() {
   document.getElementById('treino-active-view').style.display = 'none';
   document.getElementById('treino-rotinas-view').style.display = '';
+  const c = document.getElementById('workout-exercises-container');
+  if (c && !getActiveWorkout()) c.innerHTML = '';
   renderRotinas();
   renderTreinoHistory();
+  updateWorkoutIndicator();
 }
 
 // ---- PROGRESS CHART ----
@@ -4875,6 +5236,7 @@ function exDrop(e, uid) {
   const insertBefore = e.clientY < rect.top + rect.height / 2;
   target.parentNode.insertBefore(src, insertBefore ? target : target.nextSibling);
   _exCleanup();
+  scheduleTreinoAutosave();
 }
 
 function _exCleanup() {
@@ -5751,51 +6113,199 @@ function updateProgress() {
 // ============================================================
 // UI HELPERS
 // ============================================================
+// Ícones de linha (SVG) para a navegação
+const NAV_ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17.5 21V3c-2.4 1.4-3.5 4-3.5 7.5V14h3.5"/>',
+  check:'<rect x="5.5" y="4" width="13" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
+  more:'<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.6 3.5 5.2"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  swap:'<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
+  book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',
+  cart:'<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2.5 3.5h3l2.4 11.5h11l2-8H6.6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6.5 8-6.5s7 2.5 8 6.5"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="10" r="1.2" fill="currentColor"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+};
+function navIcon(name) {
+  return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[name]||''}</svg>`;
+}
+const PANEL_ICONS = {
+  'admin':'users','admin-perms':'lock','admin-brand':'palette','admin-exercicios':'list',
+  'dashboard':'home','diario':'calendar','treino':'dumbbell','plano-alimentar':'food',
+  'alimentos':'search','conversora':'swap','receitas':'book','lista-compras':'cart',
+  'questionario':'check','progresso':'trend','perfil':'user'
+};
+const ADMIN_ONLY_PANELS = ['admin','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
+let _mobileTabs = [], _moreItems = [];
+
+// Barra inferior fixa com 5 separadores (sem scroll horizontal — evita o gesto
+// de trocar de app no iPhone) + menu "Mais" com o resto das secções.
 function buildMobileNav() {
   const track = document.getElementById('mobile-nav-track');
   if (!track) return;
   const isAdmin = currentUser && currentUser.role === 'admin';
-  const items = [];
   if (isAdmin) {
-    items.push({id:'admin', icon:'👑', label:'Admin'});
-    items.push({id:'admin-perms', icon:'🔐', label:'Permissões'});
-    items.push({id:'admin-brand', icon:'🎨', label:'Personalizar'});
-    items.push({id:'admin-exercicios', icon:'🏋️', label:'Exercícios'});
-    items.push('sep');
+    _mobileTabs = [
+      {id:'admin', icon:'users', label:'Clientes'},
+      {id:'treino', icon:'dumbbell', label:'Treinos'},
+      {id:'plano-alimentar', icon:'food', label:'Nutrição'},
+      {id:'admin-exercicios', icon:'list', label:'Exercícios'},
+    ];
+    _moreItems = [
+      {id:'dashboard', label:'Dashboard'}, {id:'diario', label:'Diário'},
+      {id:'questionario', label:'Check-in'}, {id:'progresso', label:'Progresso'},
+      {id:'alimentos', label:'Alimentos'}, {id:'conversora', label:'Conversora'},
+      {id:'receitas', label:'Receitas'}, {id:'lista-compras', label:'Compras'},
+      {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'},
+      {id:'perfil', label:'Perfil'},
+    ];
+  } else {
+    _mobileTabs = [
+      {id:'dashboard', icon:'home', label:'Início'},
+      {id:'treino', icon:'dumbbell', label:'Treino'},
+      {id:'plano-alimentar', icon:'food', label:'Nutrição'},
+      {id:'questionario', icon:'check', label:'Check-in'},
+    ];
+    _moreItems = [
+      {id:'diario', label:'Diário'}, {id:'progresso', label:'Progresso'},
+      {id:'receitas', label:'Receitas'}, {id:'lista-compras', label:'Compras'},
+      {id:'conversora', label:'Conversora'}, {id:'perfil', label:'Perfil'},
+    ];
   }
-  items.push({id:'dashboard', icon:'📊', label:'Dashboard'});
-  items.push({id:'diario', icon:'📅', label:'Diário'});
-  items.push({id:'treino', icon:'🏋️', label:'Treino'});
-  items.push('sep');
-  items.push({id:'plano-alimentar', icon:'🥗', label:'Alimentar'});
-  items.push({id:'alimentos', icon:'🔍', label:'Alimentos'});
-  items.push({id:'conversora', icon:'🔄', label:'Conversora'});
-  items.push({id:'receitas', icon:'🍽️', label:'Receitas'});
-  items.push({id:'lista-compras', icon:'🛒', label:'Compras'});
-  items.push('sep');
-  items.push({id:'questionario', icon:'📝', label:'Check-in'});
-  items.push({id:'progresso', icon:'📈', label:'Progresso'});
-  items.push('sep');
-  items.push({id:'perfil', icon:'👤', label:'Perfil'});
-
-  track.innerHTML = items.map(item => {
-    if (item === 'sep') return `<div class="mobile-nav-sep"></div>`;
-    return `<button class="mobile-nav-item" id="mn-${item.id}" onclick="showPanel('${item.id}', this)">
-      <span class="mn-icon">${item.icon}</span>${item.label}
+  track.innerHTML = _mobileTabs.map(t => `<button class="mobile-nav-item" id="mn-${t.id}" onclick="showPanel('${t.id}', this)">
+      <span class="mn-icon">${navIcon(t.icon)}</span><span class="mn-label">${t.label}</span>
+    </button>`).join('') + `<button class="mobile-nav-item" id="mn-more" onclick="openMoreSheet()">
+      <span class="mn-icon">${navIcon('more')}</span><span class="mn-label">Mais</span>
     </button>`;
-  }).join('');
+
+  const grid = document.getElementById('more-sheet-grid');
+  if (grid) grid.innerHTML = _moreItems.map(it => `<button class="sheet-item" id="ms-${it.id}" onclick="closeMoreSheet();showPanel('${it.id}', document.querySelector('.nav-item[onclick*=&quot;\\'${it.id}\\'&quot;]'))">
+      <span class="sheet-item-icon">${navIcon(PANEL_ICONS[it.id]||'list')}</span><span>${it.label}</span>
+    </button>`).join('');
+  setText('sheet-user-name', currentUser ? currentUser.name : '—');
+  setText('sheet-user-meta', currentUser ? currentUser.email : '');
+
+  // Ícones SVG também no menu lateral (desktop)
+  document.querySelectorAll('.sidebar .nav-item').forEach(btn => {
+    const m = (btn.getAttribute('onclick')||'').match(/showPanel\('([^']+)'/);
+    const ic = btn.querySelector('.icon');
+    if (m && ic && PANEL_ICONS[m[1]]) ic.innerHTML = navIcon(PANEL_ICONS[m[1]]);
+  });
+}
+
+function openMoreSheet() {
+  document.getElementById('more-sheet')?.classList.add('open');
+}
+function closeMoreSheet() {
+  document.getElementById('more-sheet')?.classList.remove('open');
 }
 
 function syncMobileNav(panelId) {
-  document.querySelectorAll('.mobile-nav-item').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-item, .sheet-item').forEach(b => b.classList.remove('active'));
   const active = document.getElementById(`mn-${panelId}`);
-  if (active) {
-    active.classList.add('active');
-    active.scrollIntoView({inline:'center', behavior:'smooth', block:'nearest'});
+  if (active) active.classList.add('active');
+  else if (_moreItems.some(i => i.id === panelId)) {
+    document.getElementById('mn-more')?.classList.add('active');
+    document.getElementById(`ms-${panelId}`)?.classList.add('active');
+  } else if (panelId === 'client-detail') {
+    document.getElementById('mn-admin')?.classList.add('active');
   }
 }
 
+// ============================================================
+// AUTO-SAVE (substitui os vários botões "Guardar")
+// ============================================================
+const _autoSaveTimers = {}, _autoSaveFns = {};
+let _saveStatusTimer = null;
+function setSaveStatus(state) {
+  const el = document.getElementById('save-status');
+  if (!el) return;
+  clearTimeout(_saveStatusTimer);
+  el.className = 'save-status ' + state;
+  el.textContent = state === 'saving' ? 'A guardar…' : state === 'saved' ? 'Guardado' : '';
+  if (state === 'saved') _saveStatusTimer = setTimeout(() => { el.className = 'save-status'; el.textContent = ''; }, 2200);
+}
+function scheduleAutoSave(key, fn, delay = 800) {
+  clearTimeout(_autoSaveTimers[key]);
+  _autoSaveFns[key] = fn;
+  setSaveStatus('saving');
+  _autoSaveTimers[key] = setTimeout(() => runAutoSave(key), delay);
+}
+function runAutoSave(key) {
+  clearTimeout(_autoSaveTimers[key]);
+  const fn = _autoSaveFns[key];
+  delete _autoSaveTimers[key]; delete _autoSaveFns[key];
+  if (!fn) return;
+  try { fn(); setSaveStatus('saved'); } catch(e) { console.warn('autosave', e); setSaveStatus(''); }
+}
+function flushAllAutoSaves() { Object.keys(_autoSaveFns).forEach(runAutoSave); }
+
+function scheduleTreinoAutosave() {
+  if (_treinoLoading || !currentUser || currentUser.role !== 'admin' || !viewingClientId) return;
+  const day = currentTrainingDay, client = viewingClientId;
+  scheduleAutoSave('treino', () => {
+    if (day !== currentTrainingDay || client !== viewingClientId) return; // contexto mudou
+    saveTrainingDay(true);
+  });
+}
+
+function setupAutoSave() {
+  const on = (id, fn) => {
+    const el = document.getElementById(id);
+    if (!el || el._autoSaveBound) return;
+    el._autoSaveBound = true;
+    el.addEventListener('input', fn);
+    el.addEventListener('change', fn);
+  };
+  // Dados pessoais (admin)
+  on('perfil-form-card', () => {
+    if (!currentUser || currentUser.role !== 'admin' || !viewingClientId) return;
+    scheduleAutoSave('perfil', () => saveCurrentClientData(true));
+  });
+  // Perfil do cliente no detalhe (admin)
+  on('cd-perfil', () => {
+    if (!currentUser || currentUser.role !== 'admin' || !viewingClientId) return;
+    scheduleAutoSave('cd-perfil', () => saveClientDetailPerfil(true));
+  });
+  // Permissões: guarda logo ao mudar o interruptor
+  const perms = document.getElementById('perms-panel');
+  if (perms && !perms._autoSaveBound) {
+    perms._autoSaveBound = true;
+    perms.addEventListener('change', () => { saveClientPerms(true); setSaveStatus('saved'); });
+  }
+  // Editor do plano de treino
+  on('treino-exercises-container', scheduleTreinoAutosave);
+  // Treino em curso: guarda kg/reps no dispositivo a cada alteração
+  const wc = document.getElementById('workout-exercises-container');
+  if (wc && !wc._wBound) { wc._wBound = true; wc.addEventListener('input', saveActiveWorkoutState); }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    flushAllAutoSaves();
+    saveActiveWorkoutState();
+  } else if (getActiveWorkout()) {
+    ensureWorkoutTimer();
+    requestWakeLock();
+  }
+});
+window.addEventListener('pagehide', () => { flushAllAutoSaves(); saveActiveWorkoutState(); });
+
 function showPanel(panelId, navEl) {
+  // Clientes não têm acesso às áreas de admin nem à base de alimentos
+  if (ADMIN_ONLY_PANELS.includes(panelId) && (!currentUser || currentUser.role !== 'admin')) {
+    panelId = 'dashboard';
+    navEl = document.getElementById('nav-dashboard');
+  }
+  flushAllAutoSaves();
+  closeMoreSheet();
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   const panel=document.getElementById(`panel-${panelId}`);
   if (panel) panel.classList.add('active');
@@ -5841,6 +6351,9 @@ function showPanel(panelId, navEl) {
   if (panelId==='perfil') applyClientPermissions();
   syncMobileNav(panelId);
   closeSidebarOnMobile();
+  updateWorkoutIndicator();
+  const main = document.querySelector('.main');
+  if (main) main.scrollTop = 0;
 }
 
 function switchTab(btn, tabId, containerId) {

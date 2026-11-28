@@ -82,7 +82,7 @@ window._fbListen = () => {
       const incoming = JSON.stringify(newDb);
       if (current === incoming) return;
       window._dbCache = newDb;
-      // ✅ Atualiza appData antes de re-renderizar (evita dados a desaparecer)
+      // Atualiza appData antes de re-renderizar (evita dados a desaparecer)
       if (typeof appData !== 'undefined' && appData !== null) {
         const db = newDb;
         if (typeof viewingClientId !== 'undefined' && viewingClientId && db.clientsData?.[viewingClientId]) {
@@ -260,7 +260,7 @@ body {
   .sidebar-user .user-name, .sidebar-user .user-meta { display:none; }
   .sidebar-role-badge, #sidebar-payment-badge { display:none; }
   .sidebar-logout { padding:6px; text-align:center; font-size:18px; }
-  .sidebar-logout::before { content:'⏏'; }
+  .sidebar-logout::before { content:''; }
   .sidebar-logout span { display:none; }
   .main { margin-left:64px; }
   .hamburger { display:none; }
@@ -1031,7 +1031,7 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
   --card-radius:18px;
   --r:12px;
   --r-sm:10px;
-  --nav-h:62px;
+  --nav-h:64px;
   --safe-b:env(safe-area-inset-bottom, 0px);
   --safe-t:env(safe-area-inset-top, 0px);
   --mono:'DM Mono',ui-monospace,monospace;
@@ -1252,6 +1252,8 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
 .sheet-logout{width:100%;margin-top:12px;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--danger) 30%,transparent);background:transparent;color:var(--danger);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
 
 /* Toast */
+#toast::before{content:'';display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;background:var(--success);-webkit-mask:var(--ti) center/contain no-repeat;mask:var(--ti) center/contain no-repeat;--ti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+#toast.error-toast::before{background:#fff;--ti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5h.01'/%3E%3C/svg%3E")}
 #toast{pointer-events:none;border-radius:14px;background:var(--surface3);color:var(--text);border:1px solid var(--border-strong);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 #toast.error-toast{background:var(--danger);color:#fff;border-color:transparent}
 
@@ -1267,6 +1269,36 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
 }
 
 
+/* ---------- Ícones de linha (substituem emojis) ---------- */
+i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex-shrink:0;font-style:normal;background-color:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.i-search{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%227%22/%3E%3Cpath d=%22m20 20-4-4%22/%3E%3C/svg%3E")}
+.i-refresh{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4%22/%3E%3Cpath d=%22M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4%22/%3E%3C/svg%3E")}
+.i-edit{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20h4L19 9l-4-4L4 16z%22/%3E%3Cpath d=%22m13.5 6.5 4 4%22/%3E%3C/svg%3E")}
+.i-trash{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13%22/%3E%3Cpath d=%22M10 11v6M14 11v6%22/%3E%3C/svg%3E")}
+.i-play{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M10 8.5v7l6-3.5z%22/%3E%3C/svg%3E")}
+.i-trend{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 17l6-6 4 4 8-8%22/%3E%3Cpath d=%22M15 7h6v6%22/%3E%3C/svg%3E")}
+.i-upload{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 16V4M7 9l5-5 5 5%22/%3E%3Cpath d=%22M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3%22/%3E%3C/svg%3E")}
+.i-camera{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 8h3l2-3h6l2 3h3v11H4z%22/%3E%3Ccircle cx=%2212%22 cy=%2213%22 r=%223.5%22/%3E%3C/svg%3E")}
+.i-printer{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 9V3h10v6%22/%3E%3Crect x=%223.5%22 y=%229%22 width=%2217%22 height=%228%22 rx=%222%22/%3E%3Cpath d=%22M7 14h10v7H7z%22/%3E%3C/svg%3E")}
+.i-clock{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M12 7v5l3 2%22/%3E%3C/svg%3E")}
+.i-clipboard{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%225.5%22 y=%224%22 width=%2213%22 height=%2217%22 rx=%222.5%22/%3E%3Cpath d=%22M9 4V3h6v1M9 10h6M9 14h6M9 18h3%22/%3E%3C/svg%3E")}
+.i-alert{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3 2 20h20z%22/%3E%3Cpath d=%22M12 10v4M12 17h.01%22/%3E%3C/svg%3E")}
+.i-info{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M12 11v6M12 7.5h.01%22/%3E%3C/svg%3E")}
+.i-lock{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224.5%22 y=%2210.5%22 width=%2215%22 height=%2210.5%22 rx=%222.5%22/%3E%3Cpath d=%22M8 10.5V7.5a4 4 0 0 1 8 0v3%22/%3E%3C/svg%3E")}
+.i-pill{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%228.5%22 width=%2218%22 height=%227%22 rx=%223.5%22 transform=%22rotate%28-35 12 12%29%22/%3E%3Cpath d=%22m9.5 8.5 5 7%22/%3E%3C/svg%3E")}
+.i-food{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10%22/%3E%3Cpath d=%22M17.5 21V3c-2.4 1.4-3.5 4-3.5 7.5V14h3.5%22/%3E%3C/svg%3E")}
+.i-cart{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%229%22 cy=%2220%22 r=%221.3%22/%3E%3Ccircle cx=%2218%22 cy=%2220%22 r=%221.3%22/%3E%3Cpath d=%22M2.5 3.5h3l2.4 11.5h11l2-8H6.6%22/%3E%3C/svg%3E")}
+.i-image{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2216%22 rx=%222.5%22/%3E%3Ccircle cx=%229%22 cy=%2210%22 r=%221.8%22/%3E%3Cpath d=%22m21 16-5-5-9 9%22/%3E%3C/svg%3E")}
+.i-book{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z%22/%3E%3Cpath d=%22M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3%22/%3E%3C/svg%3E")}
+.i-chart{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20V10M10 20V4M16 20v-7M22 20H2%22/%3E%3C/svg%3E")}
+.i-pointer{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 19V5M6 11l6-6 6 6%22/%3E%3C/svg%3E")}
+.i-check{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12.5l4.5 4.5L19 7.5%22/%3E%3C/svg%3E")}
+.i-users{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%229%22 cy=%228%22 r=%223.5%22/%3E%3Cpath d=%22M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5%22/%3E%3Cpath d=%22M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.6 3.5 5.2%22/%3E%3C/svg%3E")}
+.i-dumbbell{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11%22/%3E%3C/svg%3E")}
+.i-run{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2214.5%22 cy=%224.5%22 r=%222%22/%3E%3Cpath d=%22M8 21l3-6 3 2v5%22/%3E%3Cpath d=%22M6.5 11.5 9 8.5l4 .5 2.5 3.5 3 .5%22/%3E%3Cpath d=%22M11 15l2-6%22/%3E%3C/svg%3E")}
+.i-download{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 4v12M7 11l5 5 5-5%22/%3E%3Cpath d=%22M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3%22/%3E%3C/svg%3E")}
+.i-eye{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E")}
+.btn i[class^="i-"]{width:1.1em;height:1.1em}
 /* ---------- Plano de corrida ---------- */
 .run-goal{display:flex;flex-direction:column;gap:2px;padding:14px 16px;margin-bottom:14px;border-radius:16px;
   background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
@@ -1301,8 +1333,10 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
 .run-hist-notes{font-size:12px;color:var(--muted);margin-top:4px;font-style:italic}
 .crl-pace{margin-top:4px;font-size:14px;font-weight:700;color:var(--accent)}
 .crl-feel{display:flex;gap:8px}
-.crl-feel button{flex:1;height:48px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);font-size:24px;cursor:pointer;filter:grayscale(.8);opacity:.6}
-.crl-feel button.sel{border-color:var(--accent);filter:none;opacity:1;background:color-mix(in srgb,var(--accent) 12%,var(--surface2))}
+.crl-feel{flex-wrap:wrap}
+.crl-feel button{flex:1 1 0;min-width:58px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;padding:0 4px}
+.crl-feel button.sel{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 14%,var(--surface2))}
+.run-feel-tag{font-size:11px;font-weight:600;color:var(--muted);background:var(--surface3);padding:2px 8px;border-radius:999px;margin-left:4px}
 .run-access{display:flex;align-items:center;gap:14px}
 .run-access.on{border-color:color-mix(in srgb,var(--success) 40%,transparent)}
 .run-week-chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -1348,6 +1382,12 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
 
   /* Barra de separadores fixa: 5 itens, sem scroll horizontal */
   body.app-open .mobile-nav{display:block!important}
+  /* A barra faz parte do layout (coluna): o conteúdo termina acima dela e nunca fica escondido */
+  body.app-open{display:flex;flex-direction:column;height:100%;height:100dvh}
+  body.app-open .app{flex:1 1 auto;min-height:0;height:auto;overflow:hidden}
+  body.app-open .main{height:auto;flex:1 1 auto;min-height:0}
+  body.app-open .mobile-nav{position:relative!important;flex-shrink:0;order:99}
+  html:has(body.app-open){background:var(--surface)}
   .mobile-nav{position:fixed;left:0;right:0;bottom:0;z-index:300;overflow:hidden;touch-action:none;
     background:color-mix(in srgb,var(--surface) 92%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);
     border-top:1px solid var(--border)!important;padding:6px 6px calc(6px + var(--safe-b));
@@ -1366,8 +1406,9 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
   .topbar-date{display:none}
   body.in-workout .topbar{display:none}
 
-  .content{padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 28px)}
-  body.workout-mini-on .content{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 100px)}
+  .content{padding:16px 16px 32px}
+  body.workout-mini-on .content{padding-bottom:100px}
+  body.in-workout .content{padding-bottom:170px}
   .section-title{font-size:18px}
   .card{padding:16px}
   .stat-val{font-size:30px}
@@ -1446,64 +1487,64 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <div class="nav-section" id="nav-admin-section" style="display:none">
         <div class="nav-label">Admin</div>
         <button class="nav-item" onclick="showPanel('admin',this)">
-          <span class="icon">👑</span> Painel Admin
+          <span class="icon"></span> Painel Admin
         </button>
         <button class="nav-item" onclick="showPanel('admin-perms',this)">
-          <span class="icon">🔐</span> Permissões
+          <span class="icon"><i class=i-lock></i></span> Permissões
         </button>
         <button class="nav-item" onclick="showPanel('admin-brand',this)">
-          <span class="icon">🎨</span> Personalizar
+          <span class="icon"></span> Personalizar
         </button>
         <button class="nav-item" onclick="showPanel('admin-exercicios',this)">
-          <span class="icon">🏋️</span> Base Exercícios
+          <span class="icon"></span> Base Exercícios
         </button>
       </div>
       <div class="nav-section">
         <div class="nav-label">Principal</div>
         <button class="nav-item active" id="nav-dashboard" onclick="showPanel('dashboard',this)">
-          <span class="icon">📊</span> Dashboard
+          <span class="icon"><i class=i-chart></i></span> Dashboard
         </button>
         <button class="nav-item" onclick="showPanel('diario',this)">
-          <span class="icon">📅</span> Diário
+          <span class="icon"></span> Diário
         </button>
         <button class="nav-item" onclick="showPanel('treino',this)">
-          <span class="icon">🏋️</span> Plano de Treino
+          <span class="icon"></span> Plano de Treino
         </button>
         <button class="nav-item" id="nav-corrida" onclick="showPanel('corrida',this)" style="display:none">
-          <span class="icon">🏃</span> Plano de Corrida
+          <span class="icon"></span> Plano de Corrida
         </button>
       </div>
       <div class="nav-section">
         <div class="nav-label">Nutrição</div>
         <button class="nav-item" onclick="showPanel('plano-alimentar',this)">
-          <span class="icon">🥗</span> Plano Alimentar
+          <span class="icon"></span> Plano Alimentar
         </button>
         <button class="nav-item" id="nav-alimentos" onclick="showPanel('alimentos',this)">
-          <span class="icon">🔍</span> Base Alimentos
+          <span class="icon"><i class=i-search></i></span> Base Alimentos
         </button>
         <button class="nav-item" onclick="showPanel('conversora',this)">
-          <span class="icon">🔄</span> Conversora
+          <span class="icon"><i class=i-refresh></i></span> Conversora
         </button>
         <button class="nav-item" onclick="showPanel('receitas',this)">
-          <span class="icon">🍽️</span> Receitas
+          <span class="icon"><i class=i-food></i></span> Receitas
         </button>
         <button class="nav-item" onclick="showPanel('lista-compras',this)">
-          <span class="icon">🛒</span> Lista de Compras
+          <span class="icon"><i class=i-cart></i></span> Lista de Compras
         </button>
       </div>
       <div class="nav-section">
         <div class="nav-label">Check-ins</div>
         <button class="nav-item" onclick="showPanel('questionario',this)">
-          <span class="icon">📝</span> Questionário
+          <span class="icon"></span> Questionário
         </button>
         <button class="nav-item" onclick="showPanel('progresso',this)">
-          <span class="icon">📈</span> Progresso
+          <span class="icon"><i class=i-trend></i></span> Progresso
         </button>
       </div>
       <div class="nav-section">
         <div class="nav-label">Perfil</div>
         <button class="nav-item" onclick="showPanel('perfil',this)">
-          <span class="icon">👤</span> Dados Pessoais
+          <span class="icon"></span> Dados Pessoais
         </button>
       </div>
     </nav>
@@ -1512,14 +1553,14 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <div class="user-meta" id="sidebar-useremail">—</div>
       <div id="sidebar-role-badge"></div>
       <div id="sidebar-payment-badge"></div>
-      <button class="sidebar-logout" onclick="doLogout()">⏏ Terminar sessão</button>
+      <button class="sidebar-logout" onclick="doLogout()">Terminar sessão</button>
     </div>
   </aside>
 
   <div class="main">
     <header class="topbar">
       <div class="flex items-center gap-12">
-        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <button class="hamburger" onclick="toggleSidebar()"></button>
         <div>
           <div class="topbar-title" id="page-title">Dashboard</div>
           <div class="topbar-date" id="today-date"></div>
@@ -1541,13 +1582,13 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
             <div style="font-size:13px;color:var(--muted);">Gerir todos os clientes</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-ghost btn-sm" onclick="openModal('modal-sync')" style="font-size:12px;">🔄 Sincronizar</button>
+            <button class="btn btn-ghost btn-sm" onclick="openModal('modal-sync')" style="font-size:12px;"><i class=i-refresh></i> Sincronizar</button>
             <button class="btn btn-accent" onclick="openNewClientModal()">+ Novo Cliente</button>
           </div>
         </div>
         <div class="grid-4 mb-24" id="admin-stats"></div>
         <div class="search-bar">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><i class=i-search></i></span>
           <input type="text" placeholder="Pesquisar clientes..." oninput="filterClients(this.value)">
         </div>
         <div id="clients-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;"></div>
@@ -1557,14 +1598,14 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <div class="panel" id="panel-client-detail">
         <div class="client-detail-header" id="client-detail-header"></div>
         <div class="client-detail-tabs" id="client-detail-tabs">
-          <button class="client-detail-tab active" onclick="switchClientTab('cd-dashboard',this)">📊 Dashboard</button>
-          <button class="client-detail-tab" onclick="switchClientTab('cd-diario',this)">📅 Diário</button>
-          <button class="client-detail-tab" onclick="switchClientTab('cd-treino',this)">🏋️ Treino</button>
-          <button class="client-detail-tab" onclick="switchClientTab('cd-pa',this)">🥗 Plano Alimentar</button>
-          <button class="client-detail-tab" onclick="switchClientTab('cd-questionario',this)">📝 Check-ins</button>
-          <button class="client-detail-tab" onclick="switchClientTab('cd-progresso',this)">📈 Progresso</button>
-          <button class="client-detail-tab" onclick="switchClientTab('cd-corrida',this)">🏃 Corrida</button>
-          <button class="client-detail-tab" onclick="switchClientTab('cd-perfil',this)">👤 Perfil</button>
+          <button class="client-detail-tab active" onclick="switchClientTab('cd-dashboard',this)"><i class=i-chart></i> Dashboard</button>
+          <button class="client-detail-tab" onclick="switchClientTab('cd-diario',this)">Diário</button>
+          <button class="client-detail-tab" onclick="switchClientTab('cd-treino',this)">Treino</button>
+          <button class="client-detail-tab" onclick="switchClientTab('cd-pa',this)">Plano Alimentar</button>
+          <button class="client-detail-tab" onclick="switchClientTab('cd-questionario',this)">Check-ins</button>
+          <button class="client-detail-tab" onclick="switchClientTab('cd-progresso',this)"><i class=i-trend></i> Progresso</button>
+          <button class="client-detail-tab" onclick="switchClientTab('cd-corrida',this)">Corrida</button>
+          <button class="client-detail-tab" onclick="switchClientTab('cd-perfil',this)">Perfil</button>
         </div>
         <div id="cd-dashboard" class="client-detail-panel active"></div>
         <div id="cd-diario" class="client-detail-panel"></div>
@@ -1618,7 +1659,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <label class="btn btn-ghost btn-sm" style="cursor:pointer;display:inline-flex;">
-                  📁 Escolher imagem
+                  <i class=i-upload></i> Escolher imagem
                   <input type="file" id="brand-logo-input" accept="image/*" style="display:none;" onchange="previewLogoUpload(this)">
                 </label>
                 <button class="btn btn-danger btn-sm" onclick="removeBrandLogo()">✕ Remover logo</button>
@@ -1658,7 +1699,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
             </div>
           </div>
           <div style="margin-top:16px;">
-            <button class="btn btn-accent" onclick="saveBrandSettings()">💾 Guardar Personalização</button>
+            <button class="btn btn-accent" onclick="saveBrandSettings()">Guardar Personalização</button>
             <button class="btn btn-ghost" style="margin-left:8px;" onclick="resetBrandSettings()">↺ Repor Padrão</button>
           </div>
         </div>
@@ -1685,13 +1726,13 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           </div>
           <button class="btn btn-accent" onclick="openModal('modal-add-exercicio')">+ Novo Exercício</button>
         </div>
-        <div class="search-bar mb-16"><span class="search-icon">🔍</span><input type="text" id="search-exercicio" placeholder="Pesquisar exercício..." oninput="renderExerciciosTable()"></div>
+        <div class="search-bar mb-16"><span class="search-icon"><i class=i-search></i></span><input type="text" id="search-exercicio" placeholder="Pesquisar exercício..." oninput="renderExerciciosTable()"></div>
         <div class="card">
           <table>
             <thead><tr><th>Exercício</th><th>Grupo Muscular</th><th>Vídeo</th><th></th></tr></thead>
             <tbody id="exercicios-table-body"></tbody>
           </table>
-          <div id="exercicios-empty" style="text-align:center;padding:28px;color:var(--muted);">Nenhum exercício ainda. Adiciona o primeiro! 💪</div>
+          <div id="exercicios-empty" style="text-align:center;padding:28px;color:var(--muted);">Nenhum exercício ainda. Adiciona o primeiro! </div>
         </div>
       </div>
 
@@ -1701,7 +1742,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           <!-- PESO INICIAL -->
           <div class="stat-card" style="border-color:color-mix(in srgb,var(--accent) 20%,transparent)">
             <div class="accent-line"></div>
-            <div class="stat-icon">⚖️</div>
+            <div class="stat-icon"></div>
             <div class="stat-label">Peso Inicial</div>
             <div id="dash-peso-display">
               <div class="stat-val" id="dash-peso">—</div>
@@ -1714,11 +1755,11 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
                 <button class="btn btn-ghost btn-sm" onclick="cancelDashEdit('peso')">✕</button>
               </div>
             </div>
-            <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('peso')">✏️ Editar</button>
+            <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('peso')"><i class=i-edit></i> Editar</button>
           </div>
           <!-- OBJETIVO -->
           <div class="stat-card">
-            <div class="stat-icon">🎯</div>
+            <div class="stat-icon"></div>
             <div class="stat-label">Objetivo</div>
             <div id="dash-objetivo-display">
               <div class="stat-val" style="font-size:15px;margin-top:8px;" id="dash-objetivo">—</div>
@@ -1732,20 +1773,20 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
                 <button class="btn btn-ghost btn-sm" onclick="cancelDashEdit('objetivo')">✕</button>
               </div>
             </div>
-            <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('objetivo')">✏️ Editar</button>
+            <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('objetivo')"><i class=i-edit></i> Editar</button>
           </div>
           <!-- CALORIAS TREINO / DESCANSO -->
           <div class="stat-card">
-            <div class="stat-icon">🔥</div>
+            <div class="stat-icon"></div>
             <div class="stat-label">Calorias Diárias</div>
             <div id="dash-calorias-display">
               <div class="calories-split">
                 <div class="calories-split-row">
-                  <span class="calories-split-label">🏋️ Treino</span>
+                  <span class="calories-split-label">Treino</span>
                   <span class="calories-split-val text-accent" id="dash-calorias">—</span>
                 </div>
                 <div class="calories-split-row">
-                  <span class="calories-split-label">😴 Descanso</span>
+                  <span class="calories-split-label">Descanso</span>
                   <span class="calories-split-val" style="color:var(--accent2)" id="dash-calorias-desc">—</span>
                 </div>
               </div>
@@ -1754,7 +1795,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           </div>
           <!-- PASSOS -->
           <div class="stat-card">
-            <div class="stat-icon">👟</div>
+            <div class="stat-icon"></div>
             <div class="stat-label">Passos Diários</div>
             <div id="dash-passos-display">
               <div class="stat-val" id="dash-passos">—</div>
@@ -1766,15 +1807,15 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
                 <button class="btn btn-ghost btn-sm" onclick="cancelDashEdit('passos')">✕</button>
               </div>
             </div>
-            <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('passos')">✏️ Editar</button>
+            <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('passos')"><i class=i-edit></i> Editar</button>
           </div>
         </div>
         <div class="grid-2 mb-16">
           <div class="card">
             <div class="card-header"><div class="card-title">Macros</div></div>
             <div class="macro-day-tabs">
-              <button class="macro-day-tab active" onclick="switchMacroTab('treino',this)">🏋️ Treino</button>
-              <button class="macro-day-tab" onclick="switchMacroTab('descanso',this)">😴 Descanso</button>
+              <button class="macro-day-tab active" onclick="switchMacroTab('treino',this)">Treino</button>
+              <button class="macro-day-tab" onclick="switchMacroTab('descanso',this)">Descanso</button>
             </div>
             <div id="macro-tab-treino" class="macro-ring-container">
               <div class="macro-ring">
@@ -1832,9 +1873,9 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <!-- ===== PERFIL ===== -->
       <div class="panel" id="panel-perfil">
         <div class="section-title">Dados Pessoais</div>
-        <div id="perfil-client-notice" style="display:none;background:rgba(123,94,167,.12);border:1px solid rgba(123,94,167,.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent2);">🔒 Os teus dados pessoais são geridos pelo teu personal trainer. Contacta-o para qualquer alteração.</div>
+        <div id="perfil-client-notice" style="display:none;background:rgba(123,94,167,.12);border:1px solid rgba(123,94,167,.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent2);"><i class=i-lock></i> Os teus dados pessoais são geridos pelo teu personal trainer. Contacta-o para qualquer alteração.</div>
         <div class="card" id="perfil-form-card">
-          <div id="perfil-admin-badge" class="perfil-admin-badge admin-only" style="display:none;">👑 Modo Admin — Edição Completa</div>
+          <div id="perfil-admin-badge" class="perfil-admin-badge admin-only" style="display:none;">Modo Admin — Edição Completa</div>
           <div class="form-row cols-2">
             <div><label>Nome Completo</label><input type="text" id="p-nome" placeholder="Nome"></div>
             <div><label>Data de Nascimento</label><input type="date" id="p-nasc"></div>
@@ -1857,7 +1898,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           <div class="form-row cols-1">
             <div><label>Prescrição Cardio</label><input type="text" id="p-cardio" placeholder="ex: 3x30min"></div>
           </div>
-          <div style="font-size:11px;color:var(--accent);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">🏋️ Macros — Dia de Treino</div>
+          <div style="font-size:11px;color:var(--accent);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">Macros — Dia de Treino</div>
           <div class="form-row cols-3">
             <div>
               <label>Proteína (g/kg)</label>
@@ -1875,13 +1916,13 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
               <div style="font-size:11px;color:var(--muted);margin-top:4px;">→ <span id="p-gord-calc">—</span>g/dia</div>
             </div>
           </div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">🔥 Calorias Treino: <strong id="p-calorias-calc" style="color:var(--accent)">—</strong> kcal</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Calorias Treino: <strong id="p-calorias-calc" style="color:var(--accent)">—</strong> kcal</div>
           <!-- hidden inputs to keep compatibility -->
           <input type="hidden" id="p-prot">
           <input type="hidden" id="p-carb">
           <input type="hidden" id="p-gord">
           <input type="hidden" id="p-calorias">
-          <div style="font-size:11px;color:var(--accent2);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">😴 Macros — Dia de Descanso</div>
+          <div style="font-size:11px;color:var(--accent2);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">Macros — Dia de Descanso</div>
           <div class="form-row cols-3">
             <div>
               <label>Proteína (g/kg)</label>
@@ -1899,19 +1940,19 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
               <div style="font-size:11px;color:var(--muted);margin-top:4px;">→ <span id="p-gord-desc-calc">—</span>g/dia</div>
             </div>
           </div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">🔥 Calorias Descanso: <strong id="p-calorias-desc-calc" style="color:var(--accent2)">—</strong> kcal</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Calorias Descanso: <strong id="p-calorias-desc-calc" style="color:var(--accent2)">—</strong> kcal</div>
           <!-- hidden inputs to keep compatibility -->
           <input type="hidden" id="p-prot-desc">
           <input type="hidden" id="p-carb-desc">
           <input type="hidden" id="p-gord-desc">
           <input type="hidden" id="p-calorias-descanso">
           <div class="form-row cols-2">
-            <div><label>Estado de Pagamento</label><select id="p-pagamento"><option value="ativo">✅ Ativo</option><option value="em_falta">❌ Em Falta</option></select></div>
+            <div><label>Estado de Pagamento</label><select id="p-pagamento"><option value="ativo">Ativo</option><option value="em_falta">Em Falta</option></select></div>
             <div><label>Divisão Semanal</label><select id="p-divisao-semana"><option>5 dias Treino / 2 Descanso</option><option>4 dias Treino / 3 Descanso</option><option>3 dias Treino / 4 Descanso</option><option>Push/Pull/Legs x2</option><option>Full Body 3x</option></select></div>
           </div>
           <div class="form-row"><div><label>Notas do Personal Trainer</label><textarea id="p-notas" placeholder="Notas sobre o cliente..."></textarea></div></div>
           <div class="autosave-hint admin-only" style="display:none;">As alterações são guardadas automaticamente.</div>
-          <button class="btn btn-ghost" onclick="doLogout()" style="margin-top:10px;width:100%;color:var(--danger);border-color:rgba(255,71,87,.3);">⏏ Terminar Sessão</button>
+          <button class="btn btn-ghost" onclick="doLogout()" style="margin-top:10px;width:100%;color:var(--danger);border-color:rgba(255,71,87,.3);">Terminar Sessão</button>
         </div>
       </div>
 
@@ -1950,7 +1991,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           <div id="tab-historico" style="display:none">
             <div class="card">
               <table><thead><tr><th>Data</th><th>Sem.</th><th>Peso</th><th>Sono</th><th>Passos</th><th>Água</th><th>Kcal</th><th>Cárdio</th><th>Treino</th><th>Notas</th><th></th></tr></thead><tbody id="diario-table-body"></tbody></table>
-              <div id="diario-empty" style="text-align:center;padding:28px;color:var(--muted);">Sem registos ainda 💪</div>
+              <div id="diario-empty" style="text-align:center;padding:28px;color:var(--muted);">Sem registos ainda</div>
             </div>
           </div>
         </div>
@@ -1966,7 +2007,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           <!-- Seletor de cliente -->
           <div class="card mb-16" id="treino-client-selector-card">
             <div class="card-header" style="margin-bottom:10px;">
-              <div class="card-title">👤 Cliente</div>
+              <div class="card-title">Cliente</div>
             </div>
             <div id="treino-client-selector-list" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
           </div>
@@ -1981,7 +2022,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
               <strong style="color:var(--muted)">N</strong> — Normal — Série padrão.
             </div>
             <div id="treino-week-select" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:18px;"></div>
-            <div id="treino-week-admin-legend" style="margin-top:8px;font-size:11px;color:var(--muted);">👆 Clica nos dias para alternar Treino / Descanso</div>
+            <div id="treino-week-admin-legend" style="margin-top:8px;font-size:11px;color:var(--muted);">Clica nos dias para alternar Treino / Descanso</div>
           </div>
           <div class="card mb-16">
             <div class="card-header">
@@ -2010,7 +2051,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           <div id="rotinas-container" class="rotinas-grid"></div>
           <div class="card" style="margin-top:4px;">
             <div class="card-header"><div class="card-title">Histórico de Treinos</div></div>
-            <div id="treino-history-list"><div style="text-align:center;padding:22px;color:var(--muted);">Sem treinos registados 🏋️</div></div>
+            <div id="treino-history-list"><div style="text-align:center;padding:22px;color:var(--muted);">Sem treinos registados</div></div>
           </div>
         </div>
 
@@ -2044,10 +2085,10 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <div id="rest-timer-bar">
         <div class="rest-timer-top">
           <div>
-            <div class="rest-timer-label">⏱ Tempo de Descanso</div>
+            <div class="rest-timer-label"><i class=i-clock></i> Tempo de Descanso</div>
             <div class="rest-timer-count" id="rest-timer-count">90</div>
           </div>
-          <button class="rest-timer-skip" onclick="skipRestTimer()">Saltar ⏩</button>
+          <button class="rest-timer-skip" onclick="skipRestTimer()">Saltar</button>
         </div>
         <div class="rest-timer-progress"><div class="rest-timer-fill" id="rest-timer-fill"></div></div>
       </div>
@@ -2073,28 +2114,28 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
         <div class="section-title" style="margin-bottom:12px;">Plano Alimentar</div>
         <!-- Tabs internas -->
         <div class="tabs" style="margin-bottom:18px;" id="pa-tabs">
-          <button class="tab active" id="pa-tab-treino" onclick="switchPaTab('treino')">🥩 Dia de Treino</button>
-          <button class="tab" id="pa-tab-descanso" onclick="switchPaTab('descanso')">🥗 Dia de Descanso</button>
+          <button class="tab active" id="pa-tab-treino" onclick="switchPaTab('treino')">Dia de Treino</button>
+          <button class="tab" id="pa-tab-descanso" onclick="switchPaTab('descanso')">Dia de Descanso</button>
         </div>
 
         <!-- SUB-PANEL: Treino -->
         <div id="pa-sub-treino">
         <div class="plan-notes-card" id="pa-notes-card-treino">
           <div class="plan-notes-header">
-            <span class="plan-notes-label">📋 Notas do Trainer</span>
-            <button class="plan-notes-edit-btn admin-only" id="pa-notes-edit-btn-treino" onclick="togglePlanNotesEdit('treino')" style="display:none;">✏️ Editar</button>
+            <span class="plan-notes-label"><i class=i-clipboard></i> Notas do Trainer</span>
+            <button class="plan-notes-edit-btn admin-only" id="pa-notes-edit-btn-treino" onclick="togglePlanNotesEdit('treino')" style="display:none;"><i class=i-edit></i> Editar</button>
           </div>
           <div id="pa-notes-view-treino" class="plan-notes-text" style="color:var(--muted);font-style:italic;">Sem notas definidas.</div>
           <div id="pa-notes-edit-treino" style="display:none;">
             <textarea class="plan-notes-textarea" id="pa-notes-input-treino" placeholder="Ex: Cheat Meal = 1x por quinzena. Podes comer sopa / batata. Não cozinhas alimentos com gordura..."></textarea>
             <div style="display:flex;gap:8px;margin-top:8px;">
-              <button class="btn btn-accent btn-sm" onclick="savePlanNotes('treino')">💾 Guardar</button>
+              <button class="btn btn-accent btn-sm" onclick="savePlanNotes('treino')">Guardar</button>
               <button class="btn btn-ghost btn-sm" onclick="cancelPlanNotesEdit('treino')">Cancelar</button>
             </div>
           </div>
         </div>
         <div class="card mb-16" id="pa-macro-objetivo-card">
-          <div class="card-header"><div class="card-title">🎯 Objetivo de Macros — Dia de Treino</div></div>
+          <div class="card-header"><div class="card-title">Objetivo de Macros — Dia de Treino</div></div>
           <div class="grid-4">
             <div><div class="stat-label">Proteína</div><div class="stat-val text-accent" id="pa-obj-prot">—</div></div>
             <div><div class="stat-label">Hidratos</div><div class="stat-val" style="color:var(--accent2)" id="pa-obj-carb">—</div></div>
@@ -2127,20 +2168,20 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
         <div id="pa-sub-descanso" style="display:none;">
         <div class="plan-notes-card" id="pa-notes-card-descanso">
           <div class="plan-notes-header">
-            <span class="plan-notes-label">📋 Notas do Trainer</span>
-            <button class="plan-notes-edit-btn admin-only" id="pa-notes-edit-btn-descanso" onclick="togglePlanNotesEdit('descanso')" style="display:none;">✏️ Editar</button>
+            <span class="plan-notes-label"><i class=i-clipboard></i> Notas do Trainer</span>
+            <button class="plan-notes-edit-btn admin-only" id="pa-notes-edit-btn-descanso" onclick="togglePlanNotesEdit('descanso')" style="display:none;"><i class=i-edit></i> Editar</button>
           </div>
           <div id="pa-notes-view-descanso" class="plan-notes-text" style="color:var(--muted);font-style:italic;">Sem notas definidas.</div>
           <div id="pa-notes-edit-descanso" style="display:none;">
             <textarea class="plan-notes-textarea" id="pa-notes-input-descanso" placeholder="Ex: Podes comer sopa / batata. Não cozinhas alimentos com gordura..."></textarea>
             <div style="display:flex;gap:8px;margin-top:8px;">
-              <button class="btn btn-accent btn-sm" onclick="savePlanNotes('descanso')">💾 Guardar</button>
+              <button class="btn btn-accent btn-sm" onclick="savePlanNotes('descanso')">Guardar</button>
               <button class="btn btn-ghost btn-sm" onclick="cancelPlanNotesEdit('descanso')">Cancelar</button>
             </div>
           </div>
         </div>
         <div class="card mb-16" id="pad-macro-objetivo-card">
-          <div class="card-header"><div class="card-title">🎯 Objetivo de Macros — Dia de Descanso</div></div>
+          <div class="card-header"><div class="card-title">Objetivo de Macros — Dia de Descanso</div></div>
           <div class="grid-4">
             <div><div class="stat-label">Proteína</div><div class="stat-val text-accent" id="pad-obj-prot">—</div></div>
             <div><div class="stat-label">Hidratos</div><div class="stat-val" style="color:var(--accent2)" id="pad-obj-carb">—</div></div>
@@ -2174,25 +2215,25 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <!-- ===== RECEITAS ===== -->
       <div class="panel" id="panel-receitas">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <div class="section-title" style="margin-bottom:0;">🍽️ Receitas</div>
+          <div class="section-title" style="margin-bottom:0;">Receitas</div>
           <button class="btn btn-accent btn-sm admin-only" onclick="openModal('modal-add-receita')" style="display:none;">+ Nova Receita</button>
         </div>
 
         <!-- Filtro por categoria -->
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" id="receitas-filtros">
           <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('todas',this)" style="border:1px solid var(--accent);color:var(--accent);">Todas</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('pequeno-almoco',this)">☀️ Pequeno-Almoço</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('almoco',this)">🍽️ Almoço</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('jantar',this)">🌙 Jantar</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('snack',this)">🥜 Snack</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('sobremesa',this)">🍓 Sobremesa</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('outro',this)">📁 Outro</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('pequeno-almoco',this)">Pequeno-Almoço</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('almoco',this)"><i class=i-food></i> Almoço</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('jantar',this)">Jantar</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('snack',this)">Snack</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('sobremesa',this)">Sobremesa</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('outro',this)"><i class=i-upload></i> Outro</button>
         </div>
 
         <!-- Grid de receitas -->
         <div id="receitas-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;"></div>
         <div id="receitas-empty" style="display:none;text-align:center;padding:40px;color:var(--muted);">
-          <div style="font-size:48px;margin-bottom:12px;">🍽️</div>
+          <div style="font-size:48px;margin-bottom:12px;"><i class=i-food></i></div>
           <div style="font-size:15px;">Nenhuma receita disponível.</div>
           <div style="font-size:13px;margin-top:6px;" class="admin-only">Clica em <strong>+ Nova Receita</strong> para começar.</div>
         </div>
@@ -2201,23 +2242,23 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <!-- ===== LISTA DE COMPRAS ===== -->
       <div class="panel" id="panel-lista-compras">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <div class="section-title" style="margin-bottom:0;">🛒 Lista de Compras</div>
-          <button class="btn btn-accent btn-sm" onclick="generateShoppingList()">🔄 Atualizar</button>
+          <div class="section-title" style="margin-bottom:0;">Lista de Compras</div>
+          <button class="btn btn-accent btn-sm" onclick="generateShoppingList()"><i class=i-refresh></i> Atualizar</button>
         </div>
         <div class="card mb-16">
           <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6;">
             Calculado automaticamente com base nos planos de treino e descanso. Preços estimados com base em supermercados portugueses (Continente, Pingo Doce, Lidl).
           </div>
           <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
-            <div style="font-size:12px;color:var(--muted);font-weight:600;">📅 Dias de treino/semana:</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:600;">Dias de treino/semana:</div>
             <input type="number" id="lc-dias-treino" value="4" min="0" max="7" style="width:52px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 8px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;" oninput="generateShoppingList()">
-            <div style="font-size:12px;color:var(--muted);font-weight:600;">😴 Dias de descanso/semana:</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:600;">Dias de descanso/semana:</div>
             <input type="number" id="lc-dias-descanso" value="3" min="0" max="7" style="width:52px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 8px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;" oninput="generateShoppingList()">
-            <button class="btn btn-ghost btn-sm" onclick="printShoppingList()" style="margin-left:auto;">🖨 Imprimir</button>
+            <button class="btn btn-ghost btn-sm" onclick="printShoppingList()" style="margin-left:auto;"><i class=i-printer></i> Imprimir</button>
           </div>
           <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="lc-dias-info"></div>
           <div id="lc-empty" style="text-align:center;padding:32px;color:var(--muted);display:none;">
-            <div style="font-size:32px;margin-bottom:10px;">🛒</div>
+            <div style="font-size:32px;margin-bottom:10px;"><i class=i-cart></i></div>
             <div>Nenhum alimento no plano alimentar.<br>Adiciona alimentos nos dias de treino e descanso.</div>
           </div>
           <div id="lc-table-wrap" style="display:none;overflow-x:auto;">
@@ -2236,11 +2277,11 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
               <tbody id="lc-table-body"></tbody>
             </table>
             <div class="lc-total-row" id="lc-total-row">
-              <div class="lc-total-label">💰 Custo Semanal Estimado</div>
+              <div class="lc-total-label">Custo Semanal Estimado</div>
               <div class="lc-total-val" id="lc-total-val">—</div>
             </div>
             <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5;">
-              ⚠️ Preços estimados com base em supermercados portugueses. Podem variar conforme a loja, marca e promoções.
+              <i class=i-alert></i> Preços estimados com base em supermercados portugueses. Podem variar conforme a loja, marca e promoções.
             </div>
           </div>
         </div>
@@ -2252,7 +2293,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           <div class="section-title" style="margin-bottom:0;">Base de Dados de Alimentos</div>
           <button class="btn btn-accent btn-sm admin-only" onclick="openModal('modal-add-alimento')" style="display:none;">+ Novo Alimento</button>
         </div>
-        <div class="search-bar"><span class="search-icon">🔍</span><input type="text" id="search-alimento" placeholder="Pesquisar alimento..." oninput="filterFoods()"></div>
+        <div class="search-bar"><span class="search-icon"><i class=i-search></i></span><input type="text" id="search-alimento" placeholder="Pesquisar alimento..." oninput="filterFoods()"></div>
         <div class="card"><table><thead><tr><th>Alimento</th><th>Ref.</th><th>Un.</th><th>Proteína</th><th>Gordura</th><th>Hidratos</th><th>Kcal</th><th class="admin-only" style="display:none;"></th></tr></thead><tbody id="alimentos-table-body"></tbody></table></div>
       </div>
 
@@ -2343,7 +2384,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
         <!-- Info note -->
         <div class="card" style="background:rgba(84,160,255,.06);border-color:rgba(84,160,255,.2);">
           <div style="font-size:12px;color:var(--sub);line-height:1.7;">
-            💡 <strong style="color:var(--info);">Como usar:</strong> Escolhe o alimento que tens no plano e a quantidade. Depois escolhe o alimento substituto — a quantidade equivalente em calorias é calculada automaticamente.<br>
+            <i class=i-info></i> <strong style="color:var(--info);">Como usar:</strong> Escolhe o alimento que tens no plano e a quantidade. Depois escolhe o alimento substituto — a quantidade equivalente em calorias é calculada automaticamente.<br>
             <span style="color:var(--muted);">Nota: substitui proteína por proteína, hidratos por hidratos e gordura por gordura para melhores resultados.</span>
           </div>
         </div>
@@ -2374,15 +2415,15 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
             </div>
             <div class="card mb-16"><label>Comentários adicionais</label><textarea id="q-comentarios" placeholder="Alguma nota importante desta semana?"></textarea></div>
             <div class="card mb-16">
-              <div class="card-header"><div class="card-title">📸 Fotos da Semana</div></div>
+              <div class="card-header"><div class="card-title"><i class=i-camera></i> Fotos da Semana</div></div>
               <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Adiciona fotos de progresso (frente, costas, lateral, etc.)</p>
               <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;" id="q-photos-preview"></div>
               <label class="btn btn-ghost btn-sm" style="cursor:pointer;display:inline-flex;">
-                📁 Adicionar Fotos
+                <i class=i-upload></i> Adicionar Fotos
                 <input type="file" id="q-photos-input" accept="image/*" multiple style="display:none;" onchange="handleQPhotos(this)">
               </label>
             </div>
-            <button class="btn btn-accent" id="btn-save-q" onclick="saveQuestionario()">✅ Submeter Check-in</button>
+            <button class="btn btn-accent" id="btn-save-q" onclick="saveQuestionario()">Submeter Check-in</button>
           </div>
           <div id="tab-q-hist" style="display:none">
             <div id="q-historico-list"></div>
@@ -2398,32 +2439,32 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
         <div class="card">
           <div class="card-header"><div class="card-title">Médias por Semana</div></div>
           <table><thead><tr><th>Semana</th><th>Peso Médio</th><th>Sono Médio</th><th>Passos Médio</th><th>Água Média</th></tr></thead><tbody id="medias-body"></tbody></table>
-          <div id="medias-empty" style="display:none;text-align:center;padding:28px;color:var(--muted);">Sem dados 📊</div>
+          <div id="medias-empty" style="display:none;text-align:center;padding:28px;color:var(--muted);">Sem dados</div>
         </div>
       </div>
 
       <!-- ===== RECEITAS ===== -->
       <div class="panel" id="panel-receitas-2">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <div class="section-title" style="margin-bottom:0;">📄 Receitas</div>
+          <div class="section-title" style="margin-bottom:0;">Receitas</div>
           <button class="btn btn-accent btn-sm admin-only" onclick="openModal('modal-add-receita')" style="display:none;">+ Adicionar Receita</button>
         </div>
 
         <!-- Filtro por categoria -->
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" id="receitas-filtros-2">
           <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('todas',this)" style="border:1px solid var(--accent);color:var(--accent);">Todas</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('pequeno-almoco',this)">☀️ Pequeno-Almoço</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('almoco',this)">🍽️ Almoço</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('jantar',this)">🌙 Jantar</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('snack',this)">🥜 Snack</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('sobremesa',this)">🍓 Sobremesa</button>
-          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('outro',this)">📁 Outro</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('pequeno-almoco',this)">Pequeno-Almoço</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('almoco',this)"><i class=i-food></i> Almoço</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('jantar',this)">Jantar</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('snack',this)">Snack</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('sobremesa',this)">Sobremesa</button>
+          <button class="btn btn-ghost btn-sm" onclick="filtrarReceitas('outro',this)"><i class=i-upload></i> Outro</button>
         </div>
 
         <!-- Grid de receitas -->
         <div id="receitas-grid-2" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;"></div>
         <div id="receitas-empty-2" style="display:none;text-align:center;padding:40px;color:var(--muted);">
-          <div style="font-size:48px;margin-bottom:12px;">📄</div>
+          <div style="font-size:48px;margin-bottom:12px;"><i class=i-book></i></div>
           <div style="font-size:15px;">Nenhuma receita disponível.</div>
           <div style="font-size:13px;margin-top:6px;" class="admin-only">Clica em <strong>+ Adicionar Receita</strong> para começar.</div>
         </div>
@@ -2437,7 +2478,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
 <div class="modal-overlay" id="modal-add-receita">
   <div class="modal" style="max-width:640px;">
     <button class="modal-close" onclick="closeModal('modal-add-receita');resetReceitaModal()">✕</button>
-    <div class="modal-title">🍽️ <span id="rec-modal-title-text">Nova Receita</span></div>
+    <div class="modal-title"><span id="rec-modal-title-text">Nova Receita</span></div>
 
     <!-- Nome + Categoria -->
     <div class="form-row cols-2">
@@ -2445,12 +2486,12 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <div>
         <label>Categoria</label>
         <select id="rec-categoria">
-          <option value="pequeno-almoco">☀️ Pequeno-Almoço</option>
-          <option value="almoco">🍽️ Almoço</option>
-          <option value="jantar">🌙 Jantar</option>
-          <option value="snack">🥜 Snack</option>
-          <option value="sobremesa">🍓 Sobremesa</option>
-          <option value="outro">📁 Outro</option>
+          <option value="pequeno-almoco">Pequeno-Almoço</option>
+          <option value="almoco">Almoço</option>
+          <option value="jantar">Jantar</option>
+          <option value="snack">Snack</option>
+          <option value="sobremesa">Sobremesa</option>
+          <option value="outro">Outro</option>
         </select>
       </div>
     </div>
@@ -2459,8 +2500,8 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
     <div class="form-row cols-2">
       <div><label>Descrição curta</label><input type="text" id="rec-descricao" placeholder="Ex: Rica em proteína, ideal pós-treino"></div>
       <div class="form-row cols-2" style="margin-bottom:0;gap:8px;">
-        <div><label>⏱ Tempo (min)</label><input type="number" id="rec-tempo" placeholder="30" min="1"></div>
-        <div><label>🍽️ Porções</label><input type="number" id="rec-porcoes" placeholder="2" min="1"></div>
+        <div><label><i class=i-clock></i> Tempo (min)</label><input type="number" id="rec-tempo" placeholder="30" min="1"></div>
+        <div><label><i class=i-food></i> Porções</label><input type="number" id="rec-porcoes" placeholder="2" min="1"></div>
       </div>
     </div>
 
@@ -2477,7 +2518,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <div>
         <label>Imagem da Receita <span style="font-size:11px;color:var(--muted);">(compressão automática)</span></label>
         <div id="rec-img-area" style="border:2px dashed var(--border);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:border-color .2s;position:relative;" onclick="document.getElementById('rec-img-input').click()" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--border)'" ondrop="handleReceitaImgDrop(event)">
-          <div id="rec-img-placeholder"><div style="font-size:28px;margin-bottom:4px;">🖼️</div><div style="font-size:12px;color:var(--muted);">Clica ou arrasta imagem (JPG/PNG/WebP)</div></div>
+          <div id="rec-img-placeholder"><div style="font-size:28px;margin-bottom:4px;"><i class=i-image></i></div><div style="font-size:12px;color:var(--muted);">Clica ou arrasta imagem (JPG/PNG/WebP)</div></div>
           <img id="rec-img-preview" src="" alt="" style="display:none;max-height:150px;border-radius:8px;max-width:100%;object-fit:cover;">
           <div id="rec-img-info" style="font-size:11px;color:var(--muted);margin-top:6px;display:none;"></div>
         </div>
@@ -2488,7 +2529,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
     <!-- Ingredientes -->
     <div style="margin-top:14px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <label style="margin-bottom:0;">🥦 Ingredientes</label>
+        <label style="margin-bottom:0;">Ingredientes</label>
         <button class="btn btn-ghost btn-sm" onclick="addRecIngrediente()">+ Adicionar</button>
       </div>
       <div id="rec-ingredientes-list" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -2497,7 +2538,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
     <!-- Modo de Preparação -->
     <div style="margin-top:14px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <label style="margin-bottom:0;">📝 Modo de Preparação</label>
+        <label style="margin-bottom:0;">Modo de Preparação</label>
         <button class="btn btn-ghost btn-sm" onclick="addRecPasso()">+ Passo</button>
       </div>
       <div id="rec-passos-list" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -2505,7 +2546,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
 
     <div style="display:flex;gap:9px;margin-top:16px;">
       <button class="btn btn-ghost" onclick="closeModal('modal-add-receita');resetReceitaModal()">Cancelar</button>
-      <button class="btn btn-accent" onclick="addReceita()" id="rec-save-btn">✅ Guardar Receita</button>
+      <button class="btn btn-accent" onclick="addReceita()" id="rec-save-btn">Guardar Receita</button>
     </div>
   </div>
 </div>
@@ -2535,8 +2576,8 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
       <div>
         <label>Tipo de Conta</label>
         <select id="nc-role" onchange="toggleClientFields(this.value)">
-          <option value="client">👤 Cliente</option>
-          <option value="admin">👑 Administrador</option>
+          <option value="client">Cliente</option>
+          <option value="admin">Administrador</option>
         </select>
       </div>
     </div>
@@ -2546,12 +2587,12 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
         <div><label>Peso Inicial (kg)</label><input type="number" id="nc-peso" step="0.1" placeholder="75"></div>
       </div>
       <div class="form-row">
-        <div><label>Estado de Pagamento</label><select id="nc-pagamento"><option value="ativo">✅ Ativo</option><option value="em_falta">❌ Em Falta</option></select></div>
+        <div><label>Estado de Pagamento</label><select id="nc-pagamento"><option value="ativo">Ativo</option><option value="em_falta">Em Falta</option></select></div>
       </div>
     </div>
     <div style="display:flex;gap:9px;margin-top:8px;">
       <button class="btn btn-ghost" onclick="closeModal('modal-new-client')">Cancelar</button>
-      <button class="btn btn-accent" onclick="createClient()">✅ Criar</button>
+      <button class="btn btn-accent" onclick="createClient()">Criar</button>
     </div>
   </div>
 </div>
@@ -2575,7 +2616,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
     </datalist>
     <div style="display:flex;gap:9px;margin-top:8px;">
       <button class="btn btn-ghost" onclick="closeModal('modal-add-exercicio')">Cancelar</button>
-      <button class="btn btn-accent" onclick="addExercicioDB()">✅ Adicionar</button>
+      <button class="btn btn-accent" onclick="addExercicioDB()">Adicionar</button>
     </div>
   </div>
 </div>
@@ -2588,7 +2629,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
     <button class="modal-close" onclick="closeModal('modal-suppl')">✕</button>
     <div class="modal-title">Adicionar Suplemento</div>
     <div class="form-row cols-2">
-      <div><label>Emoji / Ícone</label><input type="text" id="suppl-icon" placeholder="🏆" maxlength="4" value="💊"></div>
+      <input type="hidden" id="suppl-icon" value="">
       <div style="position:relative;">
         <label>Nome do Suplemento</label>
         <input type="text" id="suppl-nome" placeholder="ex: Creatina" autocomplete="off"
@@ -2606,7 +2647,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
     </div>
     <div style="display:flex;gap:9px;margin-top:8px;">
       <button class="btn btn-ghost" onclick="closeModal('modal-suppl')">Cancelar</button>
-      <button class="btn btn-accent" onclick="addSuplement()">✅ Adicionar</button>
+      <button class="btn btn-accent" onclick="addSuplement()">Adicionar</button>
     </div>
   </div>
 </div>
@@ -2631,7 +2672,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
     </div>
     <div style="display:flex;gap:9px;margin-top:8px;">
       <button class="btn btn-ghost" onclick="closeModal('modal-add-alimento')">Cancelar</button>
-      <button class="btn btn-accent" onclick="addAlimentoDB()">✅ Adicionar à Base</button>
+      <button class="btn btn-accent" onclick="addAlimentoDB()">Adicionar à Base</button>
     </div>
   </div>
 </div>
@@ -2672,21 +2713,21 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
 <div class="modal-overlay" id="modal-sync">
   <div class="modal" style="max-width:480px;">
     <button class="modal-close" onclick="closeModal('modal-sync')">✕</button>
-    <div class="modal-title">🔄 Sincronizar Dados</div>
+    <div class="modal-title">Sincronizar Dados</div>
     <div style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6;">
       Para sincronizar entre dispositivos, exporta os dados num dispositivo e importa no outro.
     </div>
     <div class="card mb-16">
-      <div class="card-title" style="margin-bottom:10px;">📤 Exportar (este dispositivo)</div>
+      <div class="card-title" style="margin-bottom:10px;"><i class=i-upload></i> Exportar (este dispositivo)</div>
       <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Copia este código e cola no outro dispositivo.</p>
       <textarea id="sync-export-code" style="width:100%;height:80px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font-size:11px;font-family:monospace;resize:none;" readonly></textarea>
-      <button class="btn btn-accent btn-sm" style="margin-top:8px;width:100%;" onclick="syncExport()">📋 Gerar e Copiar Código</button>
+      <button class="btn btn-accent btn-sm" style="margin-top:8px;width:100%;" onclick="syncExport()"><i class=i-clipboard></i> Gerar e Copiar Código</button>
     </div>
     <div class="card">
-      <div class="card-title" style="margin-bottom:10px;">📥 Importar (neste dispositivo)</div>
+      <div class="card-title" style="margin-bottom:10px;"><i class=i-download></i> Importar (neste dispositivo)</div>
       <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Cola aqui o código do outro dispositivo.</p>
       <textarea id="sync-import-code" placeholder="Cola o código aqui..." style="width:100%;height:80px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font-size:11px;font-family:monospace;resize:none;"></textarea>
-      <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;border-color:var(--success);color:var(--success);" onclick="syncImport()">✅ Importar Dados</button>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;border-color:var(--success);color:var(--success);" onclick="syncImport()">Importar Dados</button>
     </div>
   </div>
 </div>
@@ -2720,7 +2761,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
 <div id="fitness-tip-overlay">
   <div id="fitness-tip-modal">
     <div class="tip-header">
-      <div class="tip-icon-wrap">💡</div>
+      <div class="tip-icon-wrap"><i class=i-info></i></div>
       <div>
         <div class="tip-badge">Dica de Quinzena</div>
         <div class="tip-title-text">A tua dica fitness</div>
@@ -2735,7 +2776,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
     </div>
     <div class="tip-footer">
       <div class="tip-next-info" id="tip-next-info">Próxima dica em 2 semanas</div>
-      <button class="tip-close-btn" onclick="closeFitnessTip()">Entendido 💪</button>
+      <button class="tip-close-btn" onclick="closeFitnessTip()">Entendido</button>
     </div>
   </div>
 </div>
@@ -2839,9 +2880,9 @@ function makeDefaultClientData(nome, objetivo, peso, pagamento) {
     weekColors: ['treino','treino','treino','descanso','treino','descanso','descanso'],
     dayNames: ['Treino','Treino','Treino','Descanso','Treino','Descanso','Descanso'],
     suplementacao: [
-      {icon:'🐟', nome:'Omega 3', dose:'Dose diária recomendada', link:'https://www.zumub.com'},
-      {icon:'☀️', nome:'Vitamina D-3', dose:'Dose diária recomendada', link:'https://www.zumub.com'},
-      {icon:'🌿', nome:'Ashwagandha', dose:'Dose diária recomendada', link:'https://www.zumub.com'},
+      {icon:'', nome:'Omega 3', dose:'Dose diária recomendada', link:'https://www.zumub.com'},
+      {icon:'', nome:'Vitamina D-3', dose:'Dose diária recomendada', link:'https://www.zumub.com'},
+      {icon:'', nome:'Ashwagandha', dose:'Dose diária recomendada', link:'https://www.zumub.com'},
     ],
     diario: [],
     planoTreino: { meals:{}, mealOrder:[] },
@@ -2911,7 +2952,7 @@ async function doLogin() {
       const pag = cd?.perfil?.pagamento || 'ativo';
       if (pag === 'em_falta') {
         await window._fbSignOut();
-        errEl.textContent = '❌ Acesso bloqueado. Pagamento em falta. Contacta o teu personal trainer.';
+        errEl.textContent = 'Acesso bloqueado. Pagamento em falta. Contacta o teu personal trainer.';
         errEl.style.display = 'block';
         btn.disabled = false; btn.textContent = 'Entrar'; return;
       }
@@ -3101,7 +3142,7 @@ function previewLogoUpload(input) {
     if (box) box.innerHTML = `<img src="${base64}" style="max-width:100%;max-height:100%;object-fit:contain;">`;
     // Temporarily store for save
     window._pendingLogo = base64;
-    showToast('🖼 Logo carregado — clica em Guardar para aplicar.');
+    showToast('Logo carregado — clica em Guardar para aplicar.');
   };
   reader.readAsDataURL(file);
 }
@@ -3111,7 +3152,7 @@ function removeBrandLogo() {
   const db = getDBSync();
   if (db.brand) { db.brand.logo = null; saveDB(db); } // async fire-and-forget
   applyBrand();
-  showToast('🗑 Logo removido.');
+  showToast('Logo removido.');
 }
 
 function hexToRgb(hex) {
@@ -3161,7 +3202,7 @@ function saveBrandSettings() {
   window._pendingLogo = undefined;
   saveDB(db);
   applyBrand();
-  showToast('🎨 Personalização guardada!');
+  showToast('Personalização guardada!');
 }
 
 function resetBrandSettings() {
@@ -3280,7 +3321,7 @@ function loadApp() {
   document.getElementById('sidebar-username').textContent = currentUser.name;
   document.getElementById('sidebar-useremail').textContent = currentUser.email;
   document.getElementById('sidebar-role-badge').innerHTML =
-    `<span class="role-badge ${currentUser.role}">${isAdmin ? '👑 Admin' : '👤 Cliente'}</span>`;
+    `<span class="role-badge ${currentUser.role}">${isAdmin ? 'Admin' : 'Cliente'}</span>`;
   document.getElementById('sidebar-subtitle').textContent = isAdmin ? 'Painel Admin' : 'Programa';
   document.getElementById('today-date').textContent = new Date().toLocaleDateString('pt-PT', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
 
@@ -3379,7 +3420,7 @@ function saveCurrentClientData(silent) {
   if (!viewingClientId || !appData) return;
   collectPerfilForm();
   setClientData(viewingClientId, appData);
-  if (!silent) showToast('✅ Dados guardados!');
+  if (!silent) showToast('Dados guardados!');
   updatePaymentBadge();
   updateDashboard();
   if (currentUser.role === 'admin') renderClientCards();
@@ -3498,8 +3539,8 @@ function updatePaymentBadge() {
   const pag = appData.perfil?.pagamento;
   const isAtivo = pag === 'ativo';
   const html = isAtivo
-    ? '<span class="status-badge success">✅ Pagamento Ativo</span>'
-    : '<span class="status-badge danger">❌ Pagamento em Falta</span>';
+    ? '<span class="status-badge success">Pagamento Ativo</span>'
+    : '<span class="status-badge danger">Pagamento em Falta</span>';
   if (badge) badge.innerHTML = html;
   if (dashBadge) dashBadge.innerHTML = html;
 }
@@ -3515,16 +3556,16 @@ function renderAdminStats() {
   const ativos = clients.filter(u => db.clientsData[u.id]?.perfil?.pagamento === 'ativo').length;
   document.getElementById('admin-stats').innerHTML = `
     <div class="stat-card" style="border-color:color-mix(in srgb,var(--accent) 20%,transparent)">
-      <div class="accent-line"></div><div class="stat-icon">👥</div>
+      <div class="accent-line"></div><div class="stat-icon"><i class=i-users></i></div>
       <div class="stat-label">Total Clientes</div><div class="stat-val">${clients.length}</div>
     </div>
-    <div class="stat-card"><div class="stat-icon">✅</div>
+    <div class="stat-card"><div class="stat-icon"></div>
       <div class="stat-label">Pagamentos Ativos</div><div class="stat-val text-accent">${ativos}</div>
     </div>
-    <div class="stat-card"><div class="stat-icon">❌</div>
+    <div class="stat-card"><div class="stat-icon"></div>
       <div class="stat-label">Em Falta</div><div class="stat-val text-danger">${clients.length-ativos}</div>
     </div>
-    <div class="stat-card"><div class="stat-icon">📊</div>
+    <div class="stat-card"><div class="stat-icon"><i class=i-chart></i></div>
       <div class="stat-label">Check-ins Totais</div>
       <div class="stat-val">${clients.reduce((s,u)=>s+(db.clientsData[u.id]?.questionario?.length||0),0)}</div>
     </div>
@@ -3550,8 +3591,8 @@ function renderClientCards(filter='') {
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
             <span class="status-badge ${pag==='ativo'?'success':'danger'}">${pag==='ativo'?'Ativo':'Em Falta'}</span>
             <select class="payment-select-inline" onchange="updateClientPayment('${u.id}',this.value)" onclick="event.stopPropagation()">
-              <option value="ativo" ${pag==='ativo'?'selected':''}>✅ Ativo</option>
-              <option value="em_falta" ${pag!=='ativo'?'selected':''}>❌ Em Falta</option>
+              <option value="ativo" ${pag==='ativo'?'selected':''}>Ativo</option>
+              <option value="em_falta" ${pag!=='ativo'?'selected':''}>Em Falta</option>
             </select>
           </div>
         </div>
@@ -3560,15 +3601,15 @@ function renderClientCards(filter='') {
           <div class="cc-email">${u.email}</div>
           <div style="display:flex;gap:7px;margin-top:7px;flex-wrap:wrap;">
             <span style="font-size:11px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);padding:2px 7px;border-radius:20px;">${obj}</span>
-            <span style="font-size:11px;color:var(--muted);">⚖️ ${peso}</span>
-            <span style="font-size:11px;color:var(--muted);">📅 ${cd?.diario?.length||0} dias</span>
-            <span style="font-size:11px;color:var(--muted);">📝 ${cd?.questionario?.length||0} check-ins</span>
+            <span style="font-size:11px;color:var(--muted);">${peso}</span>
+            <span style="font-size:11px;color:var(--muted);">${cd?.diario?.length||0} dias</span>
+            <span style="font-size:11px;color:var(--muted);">${cd?.questionario?.length||0} check-ins</span>
           </div>
         </div>
         <div class="cc-actions" onclick="event.stopPropagation()">
           <button class="btn btn-accent btn-sm" onclick="openClientDetail('${u.id}')">Ver Perfil Completo</button>
-          <button class="btn btn-ghost btn-sm" onclick="editClientPermsQuick('${u.id}')">🔐</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteClient('${u.id}','${u.name}')">🗑</button>
+          <button class="btn btn-ghost btn-sm" onclick="editClientPermsQuick('${u.id}')"><i class=i-lock></i></button>
+          <button class="btn btn-danger btn-sm" onclick="deleteClient('${u.id}','${u.name}')"><i class=i-trash></i></button>
         </div>
       </div>
     `;
@@ -3581,7 +3622,7 @@ function updateClientPayment(clientId, value) {
   setClientData(clientId, cd);
   renderAdminStats();
   renderClientCards(document.querySelector('#panel-admin .search-bar input')?.value || '');
-  showToast('💳 Pagamento atualizado!');
+  showToast('Pagamento atualizado!');
 }
 
 function filterClients(val) { renderClientCards(val); }
@@ -3642,30 +3683,30 @@ function renderClientDetailTab(tabId) {
     const colors = cd.weekColors || ['treino','treino','treino','descanso','treino','descanso','descanso'];
     document.getElementById('cd-dashboard').innerHTML = `
       <div class="grid-4 mb-16">
-        <div class="stat-card" style="border-color:color-mix(in srgb,var(--accent) 20%,transparent)"><div class="accent-line"></div><div class="stat-icon">⚖️</div><div class="stat-label">Peso</div><div class="stat-val">${p.peso||'—'}</div><div class="stat-sub">kg</div></div>
-        <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-label">Objetivo</div><div class="stat-val" style="font-size:15px;margin-top:8px;">${p.objetivo||'—'}</div></div>
-        <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-label">Calorias</div>
+        <div class="stat-card" style="border-color:color-mix(in srgb,var(--accent) 20%,transparent)"><div class="accent-line"></div><div class="stat-icon"></div><div class="stat-label">Peso</div><div class="stat-val">${p.peso||'—'}</div><div class="stat-sub">kg</div></div>
+        <div class="stat-card"><div class="stat-icon"></div><div class="stat-label">Objetivo</div><div class="stat-val" style="font-size:15px;margin-top:8px;">${p.objetivo||'—'}</div></div>
+        <div class="stat-card"><div class="stat-icon"></div><div class="stat-label">Calorias</div>
           <div class="calories-split" style="margin-top:4px;">
-            <div class="calories-split-row"><span class="calories-split-label">🏋️ Treino</span><span class="calories-split-val text-accent">${p.calorias||'—'}</span></div>
-            <div class="calories-split-row"><span class="calories-split-label">😴 Descanso</span><span class="calories-split-val" style="color:var(--accent2)">${p.caloriasDescanso||'—'}</span></div>
+            <div class="calories-split-row"><span class="calories-split-label">Treino</span><span class="calories-split-val text-accent">${p.calorias||'—'}</span></div>
+            <div class="calories-split-row"><span class="calories-split-label">Descanso</span><span class="calories-split-val" style="color:var(--accent2)">${p.caloriasDescanso||'—'}</span></div>
           </div>
           <div class="stat-sub">kcal</div>
         </div>
-        <div class="stat-card"><div class="stat-icon">👟</div><div class="stat-label">Passos</div><div class="stat-val">${p.passos?Number(p.passos).toLocaleString():'—'}</div></div>
+        <div class="stat-card"><div class="stat-icon"></div><div class="stat-label">Passos</div><div class="stat-val">${p.passos?Number(p.passos).toLocaleString():'—'}</div></div>
       </div>
       <div class="grid-3 mb-16">
-        <div class="card"><div class="card-header"><div class="card-title">🏋️ Macros Treino</div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Macros Treino</div></div>
           <div style="font-size:13px;line-height:2;">
-            <div>🟢 Proteína: <strong class="text-accent">${p.prot||'—'}g</strong></div>
-            <div>🟣 Hidratos: <strong style="color:var(--accent2)">${p.carb||'—'}g</strong></div>
-            <div>🟠 Gordura: <strong style="color:var(--warning)">${p.gord||'—'}g</strong></div>
+            <div>Proteína: <strong class="text-accent">${p.prot||'—'}g</strong></div>
+            <div>Hidratos: <strong style="color:var(--accent2)">${p.carb||'—'}g</strong></div>
+            <div>Gordura: <strong style="color:var(--warning)">${p.gord||'—'}g</strong></div>
           </div>
         </div>
-        <div class="card"><div class="card-header"><div class="card-title">😴 Macros Descanso</div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Macros Descanso</div></div>
           <div style="font-size:13px;line-height:2;">
-            <div>🟢 Proteína: <strong class="text-accent">${p.protDesc||'—'}g</strong></div>
-            <div>🟣 Hidratos: <strong style="color:var(--accent2)">${p.carbDesc||'—'}g</strong></div>
-            <div>🟠 Gordura: <strong style="color:var(--warning)">${p.gordDesc||'—'}g</strong></div>
+            <div>Proteína: <strong class="text-accent">${p.protDesc||'—'}g</strong></div>
+            <div>Hidratos: <strong style="color:var(--accent2)">${p.carbDesc||'—'}g</strong></div>
+            <div>Gordura: <strong style="color:var(--warning)">${p.gordDesc||'—'}g</strong></div>
           </div>
         </div>
         <div class="card"><div class="card-header"><div class="card-title">Estado</div></div>
@@ -3742,7 +3783,7 @@ function renderClientDetailTab(tabId) {
             ${g.rows.map(r=>`<div class="exercise-row"><span>${r.nome}</span><span>${r.sets}</span><span>${r.carga}kg</span><span>${r.reps}</span><span style="color:var(--muted)">${r.notas}</span></div>`).join('')}
           `).join('')}
         </div>
-      `).join('') : '<div style="text-align:center;padding:32px;color:var(--muted);">Sem treinos registados 🏋️</div>'}
+      `).join('') : '<div style="text-align:center;padding:32px;color:var(--muted);">Sem treinos registados</div>'}
     `;
   }
 
@@ -3768,7 +3809,7 @@ function renderClientDetailTab(tabId) {
       const mK=items.reduce((s,i)=>s+i.kcal,0);
       tP+=mP;tG+=mG;tH+=mH;tK+=mK;
       htmlT += `<div class="card mb-16">
-        <div class="card-header"><div class="card-title">🍽️ ${meal}</div><span style="font-size:12px;color:var(--muted);">${Math.round(mP)}g P · ${Math.round(mH)}g H · ${Math.round(mG)}g G · <strong>${Math.round(mK)} kcal</strong></span></div>
+        <div class="card-header"><div class="card-title"><i class=i-food></i> ${meal}</div><span style="font-size:12px;color:var(--muted);">${Math.round(mP)}g P · ${Math.round(mH)}g H · ${Math.round(mG)}g G · <strong>${Math.round(mK)} kcal</strong></span></div>
         <table><thead><tr><th>Alimento</th><th>Quant.</th><th>P</th><th>H</th><th>G</th><th>Kcal</th><th></th></tr></thead><tbody>
         ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td><button class="btn btn-danger btn-sm" onclick="removeClientDetailFood('treino','${meal}',${idx})">✕</button></td></tr>`).join('')}
         </tbody></table>
@@ -3797,7 +3838,7 @@ function renderClientDetailTab(tabId) {
       const mK=items.reduce((s,i)=>s+i.kcal,0);
       dP+=mP;dG+=mG;dH+=mH;dK+=mK;
       htmlD += `<div class="card mb-16">
-        <div class="card-header"><div class="card-title">🍽️ ${meal}</div><span style="font-size:12px;color:var(--muted);">${Math.round(mP)}g P · ${Math.round(mH)}g H · ${Math.round(mG)}g G · <strong>${Math.round(mK)} kcal</strong></span></div>
+        <div class="card-header"><div class="card-title"><i class=i-food></i> ${meal}</div><span style="font-size:12px;color:var(--muted);">${Math.round(mP)}g P · ${Math.round(mH)}g H · ${Math.round(mG)}g G · <strong>${Math.round(mK)} kcal</strong></span></div>
         <table><thead><tr><th>Alimento</th><th>Quant.</th><th>P</th><th>H</th><th>G</th><th>Kcal</th><th></th></tr></thead><tbody>
         ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td><button class="btn btn-danger btn-sm" onclick="removeClientDetailFood('descanso','${meal}',${idx})">✕</button></td></tr>`).join('')}
         </tbody></table>
@@ -3807,8 +3848,8 @@ function renderClientDetailTab(tabId) {
 
     document.getElementById('cd-pa').innerHTML = `
       <div class="tabs" style="margin-bottom:18px;">
-        <button class="tab active" id="cd-pa-tab-treino" onclick="switchCdPaTab('treino')">🥩 Dia de Treino</button>
-        <button class="tab" id="cd-pa-tab-descanso" onclick="switchCdPaTab('descanso')">🥗 Dia de Descanso</button>
+        <button class="tab active" id="cd-pa-tab-treino" onclick="switchCdPaTab('treino')">Dia de Treino</button>
+        <button class="tab" id="cd-pa-tab-descanso" onclick="switchCdPaTab('descanso')">Dia de Descanso</button>
       </div>
       <div id="cd-pa-sub-treino">${htmlT}</div>
       <div id="cd-pa-sub-descanso" style="display:none;">${htmlD}</div>
@@ -3831,7 +3872,7 @@ function renderClientDetailTab(tabId) {
             </div>`:'').join('')}
           ${q.comentarios?`<div style="margin-top:10px;padding:10px;background:var(--surface2);border-radius:8px;font-size:13px;color:var(--muted);">"${q.comentarios}"</div>`:''}
         </div>
-      `).join('') : '<div style="text-align:center;padding:32px;color:var(--muted);">Sem check-ins ainda 📝</div>'}
+      `).join('') : '<div style="text-align:center;padding:32px;color:var(--muted);">Sem check-ins ainda</div>'}
     `;
   }
 
@@ -3867,7 +3908,7 @@ function renderClientDetailTab(tabId) {
     const p = cd.perfil||{};
     document.getElementById('cd-perfil').innerHTML = `
       <div class="section-title" style="margin-bottom:14px;">Dados Pessoais</div>
-      <div class="perfil-admin-badge" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);padding:3px 10px;border-radius:20px;font-weight:600;margin-bottom:12px;">👑 Modo Admin — Edição Completa</div>
+      <div class="perfil-admin-badge" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);padding:3px 10px;border-radius:20px;font-weight:600;margin-bottom:12px;">Modo Admin — Edição Completa</div>
       <div class="card">
         <div class="form-row cols-2">
           <div><label>Nome Completo</label><input type="text" id="cd-p-nome" value="${p.nome||''}" placeholder="Nome"></div>
@@ -3891,7 +3932,7 @@ function renderClientDetailTab(tabId) {
         <div class="form-row cols-1">
           <div><label>Prescrição Cardio</label><input type="text" id="cd-p-cardio" value="${p.cardio||''}" placeholder="ex: 3x30min"></div>
         </div>
-        <div style="font-size:11px;color:var(--accent);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">🏋️ Macros — Dia de Treino</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">Macros — Dia de Treino</div>
         <div class="form-row cols-3">
           <div>
             <label>Proteína (g/kg)</label>
@@ -3909,12 +3950,12 @@ function renderClientDetailTab(tabId) {
             <div style="font-size:11px;color:var(--muted);margin-top:4px;">→ <span id="cd-p-gord-calc">—</span>g/dia</div>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">🔥 Calorias Treino: <strong id="cd-p-calorias-calc" style="color:var(--accent)">—</strong> kcal</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Calorias Treino: <strong id="cd-p-calorias-calc" style="color:var(--accent)">—</strong> kcal</div>
         <input type="hidden" id="cd-p-prot" value="${p.prot||''}">
         <input type="hidden" id="cd-p-carb" value="${p.carb||''}">
         <input type="hidden" id="cd-p-gord" value="${p.gord||''}">
         <input type="hidden" id="cd-p-calorias" value="${p.calorias||''}">
-        <div style="font-size:11px;color:var(--accent2);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">😴 Macros — Dia de Descanso</div>
+        <div style="font-size:11px;color:var(--accent2);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">Macros — Dia de Descanso</div>
         <div class="form-row cols-3">
           <div>
             <label>Proteína (g/kg)</label>
@@ -3932,7 +3973,7 @@ function renderClientDetailTab(tabId) {
             <div style="font-size:11px;color:var(--muted);margin-top:4px;">→ <span id="cd-p-gord-desc-calc">—</span>g/dia</div>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">🔥 Calorias Descanso: <strong id="cd-p-calorias-desc-calc" style="color:var(--accent2)">—</strong> kcal</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Calorias Descanso: <strong id="cd-p-calorias-desc-calc" style="color:var(--accent2)">—</strong> kcal</div>
         <input type="hidden" id="cd-p-prot-desc" value="${p.protDesc||''}">
         <input type="hidden" id="cd-p-carb-desc" value="${p.carbDesc||''}">
         <input type="hidden" id="cd-p-gord-desc" value="${p.gordDesc||''}">
@@ -3940,8 +3981,8 @@ function renderClientDetailTab(tabId) {
         <div class="form-row cols-2">
           <div><label>Estado de Pagamento</label>
             <select id="cd-p-pagamento">
-              <option value="ativo" ${p.pagamento==='ativo'?'selected':''}>✅ Ativo</option>
-              <option value="em_falta" ${p.pagamento!=='ativo'?'selected':''}>❌ Em Falta</option>
+              <option value="ativo" ${p.pagamento==='ativo'?'selected':''}>Ativo</option>
+              <option value="em_falta" ${p.pagamento!=='ativo'?'selected':''}>Em Falta</option>
             </select>
           </div>
           <div><label>Divisão Semanal</label>
@@ -3966,11 +4007,11 @@ function addClientDetailDiario() {
     agua:cdd('cd-diario-agua'), kcal:cdd('cd-diario-kcal'), cardio:cdd('cd-diario-cardio'),
     treino:cdd('cd-diario-treino'), notas:cdd('cd-diario-notas')
   };
-  if (!entry.data) { showToast('⚠️ Seleciona uma data.',true); return; }
+  if (!entry.data) { showToast('Seleciona uma data.',true); return; }
   appData.diario.unshift(entry);
   setClientData(viewingClientId, appData);
   renderClientDetailTab('cd-diario');
-  showToast('✅ Registo adicionado!');
+  showToast('Registo adicionado!');
 }
 
 function removeClientDetailDiario(i) {
@@ -3993,7 +4034,7 @@ function addClientDetailFood(type) {
   const refeicao = document.getElementById(`${prefix}-refeicao`)?.value||'';
   const nomeAlimento = document.getElementById(`${prefix}-alimento`)?.value||'';
   const quantidade = parseFloat(document.getElementById(`${prefix}-quantidade`)?.value||0);
-  if (!refeicao||!nomeAlimento||!quantidade) { showToast('⚠️ Preenche todos os campos.',true); return; }
+  if (!refeicao||!nomeAlimento||!quantidade) { showToast('Preenche todos os campos.',true); return; }
   const base = ALIMENTOS.find(a=>a.n.toLowerCase()===nomeAlimento.toLowerCase());
   const ratio = quantidade/(base?.q||100);
   const item = {
@@ -4011,7 +4052,7 @@ function addClientDetailFood(type) {
   const activeTab = document.getElementById('cd-pa-tab-descanso')?.classList.contains('active') ? 'descanso' : 'treino';
   renderClientDetailTab('cd-pa');
   setTimeout(() => switchCdPaTab(activeTab), 0);
-  showToast('✅ Alimento adicionado!');
+  showToast('Alimento adicionado!');
 }
 
 function removeClientDetailFood(type, meal, idx) {
@@ -4043,7 +4084,7 @@ function saveClientDetailPerfil(silent) {
   setClientData(viewingClientId, appData);
   renderClientDetailPanels(viewingClientId);
   renderClientDetailTab('cd-dashboard');
-  if (!silent) showToast('✅ Perfil guardado!');
+  if (!silent) showToast('Perfil guardado!');
 }
 
 function editClientPermsQuick(clientId) {
@@ -4059,7 +4100,7 @@ function deleteClient(clientId, name) {
   delete db.clientsData[clientId];
   saveDB(db);
   renderAdminStats(); renderClientCards(); populatePermsSelect();
-  showToast('🗑 Cliente apagado.');
+  showToast('Cliente apagado.');
 }
 
 function openNewClientModal() {
@@ -4083,10 +4124,10 @@ async function createClient() {
   const objetivo = document.getElementById('nc-objetivo')?.value || 'Hipertrofia';
   const peso = document.getElementById('nc-peso')?.value || '0';
   const pagamento = document.getElementById('nc-pagamento')?.value || 'ativo';
-  if (!nome||!email||!pass) { showToast('⚠️ Preenche todos os campos.',true); return; }
-  if (pass.length < 6) { showToast('⚠️ Password mínimo 6 caracteres.',true); return; }
+  if (!nome||!email||!pass) { showToast('Preenche todos os campos.',true); return; }
+  if (pass.length < 6) { showToast('Password mínimo 6 caracteres.',true); return; }
   const db = getDBSync();
-  if (db.users.find(u=>u.email===email)) { showToast('⚠️ Email já existe.',true); return; }
+  if (db.users.find(u=>u.email===email)) { showToast('Email já existe.',true); return; }
 
   // Criar conta Firebase Auth (sem password na DB)
   try {
@@ -4097,7 +4138,7 @@ async function createClient() {
     // Se re-autenticação falhou, não é crítico — a conta foi criada
     if (authErr.code !== 'auth/wrong-password' && authErr.code !== 'auth/invalid-credential' && authErr.code !== 'auth/invalid-login-credentials') {
       if (authErr.code === 'auth/email-already-in-use') {
-        showToast('⚠️ Este email já tem conta Firebase Auth.',true); return;
+        showToast('Este email já tem conta Firebase Auth.',true); return;
       }
       // Outros erros de criação são críticos
       if (authErr.code && authErr.code.startsWith('auth/')) {
@@ -4115,7 +4156,7 @@ async function createClient() {
   saveDB(db);
   closeModal('modal-new-client');
   renderAdminStats(); renderClientCards(); populatePermsSelect();
-  showToast(`✅ ${role==='admin'?'Administrador':'Cliente'} "${nome}" criado!`);
+  showToast(`${role==='admin'?'Administrador':'Cliente'} "${nome}" criado!`);
   ['nc-nome','nc-email','nc-pass','nc-peso'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
 }
 
@@ -4155,7 +4196,7 @@ function saveClientPerms(silent) {
     corrida:document.getElementById('perm-corrida').checked,
   };
   setClientData(clientId, cd);
-  if (!silent) showToast('✅ Permissões guardadas!');
+  if (!silent) showToast('Permissões guardadas!');
   updateCorridaVisibility();
 }
 
@@ -4212,7 +4253,7 @@ function renderWeekGrid() {
   wg.innerHTML = days.map((d,i) => {
     const type = colors[i];
     const name = dayNames[i] || (type==='treino'?'Treino':'Descanso');
-    const editIcon = isAdmin ? `<span class="day-edit-icon" onclick="editDayName(${i},event)" title="Editar nome">✏️</span>` : '';
+    const editIcon = isAdmin ? `<span class="day-edit-icon" onclick="editDayName(${i},event)" title="Editar nome"><i class=i-edit></i></span>` : '';
     const clickFn = isAdmin ? `toggleDayColor(${i},this)` : '';
     return `<div class="day-pill ${type}" id="day-pill-${i}" onclick="${clickFn}" title="${isAdmin?'Clica para alternar treino/descanso':''}">
       <div class="day-name">${d}</div>
@@ -4296,7 +4337,7 @@ function renderSuplDynamic() {
   }
   list.innerHTML = suppl.map((s,i) => `
     <div class="suppl-item" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
-      <span class="suppl-icon">${s.icon||'💊'}</span>
+      <span class="suppl-icon"><i class=i-pill></i></span>
       <div style="flex:1;">
         <div class="suppl-name">${s.nome}</div>
         <div class="suppl-dose">${s.dose}</div>
@@ -4354,17 +4395,17 @@ function saveDashField(field) {
   loadClientForm();
   updateDashboard();
   cancelDashEdit(field);
-  showToast('✅ Dashboard atualizado!');
+  showToast('Dashboard atualizado!');
 }
 
 // Supplement management
 function addSuplement() {
   if (!appData || currentUser.role !== 'admin') return;
-  const icon = document.getElementById('suppl-icon')?.value||'💊';
+  const icon = document.getElementById('suppl-icon')?.value||'';
   const nome = document.getElementById('suppl-nome')?.value?.trim();
   const dose = document.getElementById('suppl-dose')?.value?.trim();
   const link = document.getElementById('suppl-link')?.value?.trim();
-  if (!nome) { showToast('⚠️ Insere o nome do suplemento.',true); return; }
+  if (!nome) { showToast('Insere o nome do suplemento.',true); return; }
   if (!appData.suplementacao) appData.suplementacao=[];
   appData.suplementacao.push({icon,nome,dose:dose||'',link:link||''});
   setClientData(viewingClientId, appData);
@@ -4373,7 +4414,7 @@ function addSuplement() {
   document.getElementById('suppl-nome').value='';
   document.getElementById('suppl-dose').value='';
   document.getElementById('suppl-link').value='';
-  showToast('✅ Suplemento adicionado!');
+  showToast('Suplemento adicionado!');
 }
 function removeSuplement(i) {
   if (!appData || currentUser.role !== 'admin') return;
@@ -4381,7 +4422,7 @@ function removeSuplement(i) {
   appData.suplementacao.splice(i,1);
   setClientData(viewingClientId, appData);
   renderSuplDynamic();
-  showToast('🗑 Suplemento removido.');
+  showToast('Suplemento removido.');
 }
 function setText(id,val) { const el=document.getElementById(id); if(el) el.textContent=val; }
 function updateSidebar() { if(!appData) return; updatePaymentBadge(); }
@@ -4418,18 +4459,18 @@ function setDefaultDate() {
 
 function addDiarioEntry() {
   if (!appData) return;
-  if (currentUser.role==='client'&&!appData.permissions?.diario) { showToast('⚠️ Sem permissão.',true); return; }
+  if (currentUser.role==='client'&&!appData.permissions?.diario) { showToast('Sem permissão.',true); return; }
   const entry = {
     data:v('diario-data'), semana:v('diario-semana'), peso:v('diario-peso'),
     sono:v('diario-sono'), eficacia:v('diario-eficacia'), passos:v('diario-passos'),
     agua:v('diario-agua'), kcal:v('diario-kcal'), cardio:v('diario-cardio'),
     cheat:v('diario-cheat'), treino:v('diario-treino'), notas:v('diario-notas')
   };
-  if (!entry.data) { showToast('⚠️ Seleciona uma data.',true); return; }
+  if (!entry.data) { showToast('Seleciona uma data.',true); return; }
   appData.diario.unshift(entry);
   setClientData(viewingClientId, appData);
   renderDiarioTable(); updateProgress();
-  showToast('✅ Registo adicionado!');
+  showToast('Registo adicionado!');
   ['diario-peso','diario-sono','diario-eficacia','diario-passos','diario-agua','diario-kcal','diario-cardio','diario-notas'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
 }
 
@@ -4441,8 +4482,8 @@ function refreshKcalDropdown() {
   const kcalD = p.caloriasDescanso ? parseInt(p.caloriasDescanso) : null;
   const prevVal = sel.value;
   sel.innerHTML = '<option value="">— Selecionar</option>';
-  if (kcalT) sel.innerHTML += `<option value="${kcalT}">🏋️ Treino — ${kcalT} kcal</option>`;
-  if (kcalD) sel.innerHTML += `<option value="${kcalD}">😴 Descanso — ${kcalD} kcal</option>`;
+  if (kcalT) sel.innerHTML += `<option value="${kcalT}">Treino — ${kcalT} kcal</option>`;
+  if (kcalD) sel.innerHTML += `<option value="${kcalD}">Descanso — ${kcalD} kcal</option>`;
   if (!kcalT && !kcalD) sel.innerHTML += '<option value="" disabled style="color:var(--muted)">PT ainda não definiu calorias</option>';
   // Restore previous selection if still valid
   if (prevVal) { for (const o of sel.options) { if (o.value === prevVal) { sel.value = prevVal; break; } } }
@@ -4467,7 +4508,7 @@ function refreshTreinoDropdown() {
   });
   if (treinos.length) {
     const grp = document.createElement('optgroup');
-    grp.label = '🏋️ Dias de Treino';
+    grp.label = 'Dias de Treino';
     treinos.forEach(t => {
       const o = document.createElement('option');
       o.value = t.name;
@@ -4477,7 +4518,7 @@ function refreshTreinoDropdown() {
     sel.appendChild(grp);
   }
   const rest = document.createElement('option');
-  rest.value = 'Descanso'; rest.textContent = '😴 Descanso';
+  rest.value = 'Descanso'; rest.textContent = 'Descanso';
   sel.appendChild(rest);
   if (prevVal) { for (const o of sel.options) { if (o.value === prevVal) { sel.value = prevVal; break; } } }
 }
@@ -4547,7 +4588,7 @@ function initTreinoPanel() {
     renderTreinoClientSelector();
     if (!viewingClientId) {
       const c = document.getElementById('treino-exercises-container');
-      if (c) c.innerHTML = `<div style="text-align:center;padding:32px;color:var(--muted);"><div style="font-size:32px;margin-bottom:12px;">👆</div><div style="font-weight:600;margin-bottom:8px;">Seleciona um cliente acima</div><div style="font-size:13px;">Clica no nome do cliente para editar o plano.</div></div>`;
+      if (c) c.innerHTML = `<div style="text-align:center;padding:32px;color:var(--muted);"><div style="font-size:32px;margin-bottom:12px;"><i class=i-users></i></div><div style="font-weight:600;margin-bottom:8px;">Seleciona um cliente acima</div><div style="font-size:13px;">Clica no nome do cliente para editar o plano.</div></div>`;
       const agr = document.getElementById('treino-add-group-row');
       if (agr) agr.style.display = 'none';
       return;
@@ -4653,7 +4694,7 @@ function loadTreinoDay(dayIndex) {
               <span class="ex-drag-handle" title="Arrastar">⠿</span>
               <input type="text" class="ex-nome" placeholder="Exercício..." list="exercicios-datalist" oninput="autoFillExerciseVideo(this)" onchange="autoFillExerciseVideo(this)" value="${(row.nome||'').replace(/"/g,'&quot;')}">
               <input type="text" class="ex-notas" placeholder="Notas (ex: 3s excêntrico)" value="${(row.notas||'').replace(/"/g,'&quot;')}">
-              <input type="url" class="ex-video" placeholder="🎬 Link vídeo" value="${(row.video||'').replace(/"/g,'&quot;')}">
+              <input type="url" class="ex-video" placeholder="Link vídeo" value="${(row.video||'').replace(/"/g,'&quot;')}">
               <button class="ex-remove-btn" onclick="removeExerciseRow('${uid}')">✕</button>
             </div>
             <div class="set-header"><span>Tipo</span><span>Kg</span><span>Reps</span><span></span></div>
@@ -4678,7 +4719,7 @@ function loadTreinoDay(dayIndex) {
 // ---- ADMIN: save plan for day ----
 function saveTrainingDay(silent) {
   if (!appData) return;
-  if (!viewingClientId) { showToast('⚠️ Seleciona primeiro um cliente!', true); return; }
+  if (!viewingClientId) { showToast('Seleciona primeiro um cliente!', true); return; }
   const colors = appData.weekColors || ['treino','treino','treino','descanso','treino','descanso','descanso'];
   const dayNames = appData.dayNames || colors.map(c => c==='treino'?'Treino':'Descanso');
   const dayLabel = dayNames[currentTrainingDay] || (colors[currentTrainingDay]==='treino'?'Treino':'Descanso');
@@ -4708,7 +4749,7 @@ function saveTrainingDay(silent) {
   if (!appData.treinoPlano) appData.treinoPlano = {};
   appData.treinoPlano[currentTrainingDay] = {grupos: groups};
   setClientData(viewingClientId, appData);
-  if (!silent) showToast(`✅ Plano "${dayLabel}" guardado!`);
+  if (!silent) showToast(`Plano "${dayLabel}" guardado!`);
 }
 
 // ---- ADMIN: exercise/set helpers ----
@@ -4724,7 +4765,7 @@ function makeExerciseCardHTML(groupId) {
       <span class="ex-drag-handle" title="Arrastar" onmousedown="this.closest('.exercise-card').setAttribute('draggable',true)">⠿</span>
       <input type="text" class="ex-nome" placeholder="Exercício..." list="exercicios-datalist" oninput="autoFillExerciseVideo(this)" onchange="autoFillExerciseVideo(this)">
       <input type="text" class="ex-notas" placeholder="Notas (ex: 3s excêntrico)">
-      <input type="url" class="ex-video" placeholder="🎬 Link vídeo">
+      <input type="url" class="ex-video" placeholder="Link vídeo">
       <button class="ex-remove-btn" onclick="removeExerciseRow('${uid}')">✕</button>
     </div>
     <div class="set-header"><span>Tipo</span><span>Kg</span><span>Reps</span><span></span></div>
@@ -4776,7 +4817,7 @@ function renderRotinas() {
   const activeW = getActiveWorkout();
 
   const badgeWrap = document.getElementById('semana-badge-wrap');
-  if (badgeWrap) badgeWrap.innerHTML = `<div class="semana-badge">🏋️ Semana ${semana}</div>`;
+  if (badgeWrap) badgeWrap.innerHTML = `<div class="semana-badge">Semana ${semana}</div>`;
 
   const container = document.getElementById('rotinas-container');
   if (!container) return;
@@ -4795,7 +4836,7 @@ function renderRotinas() {
         <div class="rotina-card-info">
           <div class="rotina-card-day">${dayLabels[i]}</div>
           <div class="rotina-card-name">${name || 'Descanso'}</div>
-          <div class="rotina-card-meta">😴 Dia de Descanso</div>
+          <div class="rotina-card-meta">Dia de Descanso</div>
         </div>
       </div>`;
     }
@@ -4969,7 +5010,7 @@ function startWorkout(dayIndex, resume) {
         </div>`;
       }).join('');
 
-      const videoLink = row.video ? `<a href="${row.video}" target="_blank" style="font-size:11px;color:var(--info);text-decoration:none;">🎬</a>` : '';
+      const videoLink = row.video ? `<a href="${row.video}" target="_blank" style="font-size:11px;color:var(--info);text-decoration:none;"><i class=i-play></i></a>` : '';
       const noteTag = row.notas ? `<span class="active-ex-note">${row.notas}</span>` : '';
 
       const card = document.createElement('div');
@@ -4977,7 +5018,7 @@ function startWorkout(dayIndex, resume) {
       card.id = exUid;
       card.innerHTML = `
         <div class="active-ex-name">${row.nome}${noteTag}${videoLink}
-          <button class="ex-progress-btn" onclick="showProgressChart('${row.nome.replace(/'/g,"\'")}')">📈</button>
+          <button class="ex-progress-btn" onclick="showProgressChart('${row.nome.replace(/'/g,"\'")}')"><i class=i-trend></i></button>
         </div>
         <div class="active-ex-prev">${prevText}</div>
         <div class="active-set-header"><span>Tipo</span><span>ANTERIOR</span><span>KG</span><span>REPS</span><span></span></div>
@@ -5119,11 +5160,11 @@ function finishWorkout() {
   if (trainingDays.every(d => loggedThisWeek.has(d))) {
     appData.treinoSemanaAtual = semanaAtual + 1;
     setClientData(viewingClientId, appData);
-    showToast(`🎉 Semana ${semanaAtual} completa! A começar semana ${appData.treinoSemanaAtual}`);
+    showToast(`Semana ${semanaAtual} completa! A começar semana ${appData.treinoSemanaAtual}`);
   } else {
     setClientData(viewingClientId, appData);
     const falta = trainingDays.length - loggedThisWeek.size;
-    showToast(`✅ Treino guardado! (${duracao}) — Faltam ${falta} treino(s) esta semana`);
+    showToast(`Treino guardado! (${duracao}) — Faltam ${falta} treino(s) esta semana`);
   }
   clearActiveWorkout();
   returnToRotinas();
@@ -5159,7 +5200,7 @@ function showProgressChart(exerciseName) {
   const labelsEl = document.getElementById('pchart-labels');
 
   if (points.length < 2) {
-    svgWrap.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:13px;">Sem dados suficientes.<br>Faz pelo menos 2 sessões para ver a progressão. 💪</div>';
+    svgWrap.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:13px;">Sem dados suficientes.<br>Faz pelo menos 2 sessões para ver a progressão. </div>';
     labelsEl.innerHTML = '';
     return;
   }
@@ -5198,7 +5239,7 @@ function renderTreinoHistory() {
   const container = document.getElementById('treino-history-list');
   if (!container) return;
   const hist = appData.treinoHistory || [];
-  if (!hist.length) { container.innerHTML = '<div style="text-align:center;padding:22px;color:var(--muted);">Sem treinos registados 🏋️</div>'; return; }
+  if (!hist.length) { container.innerHTML = '<div style="text-align:center;padding:22px;color:var(--muted);">Sem treinos registados</div>'; return; }
   container.innerHTML = hist.slice(0,20).map((entry,i) => `
     <div class="card mb-16">
       <div class="card-header">
@@ -5214,8 +5255,8 @@ function renderTreinoHistory() {
           <div style="margin-bottom:10px;">
             <div style="font-size:13px;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:8px;">
               ${r.nome}
-              ${r.video?`<a href="${r.video}" target="_blank" class="exercise-row-video">🎬</a>`:''}
-              <button class="ex-progress-btn" onclick="showProgressChart('${(r.nome||'').replace(/'/g,"\'")}')">📈</button>
+              ${r.video?`<a href="${r.video}" target="_blank" class="exercise-row-video"><i class=i-play></i></a>`:''}
+              <button class="ex-progress-btn" onclick="showProgressChart('${(r.nome||'').replace(/'/g,"\'")}')"><i class=i-trend></i></button>
             </div>
             ${r.series && r.series.length ? `
               <div style="display:grid;grid-template-columns:26px 1fr 1fr 26px;gap:4px;margin-left:4px;">
@@ -5227,7 +5268,7 @@ function renderTreinoHistory() {
                   <div class="set-type-badge stype-${s.type||'TS'}" style="height:auto;padding:3px 2px;font-size:9px;">${s.type||'TS'}</div>
                   <div style="background:var(--surface2);border-radius:5px;padding:4px 8px;font-size:12px;">${s.kg||'—'} kg</div>
                   <div style="background:var(--surface2);border-radius:5px;padding:4px 8px;font-size:12px;">${s.reps||'—'}</div>
-                  <div style="background:var(--surface2);border-radius:5px;padding:4px;font-size:11px;text-align:center;">${s.done?'✅':''}</div>
+                  <div style="background:var(--surface2);border-radius:5px;padding:4px;font-size:11px;text-align:center;">${s.done?'<i class=i-check></i>':''}</div>
                 `).join('')}
               </div>` : `<div style="font-size:12px;color:var(--muted);margin-left:4px;">${r.sets||''} × ${r.carga||'—'}kg × ${r.reps||'—'}</div>`}
           </div>`).join('')}
@@ -5256,10 +5297,10 @@ function addExercicioDB() {
   const nome = document.getElementById('new-ex-nome')?.value?.trim();
   const grupo = document.getElementById('new-ex-grupo')?.value?.trim();
   const video = document.getElementById('new-ex-video')?.value?.trim();
-  if (!nome) { showToast('⚠️ Insere o nome do exercício.',true); return; }
+  if (!nome) { showToast('Insere o nome do exercício.',true); return; }
   const db = getDBSync();
   if (!db.exercicios) db.exercicios = [];
-  if (db.exercicios.find(e=>e.nome.toLowerCase()===nome.toLowerCase())) { showToast('⚠️ Exercício já existe.',true); return; }
+  if (db.exercicios.find(e=>e.nome.toLowerCase()===nome.toLowerCase())) { showToast('Exercício já existe.',true); return; }
   db.exercicios.push({nome, grupo:grupo||'', video:video||''});
   saveDB(db);
   renderExerciciosTable();
@@ -5268,7 +5309,7 @@ function addExercicioDB() {
   document.getElementById('new-ex-nome').value='';
   document.getElementById('new-ex-grupo').value='';
   document.getElementById('new-ex-video').value='';
-  showToast('✅ Exercício adicionado!');
+  showToast('Exercício adicionado!');
 }
 
 function removeExercicioDB(idx) {
@@ -5279,7 +5320,7 @@ function removeExercicioDB(idx) {
   saveDB(db);
   renderExerciciosTable();
   buildExerciciosDatalist();
-  showToast('🗑 Exercício removido.');
+  showToast('Exercício removido.');
 }
 
 function renderExerciciosTable() {
@@ -5294,7 +5335,7 @@ function renderExerciciosTable() {
     <tr>
       <td><strong>${e.nome}</strong></td>
       <td><span style="font-size:11px;background:var(--surface2);padding:2px 8px;border-radius:20px;color:var(--muted);">${e.grupo||'—'}</span></td>
-      <td>${e.video ? `<a href="${e.video}" target="_blank" class="exercise-row-video">🎬 Ver vídeo</a>` : '<span style="color:var(--muted);font-size:12px;">—</span>'}</td>
+      <td>${e.video ? `<a href="${e.video}" target="_blank" class="exercise-row-video"><i class=i-play></i> Ver vídeo</a>` : '<span style="color:var(--muted);font-size:12px;">—</span>'}</td>
       <td><button class="btn btn-danger btn-sm" onclick="removeExercicioDB(${e._idx})">✕</button></td>
     </tr>
   `).join('');
@@ -5510,10 +5551,10 @@ function addAlimentoDB() {
   const p = parseFloat(document.getElementById('new-alim-p')?.value||0);
   const g = parseFloat(document.getElementById('new-alim-g')?.value||0);
   const h = parseFloat(document.getElementById('new-alim-h')?.value||0);
-  if (!nome) { showToast('⚠️ Insere o nome do alimento.',true); return; }
+  if (!nome) { showToast('Insere o nome do alimento.',true); return; }
   const db = getDBSync();
   if (!db.alimentos) db.alimentos = JSON.parse(JSON.stringify(DEFAULT_ALIMENTOS));
-  if (db.alimentos.find(a=>a.n.toLowerCase()===nome.toLowerCase())) { showToast('⚠️ Alimento já existe.',true); return; }
+  if (db.alimentos.find(a=>a.n.toLowerCase()===nome.toLowerCase())) { showToast('Alimento já existe.',true); return; }
   db.alimentos.push({n:nome,q:qty,u:unidade,p,g,h});
   saveDB(db);
   refreshALIMENTOS();
@@ -5521,7 +5562,7 @@ function addAlimentoDB() {
   renderAlimentosTable();
   closeModal('modal-add-alimento');
   ['new-alim-nome','new-alim-qty','new-alim-p','new-alim-g','new-alim-h'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  showToast('✅ Alimento adicionado à base!');
+  showToast('Alimento adicionado à base!');
 }
 
 function removeAlimentoDB(idx) {
@@ -5534,7 +5575,7 @@ function removeAlimentoDB(idx) {
   refreshALIMENTOS();
   buildAlimentosDatalist();
   renderAlimentosTable();
-  showToast('🗑 Alimento removido.');
+  showToast('Alimento removido.');
 }
 
 function buildAlimentosDatalist() {
@@ -5558,13 +5599,13 @@ function renderAlimentosTable() {
 function filterFoods() { renderAlimentosTable(); }
 function addFoodItem(type) {
   if (!appData) return;
-  if (currentUser.role==='client'&&!appData.permissions?.alimentar) { showToast('⚠️ Sem permissão.',true); return; }
+  if (currentUser.role==='client'&&!appData.permissions?.alimentar) { showToast('Sem permissão.',true); return; }
   refreshALIMENTOS();
   const prefix=type==='treino'?'pa':'pad';
   const refeicao=v(`${prefix}-refeicao`);
   const nomeAlimento=v(`${prefix}-alimento`);
   const quantidade=parseFloat(v(`${prefix}-quantidade`));
-  if (!refeicao||!nomeAlimento||!quantidade) { showToast('⚠️ Preenche todos os campos.',true); return; }
+  if (!refeicao||!nomeAlimento||!quantidade) { showToast('Preenche todos os campos.',true); return; }
   const base=ALIMENTOS.find(a=>a.n.toLowerCase()===nomeAlimento.toLowerCase());
   const ratio=quantidade/(base?.q||100);
   const item={nome:nomeAlimento,quantidade,proteina:base?Math.round(base.p*ratio*10)/10:0,gordura:base?Math.round(base.g*ratio*10)/10:0,hidratos:base?Math.round(base.h*ratio*10)/10:0,kcal:base?Math.round((base.p*ratio*4)+(base.g*ratio*9)+(base.h*ratio*4)):0};
@@ -5576,7 +5617,7 @@ function addFoodItem(type) {
   renderMealPlan(type);
   document.getElementById(`${prefix}-alimento`).value='';
   document.getElementById(`${prefix}-quantidade`).value='';
-  showToast('✅ Alimento adicionado!');
+  showToast('Alimento adicionado!');
 }
 const MEAL_ORDER = ['Pequeno Almoço','Meio Manhã','Almoço','Lanche','Jantar','Ceia'];
 
@@ -5616,7 +5657,7 @@ function renderMealPlan(type) {
       <div class="card-header">
         <div style="display:flex;align-items:center;gap:8px;">
           ${dragHandle}
-          <div class="card-title">🍽️ ${meal}</div>
+          <div class="card-title"><i class=i-food></i> ${meal}</div>
         </div>
         <span style="font-size:12px;color:var(--muted);">${Math.round(mP)}g P · ${Math.round(mH)}g H · ${Math.round(mG)}g G · <strong>${Math.round(mK)} kcal</strong></span>
       </div>
@@ -5624,7 +5665,7 @@ function renderMealPlan(type) {
       ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td>${isAdmin?`<button class="btn btn-danger btn-sm" onclick="removeFoodItem('${type}','${meal}',${idx})">✕</button>`:''}</td></tr>`).join('')}
       </tbody></table></div>`;
   });
-  container.innerHTML=html||'<div style="text-align:center;padding:22px;color:var(--muted);">Adiciona alimentos para construir o plano 🥗</div>';
+  container.innerHTML=html||'<div style="text-align:center;padding:22px;color:var(--muted);">Adiciona alimentos para construir o plano</div>';
   const prefix=type==='treino'?'pa':'pad';
   setText(`${prefix}-prot-val`,Math.round(totalP)+'g');
   setText(`${prefix}-carb-val`,Math.round(totalH)+'g');
@@ -5722,16 +5763,16 @@ function renderReceitas(filtro) {
   if (empty2 && empty2 !== empty) empty2.style.display = 'none';
 
   const catLabels = {
-    'pequeno-almoco': '☀️ Pequeno-Almoço',
-    'almoco': '🍽️ Almoço',
-    'jantar': '🌙 Jantar',
-    'snack': '🥜 Snack',
-    'sobremesa': '🍓 Sobremesa',
-    'outro': '📁 Outro'
+    'pequeno-almoco': 'Pequeno-Almoço',
+    'almoco': 'Almoço',
+    'jantar': 'Jantar',
+    'snack': 'Snack',
+    'sobremesa': 'Sobremesa',
+    'outro': 'Outro'
   };
 
   const html = receitas.map(r => {
-    const imgHtml = r.imagem ? `<div style="width:100%;height:160px;overflow:hidden;border-radius:10px 10px 0 0;flex-shrink:0;"><img src="${r.imagem}" alt="${r.nome}" style="width:100%;height:100%;object-fit:cover;"></div>` : `<div style="width:100%;height:100px;border-radius:10px 10px 0 0;background:linear-gradient(135deg,var(--surface2),var(--surface3));display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;">🍽️</div>`;
+    const imgHtml = r.imagem ? `<div style="width:100%;height:160px;overflow:hidden;border-radius:10px 10px 0 0;flex-shrink:0;"><img src="${r.imagem}" alt="${r.nome}" style="width:100%;height:100%;object-fit:cover;"></div>` : `<div style="width:100%;height:100px;border-radius:10px 10px 0 0;background:linear-gradient(135deg,var(--surface2),var(--surface3));display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;color:var(--surface3);"><i class=i-food></i></div>`;
     const macrosHtml = (r.kcal||r.prot||r.hidr||r.gord) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
       ${r.kcal?`<span style="font-size:10px;background:rgba(255,165,2,.12);color:var(--warning);padding:2px 7px;border-radius:20px;font-weight:600;">${r.kcal} kcal</span>`:''}
       ${r.prot?`<span style="font-size:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);padding:2px 7px;border-radius:20px;font-weight:600;">${r.prot}g P</span>`:''}
@@ -5739,12 +5780,12 @@ function renderReceitas(filtro) {
       ${r.gord?`<span style="font-size:10px;background:rgba(255,165,2,.1);color:var(--warning);padding:2px 7px;border-radius:20px;font-weight:600;">${r.gord}g G</span>`:''}
     </div>` : '';
     const metaHtml = (r.tempo||r.porcoes) ? `<div style="display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:6px;">
-      ${r.tempo?`<span>⏱ ${r.tempo} min</span>`:''}
-      ${r.porcoes?`<span>🍽️ ${r.porcoes} porção(ões)</span>`:''}
+      ${r.tempo?`<span><i class=i-clock></i> ${r.tempo} min</span>`:''}
+      ${r.porcoes?`<span><i class=i-food></i> ${r.porcoes} porção(ões)</span>`:''}
     </div>` : '';
     const adminBtns = isAdmin ? `<div style="display:flex;gap:6px;margin-top:10px;">
-      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="editReceita('${r.id}')">✏️ Editar</button>
-      <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteReceita('${r.id}')" title="Eliminar">🗑️</button>
+      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="editReceita('${r.id}')"><i class=i-edit></i> Editar</button>
+      <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteReceita('${r.id}')" title="Eliminar"><i class=i-trash></i></button>
     </div>` : '';
     return `<div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:default;">
       ${imgHtml}
@@ -5757,7 +5798,7 @@ function renderReceitas(filtro) {
         ${metaHtml}
         ${macrosHtml}
         <div style="margin-top:auto;padding-top:10px;">
-          <button class="btn btn-accent btn-sm" style="width:100%;" onclick="viewReceita('${r.id}')">👁️ Ver Receita</button>
+          <button class="btn btn-accent btn-sm" style="width:100%;" onclick="viewReceita('${r.id}')">Ver Receita</button>
           ${adminBtns}
         </div>
       </div>
@@ -5782,7 +5823,7 @@ function viewReceita(id) {
   if (!r) return;
   document.getElementById('view-receita-title').textContent = r.nome;
 
-  const catLabels = {'pequeno-almoco':'☀️ Pequeno-Almoço','almoco':'🍽️ Almoço','jantar':'🌙 Jantar','snack':'🥜 Snack','sobremesa':'🍓 Sobremesa','outro':'📁 Outro'};
+  const catLabels = {'pequeno-almoco':'Pequeno-Almoço','almoco':'Almoço','jantar':'Jantar','snack':'Snack','sobremesa':'Sobremesa','outro':'Outro'};
   const imgHtml = r.imagem ? `<img src="${r.imagem}" alt="${r.nome}" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-bottom:16px;">` : '';
   const macrosHtml = (r.kcal||r.prot||r.hidr||r.gord) ? `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
     ${r.kcal?`<div style="background:var(--surface2);border-radius:9px;padding:10px;text-align:center;"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Kcal</div><div style="font-size:17px;font-weight:700;color:var(--warning);">${r.kcal}</div></div>`:''}
@@ -5791,13 +5832,13 @@ function viewReceita(id) {
     ${r.gord?`<div style="background:var(--surface2);border-radius:9px;padding:10px;text-align:center;"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Gord.</div><div style="font-size:17px;font-weight:700;color:var(--warning);">${r.gord}g</div></div>`:''}
   </div>` : '';
   const metaHtml = (r.tempo||r.porcoes) ? `<div style="display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:12px;">
-    ${r.tempo?`<span>⏱ ${r.tempo} min</span>`:''}
-    ${r.porcoes?`<span>🍽️ ${r.porcoes} porção(ões)</span>`:''}
+    ${r.tempo?`<span><i class=i-clock></i> ${r.tempo} min</span>`:''}
+    ${r.porcoes?`<span><i class=i-food></i> ${r.porcoes} porção(ões)</span>`:''}
     <span style="margin-left:auto;font-size:11px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);padding:2px 8px;border-radius:20px;">${catLabels[r.categoria]||r.categoria}</span>
   </div>` : '';
-  const ingHtml = (r.ingredientes&&r.ingredientes.length) ? `<div style="margin-bottom:16px;"><div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;">🥦 Ingredientes</div>
+  const ingHtml = (r.ingredientes&&r.ingredientes.length) ? `<div style="margin-bottom:16px;"><div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;">Ingredientes</div>
     <div style="display:flex;flex-direction:column;gap:5px;">${r.ingredientes.map(i=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface2);border-radius:7px;"><span style="font-size:14px;">•</span><span style="font-size:13px;flex:1;">${i.nome}</span>${i.quantidade?`<span style="font-size:12px;color:var(--accent);font-weight:600;">${i.quantidade}</span>`:''}</div>`).join('')}</div></div>` : '';
-  const passosHtml = (r.passos&&r.passos.length) ? `<div><div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;">📝 Preparação</div>
+  const passosHtml = (r.passos&&r.passos.length) ? `<div><div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;">Preparação</div>
     <div style="display:flex;flex-direction:column;gap:8px;">${r.passos.map((p,i)=>`<div style="display:flex;gap:12px;align-items:flex-start;"><div style="background:var(--accent);color:#0a0a0f;font-weight:800;font-size:11px;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">${i+1}</div><div style="font-size:13px;line-height:1.6;padding-top:2px;">${p}</div></div>`).join('')}</div></div>` : '';
 
   document.getElementById('view-receita-body').innerHTML = `
@@ -5815,7 +5856,7 @@ function editReceita(id) {
   if (!r) return;
   _receitaEditId = id;
   document.getElementById('rec-modal-title-text').textContent = 'Editar Receita';
-  document.getElementById('rec-save-btn').textContent = '✅ Guardar Alterações';
+  document.getElementById('rec-save-btn').textContent = 'Guardar Alterações';
   document.getElementById('rec-nome').value = r.nome || '';
   document.getElementById('rec-categoria').value = r.categoria || 'pequeno-almoco';
   document.getElementById('rec-descricao').value = r.descricao || '';
@@ -5849,7 +5890,7 @@ function deleteReceita(id) {
   db.receitas = (db.receitas||[]).filter(r => r.id !== id);
   saveDB(db);
   renderReceitas();
-  showToast('🗑️ Receita eliminada.');
+  showToast('Receita eliminada.');
 }
 
 // ---- Ingredientes ----
@@ -5885,7 +5926,7 @@ function addRecPasso(texto='') {
 function handleReceitaImg(input) {
   const file = input.files[0];
   if (!file) return;
-  if (!file.type.startsWith('image/')) { showToast('⚠️ Só são aceites imagens (JPG, PNG, WebP).', true); return; }
+  if (!file.type.startsWith('image/')) { showToast('Só são aceites imagens (JPG, PNG, WebP).', true); return; }
   compressReceitaImg(file);
 }
 function handleReceitaImgDrop(event) {
@@ -5916,7 +5957,7 @@ function compressReceitaImg(file) {
       document.getElementById('rec-img-placeholder').style.display = 'none';
       const kb = Math.round(compressed.length * 0.75 / 1024);
       const infoEl = document.getElementById('rec-img-info');
-      infoEl.textContent = `✅ ${w}×${h}px · ~${kb} KB`;
+      infoEl.textContent = `${w}×${h}px · ~${kb} KB`;
       infoEl.style.display = 'block';
     };
     img.src = e.target.result;
@@ -5935,7 +5976,7 @@ function addReceita() {
   const hidr = parseFloat(document.getElementById('rec-hidr').value) || null;
   const gord = parseFloat(document.getElementById('rec-gord').value) || null;
 
-  if (!nome) { showToast('⚠️ Insere um nome para a receita.', true); return; }
+  if (!nome) { showToast('Insere um nome para a receita.', true); return; }
 
   // Ingredientes
   const ingredientes = [];
@@ -5962,7 +6003,7 @@ function addReceita() {
     if (idx >= 0) {
       db.receitas[idx] = { ...db.receitas[idx], nome, categoria, descricao, tempo, porcoes, kcal, prot, hidr, gord, ingredientes, passos, imagem: _receitaImgData || db.receitas[idx].imagem || null };
     }
-    showToast('✅ Receita atualizada!');
+    showToast('Receita atualizada!');
   } else {
     db.receitas.push({
       id: 'rec-' + Date.now(),
@@ -5971,7 +6012,7 @@ function addReceita() {
       imagem: _receitaImgData || null,
       data: new Date().toLocaleDateString('pt-PT')
     });
-    showToast('✅ Receita adicionada!');
+    showToast('Receita adicionada!');
   }
   saveDB(db);
   closeModal('modal-add-receita');
@@ -5993,7 +6034,7 @@ function resetReceitaModal() {
   document.getElementById('rec-ingredientes-list').innerHTML = '';
   document.getElementById('rec-passos-list').innerHTML = '';
   document.getElementById('rec-modal-title-text').textContent = 'Nova Receita';
-  document.getElementById('rec-save-btn').textContent = '✅ Guardar Receita';
+  document.getElementById('rec-save-btn').textContent = 'Guardar Receita';
   _receitaImgData = null;
   _receitaEditId = null;
 }
@@ -6048,24 +6089,24 @@ function syncExport() {
   const compressed = btoa(encodeURIComponent(data));
   document.getElementById('sync-export-code').value = compressed;
   navigator.clipboard?.writeText(compressed).then(() => {
-    showToast('✅ Código copiado! Cola no outro dispositivo.');
+    showToast('Código copiado! Cola no outro dispositivo.');
   }).catch(() => {
-    showToast('✅ Código gerado! Copia manualmente.');
+    showToast('Código gerado! Copia manualmente.');
   });
 }
 
 function syncImport() {
   const code = document.getElementById('sync-import-code').value.trim();
-  if (!code) { showToast('⚠️ Cola o código primeiro.', true); return; }
+  if (!code) { showToast('Cola o código primeiro.', true); return; }
   try {
     const data = decodeURIComponent(atob(code));
     JSON.parse(data); // validate
     localStorage.setItem(DB_KEY, data);
     closeModal('modal-sync');
-    showToast('✅ Dados importados! A recarregar...');
+    showToast('Dados importados! A recarregar...');
     setTimeout(() => location.reload(), 1500);
   } catch(e) {
-    showToast('❌ Código inválido. Copia novamente.', true);
+    showToast('Código inválido. Copia novamente.', true);
   }
 }
 
@@ -6082,7 +6123,7 @@ function selectRating(btn) {
 }
 function saveQuestionario() {
   if (!appData) return;
-  if (currentUser.role==='client'&&!appData.permissions?.questionario) { showToast('⚠️ Sem permissão.',true); return; }
+  if (currentUser.role==='client'&&!appData.permissions?.questionario) { showToast('Sem permissão.',true); return; }
   const answers={};
   document.querySelectorAll('.q-rating').forEach(rd=>{
     const sel=rd.querySelector('.q-btn.selected');
@@ -6094,7 +6135,7 @@ function saveQuestionario() {
   appData.questionario.push(entry);
   setClientData(viewingClientId, appData);
   renderQuestionarioHistorico();
-  showToast('✅ Check-in submetido!');
+  showToast('Check-in submetido!');
   document.querySelectorAll('.q-btn').forEach(b=>b.classList.remove('selected'));
   document.getElementById('q-comentarios').value='';
   window._qPhotos = [];
@@ -6154,7 +6195,7 @@ function handleQPhotos(input) {
 
   // Disable submit while photos are loading
   const btn = document.getElementById('btn-save-q');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ A carregar fotos...'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'A carregar fotos...'; }
 
   let loaded = 0;
   files.forEach(file => {
@@ -6168,12 +6209,12 @@ function handleQPhotos(input) {
       preview.appendChild(img);
       loaded++;
       if (loaded === files.length) {
-        if (btn) { btn.disabled = false; btn.textContent = '✅ Submeter Check-in'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Submeter Check-in'; }
       }
     }).catch(() => {
       loaded++;
       if (loaded === files.length) {
-        if (btn) { btn.disabled = false; btn.textContent = '✅ Submeter Check-in'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Submeter Check-in'; }
       }
     });
   });
@@ -6198,7 +6239,7 @@ function renderQuestionarioHistorico() {
         <div style="flex:1;background:var(--surface2);border-radius:4px;height:4px;overflow:hidden;"><div style="width:${q[k]*10}%;background:var(--accent);height:100%;"></div></div>
         <span style="font-size:12px;font-weight:600;">${q[k]}/10</span>
       </div>`:'').join('');
-    const photosHtml = q.fotos && q.fotos.length ? `<div style="margin-top:12px;"><div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;">📸 Fotos</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${q.fotos.map(src=>`<img src="${src}" onclick="openLightbox('${src}')" style="width:72px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">`).join('')}</div></div>` : '';
+    const photosHtml = q.fotos && q.fotos.length ? `<div style="margin-top:12px;"><div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;"><i class=i-camera></i> Fotos</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${q.fotos.map(src=>`<img src="${src}" onclick="openLightbox('${src}')" style="width:72px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">`).join('')}</div></div>` : '';
     return `<div class="card mb-16"><div class="card-header"><div class="card-title">${q.data||'—'}</div></div>${ratings}${q.comentarios?`<div style="margin-top:10px;padding:10px;background:var(--surface2);border-radius:8px;font-size:13px;color:var(--muted);">"${q.comentarios}"</div>`:''}${photosHtml}</div>`;
   }).join('');
 }
@@ -6213,7 +6254,7 @@ function updateProgress() {
   const empty=document.getElementById('medias-empty');
   const chart=document.getElementById('weight-chart-container');
   if (!tbody) return;
-  if (!data.length) { empty.style.display='block'; chart.innerHTML='<div style="text-align:center;padding:22px;color:var(--muted);">Sem dados 📊</div>'; return; }
+  if (!data.length) { empty.style.display='block'; chart.innerHTML='<div style="text-align:center;padding:22px;color:var(--muted);">Sem dados</div>'; return; }
   empty.style.display='none';
   const bySemana={};
   data.forEach(e=>{const s=e.semana||'?';if(!bySemana[s])bySemana[s]=[];bySemana[s].push(e);});
@@ -6509,7 +6550,7 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 
 function showToast(msg, isError=false) {
   const t=document.getElementById('toast');
-  t.textContent=msg;
+  t.textContent=String(msg).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}\u{200D}]/gu,'').replace(/\s{2,}/g,' ').trim();
   t.className=isError?'error-toast show':'show';
   clearTimeout(t._timer);
   t._timer=setTimeout(()=>{ t.className=''; }, 3200);
@@ -6530,7 +6571,7 @@ async function initApp() {
     sessionLoader = document.createElement('div');
     sessionLoader.id = 'session-loader';
     sessionLoader.style.cssText = 'text-align:center;padding:20px 0 8px;color:var(--muted);font-size:13px;';
-    sessionLoader.innerHTML = '<span style="animation:spin 1s linear infinite;display:inline-block;margin-right:6px;">⏳</span> A verificar sessão...';
+    sessionLoader.innerHTML = '<span style="animation:spin 1s linear infinite;display:inline-block;margin-right:6px;"></span> A verificar sessão...';
     loginBox.insertBefore(sessionLoader, loginBox.firstChild);
   }
   if (sessionLoader) sessionLoader.style.display = 'block';
@@ -6574,18 +6615,18 @@ document.addEventListener('DOMContentLoaded', () => initApp());
 // SUPPLEMENT DATABASE (Zumub links)
 // ============================================================
 const SUPP_DB = [
-  {icon:'🐟', nome:'Omega 3',       link:'https://www.zumub.com/EN/-c-400/omega-3-90-softgels-p-7143'},
-  {icon:'☀️', nome:'Vitamina D-3',  link:'https://www.zumub.com/EN/vitamin-d/vitamin3-120-capsules'},
-  {icon:'🌿', nome:'Ashwagandha',   link:'https://www.zumub.com/EN/superfoods/ashwagandha/ashwagandha-90-capsules'},
-  {icon:'💊', nome:'Multivitaminico', link:'https://www.zumub.com/EN/multivitamins/zumub-multi-vitamin-mineral-100-capsules'},
-  {icon:'⚡', nome:'Creatina',       link:'https://www.zumub.com/EN/creatine-creatine-monohydrate-c-213_165_74/creatine-1kg-p-25901'},
-  {icon:'🥛', nome:'Whey Protein',  link:'https://www.zumub.com/EN/protein-whey-protein-c-213_65_97/100-whey-concentrate-1kg-p-10326'},
-  {icon:'🥛', nome:'Whey Isolate',  link:'https://www.zumub.com/EN/whey-isolate/100-whey-isolate-flav-1kg'},
-  {icon:'🔬', nome:'EAA',           link:'https://www.zumub.com/EN/aminos/eaa-essential-amino-acids-90-tablets'},
-  {icon:'🚀', nome:'Vitargo',       link:'https://www.zumub.com/EN/vitargo'},
-  {icon:'💥', nome:'Pré Treino',    link:'https://www.zumub.com/EN/pre-workout/pre-workout-300g'},
-  {icon:'🌙', nome:'ZMB',           link:'https://www.zumub.com/EN/natural-anabolics-zma-c-213_160_162/zumub-zmb6-90-capsules'},
-  {icon:'😴', nome:'Melatonina',    link:'https://www.zumub.com/EN/health-and-wellbeing/sleep-and-relax/melatonin-professional-30-capsules'},
+  {icon:'', nome:'Omega 3',       link:'https://www.zumub.com/EN/-c-400/omega-3-90-softgels-p-7143'},
+  {icon:'', nome:'Vitamina D-3',  link:'https://www.zumub.com/EN/vitamin-d/vitamin3-120-capsules'},
+  {icon:'', nome:'Ashwagandha',   link:'https://www.zumub.com/EN/superfoods/ashwagandha/ashwagandha-90-capsules'},
+  {icon:'', nome:'Multivitaminico', link:'https://www.zumub.com/EN/multivitamins/zumub-multi-vitamin-mineral-100-capsules'},
+  {icon:'', nome:'Creatina',       link:'https://www.zumub.com/EN/creatine-creatine-monohydrate-c-213_165_74/creatine-1kg-p-25901'},
+  {icon:'', nome:'Whey Protein',  link:'https://www.zumub.com/EN/protein-whey-protein-c-213_65_97/100-whey-concentrate-1kg-p-10326'},
+  {icon:'', nome:'Whey Isolate',  link:'https://www.zumub.com/EN/whey-isolate/100-whey-isolate-flav-1kg'},
+  {icon:'', nome:'EAA',           link:'https://www.zumub.com/EN/aminos/eaa-essential-amino-acids-90-tablets'},
+  {icon:'', nome:'Vitargo',       link:'https://www.zumub.com/EN/vitargo'},
+  {icon:'', nome:'Pré Treino',    link:'https://www.zumub.com/EN/pre-workout/pre-workout-300g'},
+  {icon:'', nome:'ZMB',           link:'https://www.zumub.com/EN/natural-anabolics-zma-c-213_160_162/zumub-zmb6-90-capsules'},
+  {icon:'', nome:'Melatonina',    link:'https://www.zumub.com/EN/health-and-wellbeing/sleep-and-relax/melatonin-professional-30-capsules'},
 ];
 
 function filterSuplSuggestions(val) {
@@ -6599,7 +6640,7 @@ function filterSuplSuggestions(val) {
   box.style.display = 'block';
   box.innerHTML = results.map(s => `
     <div class="suppl-suggestion-item" onmousedown="selectSuplSuggestion(${JSON.stringify(s).replace(/"/g,'&quot;')})">
-      <span class="suppl-sug-icon">${s.icon}</span>
+      <span class="suppl-sug-icon"><i class=i-pill></i></span>
       <div>
         <div class="suppl-sug-name">${s.nome}</div>
         <div class="suppl-sug-link">zumub.com →</div>
@@ -6821,7 +6862,7 @@ function lcToggleRow(btn) {
 
 function printShoppingList() {
   const tbody = document.getElementById('lc-table-body');
-  if (!tbody || !tbody.innerHTML.trim()) { showToast('⚠️ Gera a lista primeiro!', true); return; }
+  if (!tbody || !tbody.innerHTML.trim()) { showToast('Gera a lista primeiro!', true); return; }
   const total = document.getElementById('lc-total-val')?.textContent || '';
   const diasInfo = document.getElementById('lc-dias-info')?.textContent || '';
   const rows = Array.from(tbody.querySelectorAll('tr')).map(tr => {
@@ -6839,10 +6880,10 @@ function printShoppingList() {
   h1{font-size:22px;margin-bottom:4px}p{font-size:13px;color:#666;margin-bottom:18px}
   table{width:100%;border-collapse:collapse}thead th{background:#f3f4f6;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px}
   tfoot td{padding:12px 10px;font-size:15px;font-weight:700;border-top:2px solid #111}</style></head>
-  <body><h1>🛒 Lista de Compras Semanal</h1><p>${diasInfo} · Gerado por StayPerfit PRO</p>
+  <body><h1>Lista de Compras Semanal</h1><p>${diasInfo} · Gerado por StayPerfit PRO</p>
   <table><thead><tr><th>Alimento</th><th>Qtd Semanal</th><th>Embalagem</th><th>Custo Est.</th></tr></thead>
   <tbody>${rows}</tbody>
-  <tfoot><tr><td colspan="3">💰 Custo Total Estimado</td><td style="color:#16a34a">${total}</td></tr></tfoot>
+  <tfoot><tr><td colspan="3">Custo Total Estimado</td><td style="color:#16a34a">${total}</td></tr></tfoot>
   </table><p style="margin-top:20px;font-size:11px;color:#999;">Preços estimados com base em supermercados portugueses (Continente, Pingo Doce, Lidl). Podem variar.</p>
   </body></html>`);
   w.document.close();
@@ -6886,7 +6927,7 @@ function cancelPlanNotesEdit(type) {
   const editBtn = document.getElementById(`pa-notes-edit-btn-${type}`);
   if (viewEl) viewEl.style.display = '';
   if (editEl) editEl.style.display = 'none';
-  if (editBtn) editBtn.textContent = '✏️ Editar';
+  if (editBtn) editBtn.textContent = 'Editar';
 }
 
 function savePlanNotes(type) {
@@ -6897,7 +6938,7 @@ function savePlanNotes(type) {
   setClientData(viewingClientId, appData);
   cancelPlanNotesEdit(type);
   renderPlanNotes(type);
-  showToast('✅ Notas guardadas!');
+  showToast('Notas guardadas!');
 }
 
 // ============================================================
@@ -6928,12 +6969,12 @@ function calcNextTipDate() {
 async function fetchFitnessTip() {
   // Categorias rotativas baseadas na semana do ano
   const categories = [
-    { icon: '🏋️', label: 'Treino de Força', tema: 'treino de força e hipertrofia muscular' },
-    { icon: '🥗', label: 'Nutrição', tema: 'nutrição desportiva e alimentação saudável' },
-    { icon: '😴', label: 'Recuperação', tema: 'recuperação muscular, sono e descanso' },
-    { icon: '🧠', label: 'Mentalidade', tema: 'mentalidade, motivação e hábitos fitness' },
-    { icon: '🔥', label: 'Cardio & Queima', tema: 'cardio, queima de gordura e condicionamento físico' },
-    { icon: '💧', label: 'Hidratação', tema: 'hidratação e suplementação desportiva' },
+    { icon: '', label: 'Treino de Força', tema: 'treino de força e hipertrofia muscular' },
+    { icon: '', label: 'Nutrição', tema: 'nutrição desportiva e alimentação saudável' },
+    { icon: '', label: 'Recuperação', tema: 'recuperação muscular, sono e descanso' },
+    { icon: '', label: 'Mentalidade', tema: 'mentalidade, motivação e hábitos fitness' },
+    { icon: '', label: 'Cardio & Queima', tema: 'cardio, queima de gordura e condicionamento físico' },
+    { icon: '', label: 'Hidratação', tema: 'hidratação e suplementação desportiva' },
   ];
 
   const week = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
@@ -6941,7 +6982,7 @@ async function fetchFitnessTip() {
 
   // Update icon and label in popup
   const iconWrap = document.querySelector('.tip-icon-wrap');
-  if (iconWrap) iconWrap.textContent = cat.icon;
+  if (iconWrap) iconWrap.innerHTML = '<i class=i-info></i>';
 
   try {
     const response = await fetch('https://api.anthropic.com/v1/messages', {
@@ -6970,7 +7011,7 @@ Respondes APENAS em JSON com este formato exato, sem mais nada:
       <div class="tip-category">${tip.categoria || cat.label}</div>
       <div class="tip-text" style="margin-bottom:14px;">${tip.dica}</div>
       <div style="background:rgba(255,0,0,.08);border:1px solid rgba(255,0,0,.2);border-radius:10px;padding:12px 14px;">
-        <span style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;">⚡ Para recordar</span>
+        <span style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;">Para recordar</span>
         <div style="font-size:13px;font-weight:600;margin-top:5px;line-height:1.5;">"${tip.destaque}"</div>
       </div>`;
 
@@ -6990,7 +7031,7 @@ Respondes APENAS em JSON com este formato exato, sem mais nada:
       <div class="tip-category">${cat.label}</div>
       <div class="tip-text" style="margin-bottom:14px;">${fb.dica}</div>
       <div style="background:rgba(255,0,0,.08);border:1px solid rgba(255,0,0,.2);border-radius:10px;padding:12px 14px;">
-        <span style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;">⚡ Para recordar</span>
+        <span style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;">Para recordar</span>
         <div style="font-size:13px;font-weight:600;margin-top:5px;line-height:1.5;">"${fb.destaque}"</div>
       </div>`;
     const titleEl = document.querySelector('.tip-title-text');
@@ -7028,7 +7069,7 @@ const RUN_TYPES = [
 ];
 const RUN_DAYS = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
 const RUN_DAYS_SHORT = ['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
-const RUN_FEELS = ['😫','😕','😐','🙂','🤩'];
+const RUN_FEELS = ['Muito mal','Mal','Normal','Bem','Ótimo'];
 let _corridaWeek = null, _cdCorridaWeek = 0, _crlFeel = 3;
 
 function escH(v) {
@@ -7141,7 +7182,7 @@ function renderCorridaPanel() {
           : `<button class="rotina-start-btn" onclick="openCorridaLog('${s.id}')">Registar</button>`}
       </div>
       ${s.descricao ? `<div class="run-card-desc">${escH(s.descricao)}</div>` : ''}
-      ${reg ? `<div class="run-card-result">${fmtKm(reg.distancia)} km · ${fmtRunTime(reg.tempoSeg)} · ${fmtPace(reg.tempoSeg, reg.distancia)} ${reg.sensacao?RUN_FEELS[reg.sensacao-1]:''}</div>` : ''}
+      ${reg ? `<div class="run-card-result">${fmtKm(reg.distancia)} km · ${fmtRunTime(reg.tempoSeg)} · ${fmtPace(reg.tempoSeg, reg.distancia)}${reg.sensacao?' · '+RUN_FEELS[reg.sensacao-1]:''}</div>` : ''}
     </div>`;
   };
   const dayStatus = d => {
@@ -7172,7 +7213,7 @@ function renderCorridaPanel() {
       </div>
       <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div>
     </div>
-    ${c.notas ? `<div class="plan-notes-card"><div class="plan-notes-header"><span class="plan-notes-label">📋 Notas do Trainer</span></div><div class="plan-notes-text">${escH(c.notas)}</div></div>` : ''}
+    ${c.notas ? `<div class="plan-notes-card"><div class="plan-notes-header"><span class="plan-notes-label"><i class=i-clipboard></i> Notas do Trainer</span></div><div class="plan-notes-text">${escH(c.notas)}</div></div>` : ''}
     <div class="run-days">
       ${RUN_DAYS.map((dName, d) => `
         <div class="run-day ${byDay[d].length?'':'rest'} ${isCurrent && d===today?'today':''}" id="run-day-${d}">
@@ -7236,14 +7277,14 @@ function selectCorridaClient(id) {
 
 function corridaHistoryHTML(registos, isAdmin) {
   const list = [...registos].sort((a,b) => (b.data||'').localeCompare(a.data||'')).slice(0, 30);
-  if (!list.length) return `<div style="text-align:center;padding:22px;color:var(--muted);">Sem corridas registadas 🏃</div>`;
+  if (!list.length) return `<div style="text-align:center;padding:22px;color:var(--muted);">Sem corridas registadas</div>`;
   return list.map(r => {
     const t = runType(r.tipo);
     const d = r.data ? new Date(r.data + 'T12:00:00').toLocaleDateString('pt-PT', {day:'2-digit', month:'short'}) : '—';
     return `<div class="run-hist-row" style="--rt:${t.color}">
       <div class="run-hist-date">${d}<div class="run-hist-week">Sem. ${r.semana||'—'}</div></div>
       <div style="flex:1;min-width:0;">
-        <div class="run-hist-type"><span class="run-dot"></span>${t.label} ${r.sensacao?RUN_FEELS[r.sensacao-1]:''}</div>
+        <div class="run-hist-type"><span class="run-dot"></span>${t.label}${r.sensacao?` <span class="run-feel-tag">${RUN_FEELS[r.sensacao-1]}</span>`:''}</div>
         <div class="run-hist-meta">${fmtKm(r.distancia)} km · ${fmtRunTime(r.tempoSeg)} · ${fmtPace(r.tempoSeg, r.distancia)}</div>
         ${r.notas ? `<div class="run-hist-notes">${escH(r.notas)}</div>` : ''}
       </div>
@@ -7309,7 +7350,7 @@ function saveCorridaLog() {
   }
   setClientData(viewingClientId, appData);
   closeModal('modal-corrida-log');
-  showToast(`✅ Corrida guardada — ${fmtKm(km)} km a ${fmtPace(sec, km)}`);
+  showToast(`Corrida guardada — ${fmtKm(km)} km a ${fmtPace(sec, km)}`);
   renderCorridaPanel();
 }
 function removeCorridaLog(id) {
@@ -7415,7 +7456,7 @@ function cdCorridaToggle(on) {
   appData.permissions.corrida = on;
   getCorrida();
   _cdCorridaSave(true);
-  showToast(on ? '✅ Plano de corrida visível para o cliente' : 'Plano de corrida escondido do cliente');
+  showToast(on ? 'Plano de corrida visível para o cliente' : 'Plano de corrida escondido do cliente');
   updateCorridaVisibility();
   if (_corridaEditorTarget === 'corrida-admin-editor' && document.getElementById('panel-corrida')?.classList.contains('active')) renderCorridaAdminPanel();
   else renderCdCorrida();

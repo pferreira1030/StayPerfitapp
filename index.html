@@ -1266,6 +1266,52 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
   #workout-mini{left:calc(72px + 16px)}
 }
 
+
+/* ---------- Plano de corrida ---------- */
+.run-goal{display:flex;flex-direction:column;gap:2px;padding:14px 16px;margin-bottom:14px;border-radius:16px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.run-goal-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.run-goal-text{font-size:17px;font-weight:700}
+.run-week-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.run-week-nav{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:22px;line-height:1;cursor:pointer}
+.run-week-nav:disabled{opacity:.3;cursor:default}
+.run-week-title{font-size:18px;font-weight:700}
+.run-week-sub{font-size:12px;color:var(--muted)}
+.run-now{font-size:11px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:2px 8px;border-radius:999px;vertical-align:middle}
+.run-progress-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.run-progress-row .stat-val{font-size:30px}
+.run-unit{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);font-weight:600}
+.run-sessions{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.run-card{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--rt);border-radius:16px;padding:14px 16px}
+.run-card.done{background:color-mix(in srgb,var(--success) 7%,var(--surface))}
+.run-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.run-card-day{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.run-card-type{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;margin-top:2px}
+.run-dot{width:9px;height:9px;border-radius:50%;background:var(--rt);flex-shrink:0;display:inline-block}
+.run-card-meta{font-size:13px;color:var(--text);margin-top:4px;font-weight:600}
+.run-card-desc{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5;white-space:pre-wrap}
+.run-card-result{margin-top:10px;font-size:13px;font-weight:600;color:var(--success)}
+.run-done-pill{background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);border:1px solid color-mix(in srgb,var(--success) 35%,transparent);border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.run-hist-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.run-hist-row:last-child{border-bottom:0}
+.run-hist-date{width:62px;flex-shrink:0;font-size:13px;font-weight:700}
+.run-hist-week{font-size:11px;color:var(--muted);font-weight:500}
+.run-hist-type{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.run-hist-meta{font-size:13px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.run-hist-notes{font-size:12px;color:var(--muted);margin-top:4px;font-style:italic}
+.crl-pace{margin-top:4px;font-size:14px;font-weight:700;color:var(--accent)}
+.crl-feel{display:flex;gap:8px}
+.crl-feel button{flex:1;height:48px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);font-size:24px;cursor:pointer;filter:grayscale(.8);opacity:.6}
+.crl-feel button.sel{border-color:var(--accent);filter:none;opacity:1;background:color-mix(in srgb,var(--accent) 12%,var(--surface2))}
+.run-access{display:flex;align-items:center;gap:14px}
+.run-access.on{border-color:color-mix(in srgb,var(--success) 40%,transparent)}
+.run-week-chips{display:flex;gap:6px;flex-wrap:wrap}
+.run-chip{border:1px solid var(--border);background:var(--surface2);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.run-chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-text,#fff)}
+.run-edit{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--rt);border-radius:14px;padding:12px;margin-bottom:10px}
+.run-edit-grid{display:grid;grid-template-columns:1.2fr 1.3fr 1fr 1fr 1fr;gap:8px}
+.run-edit-grid>*{min-width:0}
+@media(max-width:900px){ .run-edit-grid{grid-template-columns:1fr 1fr} .run-edit-grid>div:nth-child(2){grid-column:span 1} }
 /* ==========================================================================
    TELEMÓVEL (e tablets em pé)
    ========================================================================== */
@@ -1396,6 +1442,9 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
         <button class="nav-item" onclick="showPanel('treino',this)">
           <span class="icon">🏋️</span> Plano de Treino
         </button>
+        <button class="nav-item" id="nav-corrida" onclick="showPanel('corrida',this)" style="display:none">
+          <span class="icon">🏃</span> Plano de Corrida
+        </button>
       </div>
       <div class="nav-section">
         <div class="nav-label">Nutrição</div>
@@ -1487,6 +1536,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           <button class="client-detail-tab" onclick="switchClientTab('cd-pa',this)">🥗 Plano Alimentar</button>
           <button class="client-detail-tab" onclick="switchClientTab('cd-questionario',this)">📝 Check-ins</button>
           <button class="client-detail-tab" onclick="switchClientTab('cd-progresso',this)">📈 Progresso</button>
+          <button class="client-detail-tab" onclick="switchClientTab('cd-corrida',this)">🏃 Corrida</button>
           <button class="client-detail-tab" onclick="switchClientTab('cd-perfil',this)">👤 Perfil</button>
         </div>
         <div id="cd-dashboard" class="client-detail-panel active"></div>
@@ -1495,6 +1545,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
         <div id="cd-pa" class="client-detail-panel"></div>
         <div id="cd-questionario" class="client-detail-panel"></div>
         <div id="cd-progresso" class="client-detail-panel"></div>
+        <div id="cd-corrida" class="client-detail-panel"></div>
         <div id="cd-perfil" class="client-detail-panel"></div>
       </div>
 
@@ -1521,6 +1572,7 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
               <div class="perm-item"><div><div class="perm-label">Plano de Treino</div><div class="perm-desc">Editar exercícios e séries</div></div><label class="toggle"><input type="checkbox" id="perm-treino"><span class="toggle-slider"></span></label></div>
               <div class="perm-item"><div><div class="perm-label">Questionário</div><div class="perm-desc">Submeter check-ins</div></div><label class="toggle"><input type="checkbox" id="perm-questionario" checked><span class="toggle-slider"></span></label></div>
               <div class="perm-item"><div><div class="perm-label">Ver Progresso</div><div class="perm-desc">Ver gráficos e estatísticas</div></div><label class="toggle"><input type="checkbox" id="perm-progresso" checked><span class="toggle-slider"></span></label></div>
+              <div class="perm-item"><div><div class="perm-label">Plano de Corrida</div><div class="perm-desc">Mostrar o separador de corrida</div></div><label class="toggle"><input type="checkbox" id="perm-corrida"><span class="toggle-slider"></span></label></div>
             </div>
           </div>
         </div>
@@ -1982,6 +2034,11 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
           <div class="progress-points" id="pchart-labels"></div>
           <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:18px;" onclick="closeProgressChart()">Fechar</button>
         </div>
+      </div>
+
+      <!-- ===== PLANO DE CORRIDA ===== -->
+      <div class="panel" id="panel-corrida">
+        <div id="corrida-view"></div>
       </div>
 
       <!-- ===== PLANO ALIMENTAR (TREINO + DESCANSO) ===== -->
@@ -2607,6 +2664,29 @@ body:not(.in-workout) #rest-timer-bar{display:none!important}
   </div>
 </div>
 
+<!-- REGISTAR CORRIDA -->
+<div class="modal-overlay" id="modal-corrida-log" onclick="if(event.target===this)closeModal('modal-corrida-log')">
+  <div class="modal" style="max-width:440px;">
+    <button class="modal-close" onclick="closeModal('modal-corrida-log')">✕</button>
+    <div class="modal-title" id="crl-title">Registar corrida</div>
+    <div id="crl-sub" style="font-size:13px;color:var(--muted);margin:-10px 0 16px;"></div>
+    <input type="hidden" id="crl-sessao">
+    <div class="form-row cols-2">
+      <div><label>Data</label><input type="date" id="crl-data"></div>
+      <div><label>Tipo</label><select id="crl-tipo"></select></div>
+    </div>
+    <div class="form-row cols-2">
+      <div><label>Distância (km)</label><input type="number" id="crl-dist" step="0.01" min="0" inputmode="decimal" placeholder="ex: 8.2" oninput="corridaUpdatePacePreview()"></div>
+      <div><label>Tempo (ex: 45:30)</label><input type="text" id="crl-tempo" inputmode="numeric" placeholder="ex: 45:30" oninput="corridaUpdatePacePreview()"></div>
+    </div>
+    <div class="crl-pace" id="crl-pace">Ritmo médio: —</div>
+    <label style="margin-top:12px;">Como te sentiste?</label>
+    <div class="crl-feel" id="crl-feel"></div>
+    <div class="form-row" style="margin-top:12px;"><div><label>Notas (opcional)</label><textarea id="crl-notas" placeholder="Ex: vento forte, dor ligeira no gémeo..." style="min-height:64px;"></textarea></div></div>
+    <button class="btn btn-accent" style="width:100%;justify-content:center;margin-top:4px;" onclick="saveCorridaLog()">Guardar corrida</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <!-- ===== FITNESS TIP POPUP ===== -->
@@ -3138,6 +3218,10 @@ function reloadAfterSync() {
   // Atualizar receitas se o painel estiver visível
   const receitasPanel = document.getElementById('panel-receitas');
   if (receitasPanel && receitasPanel.classList.contains('active')) renderReceitas();
+  updateCorridaVisibility();
+  const corridaPanel = document.getElementById('panel-corrida');
+  const logOpen = document.getElementById('modal-corrida-log')?.classList.contains('open');
+  if (corridaPanel && corridaPanel.classList.contains('active') && !logOpen) renderCorridaPanel();
 }
 
 function loadApp() {
@@ -3247,6 +3331,7 @@ function loadClientData(clientId) {
   updateProgress();
   applyClientPermissions();
   updatePaymentBadge();
+  updateCorridaVisibility();
   // Atualiza semana atual no input de treino
   const semanaInput = document.getElementById('treino-semana-num');
   if (semanaInput && appData.treinoSemanaAtual) {
@@ -3607,6 +3692,8 @@ function renderClientDetailTab(tabId) {
     `;
     document.getElementById('cd-diario-data').value = new Date().toISOString().split('T')[0];
   }
+
+  if (tabId === 'cd-corrida') renderCdCorrida();
 
   if (tabId === 'cd-treino') {
     const hist = cd.treinoHistory||[];
@@ -4020,6 +4107,7 @@ function loadClientPerms(clientId) {
   document.getElementById('perm-treino').checked=!!p.treino;
   document.getElementById('perm-questionario').checked=!!p.questionario;
   document.getElementById('perm-progresso').checked=!!p.progresso;
+  document.getElementById('perm-corrida').checked=!!p.corrida;
 }
 
 function saveClientPerms(silent) {
@@ -4033,6 +4121,7 @@ function saveClientPerms(silent) {
     treino:document.getElementById('perm-treino').checked,
     questionario:document.getElementById('perm-questionario').checked,
     progresso:document.getElementById('perm-progresso').checked,
+    corrida:document.getElementById('perm-corrida').checked,
   };
   setClientData(clientId, cd);
   if (!silent) showToast('✅ Permissões guardadas!');
@@ -6131,7 +6220,8 @@ const NAV_ICONS = {
   palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="10" r="1.2" fill="currentColor"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
-  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  run:'<circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5"/><path d="M6.5 11.5 9 8.5l4 .5 2.5 3.5 3 .5"/><path d="M11 15l2-6"/>'
 };
 function navIcon(name) {
   return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[name]||''}</svg>`;
@@ -6140,7 +6230,7 @@ const PANEL_ICONS = {
   'admin':'users','admin-perms':'lock','admin-brand':'palette','admin-exercicios':'list',
   'dashboard':'home','diario':'calendar','treino':'dumbbell','plano-alimentar':'food',
   'alimentos':'search','conversora':'swap','receitas':'book','lista-compras':'cart',
-  'questionario':'check','progresso':'trend','perfil':'user'
+  'questionario':'check','progresso':'trend','perfil':'user','corrida':'run'
 };
 const ADMIN_ONLY_PANELS = ['admin','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
 let _mobileTabs = [], _moreItems = [];
@@ -6174,6 +6264,7 @@ function buildMobileNav() {
       {id:'questionario', icon:'check', label:'Check-in'},
     ];
     _moreItems = [
+      ...(corridaEnabled() ? [{id:'corrida', label:'Corrida'}] : []),
       {id:'diario', label:'Diário'}, {id:'progresso', label:'Progresso'},
       {id:'receitas', label:'Receitas'}, {id:'lista-compras', label:'Compras'},
       {id:'conversora', label:'Conversora'}, {id:'perfil', label:'Perfil'},
@@ -6304,6 +6395,10 @@ function showPanel(panelId, navEl) {
     panelId = 'dashboard';
     navEl = document.getElementById('nav-dashboard');
   }
+  if (panelId === 'corrida' && currentUser && currentUser.role !== 'admin' && !corridaEnabled()) {
+    panelId = 'dashboard';
+    navEl = document.getElementById('nav-dashboard');
+  }
   flushAllAutoSaves();
   closeMoreSheet();
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
@@ -6315,7 +6410,7 @@ function showPanel(panelId, navEl) {
     'admin':'Painel Admin','admin-perms':'Permissões','admin-brand':'Personalizar',
     'admin-exercicios':'Base de Exercícios',
     'client-detail':'Perfil do Cliente',
-    'dashboard':'Dashboard','diario':'Diário','treino':'Plano de Treino',
+    'dashboard':'Dashboard','diario':'Diário','treino':'Plano de Treino','corrida':'Plano de Corrida',
     'plano-alimentar':'Plano Alimentar','alimentos':'Base de Alimentos',
     'conversora':'Conversora de Alimentos',
     'receitas':'Receitas',
@@ -6327,6 +6422,7 @@ function showPanel(panelId, navEl) {
   if (panelId==='plano-alimentar') { renderPlanNotes('treino'); renderPlanNotes('descanso'); }
   if (panelId==='progresso') updateProgress();
   if (panelId==='receitas') renderReceitas();
+  if (panelId==='corrida') { _corridaWeek = null; renderCorridaPanel(); }
   if (panelId==='lista-compras') generateShoppingList();
   if (panelId==='admin') loadAdminPanel();
   if (panelId==='admin-brand') applyBrand();
@@ -6881,6 +6977,378 @@ async function maybeShowFitnessTip() {
   await fetchFitnessTip();
 }
 
+
+// ============================================================
+// PLANO DE CORRIDA
+// O treinador cria o plano no perfil do cliente (separador "Corrida").
+// O cliente só vê o separador quando permissions.corrida estiver ativo.
+// ============================================================
+const RUN_TYPES = [
+  {id:'leve',      label:'Rodagem leve',   color:'#30d158'},
+  {id:'recup',     label:'Recuperação',    color:'#64a8ff'},
+  {id:'interv',    label:'Intervalado',    color:'#ff453a'},
+  {id:'tempo',     label:'Tempo / Limiar', color:'#ff9f0a'},
+  {id:'fartlek',   label:'Fartlek',        color:'#bf5af2'},
+  {id:'longo',     label:'Longão',         color:'#ffd60a'},
+  {id:'prova',     label:'Prova',          color:'#e8213f'},
+  {id:'outro',     label:'Outro',          color:'#8d8d96'},
+];
+const RUN_DAYS = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+const RUN_DAYS_SHORT = ['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
+const RUN_FEELS = ['😫','😕','😐','🙂','🤩'];
+let _corridaWeek = null, _cdCorridaWeek = 0, _crlFeel = 3;
+
+function escH(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function runType(id) { return RUN_TYPES.find(t => t.id === id) || RUN_TYPES[RUN_TYPES.length-1]; }
+function getCorrida(data) {
+  data = data || appData;
+  if (!data) return null;
+  if (!data.corrida) data.corrida = { objetivo:'', notas:'', semanaAtual:1, semanas:[{sessoes:[]}], registos:[] };
+  const c = data.corrida;
+  if (!Array.isArray(c.semanas) || !c.semanas.length) c.semanas = [{sessoes:[]}];
+  if (!Array.isArray(c.registos)) c.registos = [];
+  if (!c.semanaAtual) c.semanaAtual = 1;
+  return c;
+}
+function corridaEnabled(data) { data = data || appData; return !!(data && data.permissions && data.permissions.corrida); }
+function corridaUid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+// "45:30" → 2730s ; "1:02:10" → 3730s ; "45" → 2700s
+function parseRunTime(str) {
+  if (!str) return 0;
+  const parts = String(str).trim().split(/[:h'.,\s]+/).filter(Boolean).map(Number);
+  if (parts.some(isNaN)) return 0;
+  if (parts.length === 1) return parts[0] * 60;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return parts[0] * 3600 + parts[1] * 60 + parts[2];
+}
+function fmtRunTime(sec) {
+  sec = Math.round(sec || 0);
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${m}:${String(s).padStart(2,'0')}`;
+}
+function fmtPace(sec, km) {
+  if (!sec || !km) return '—';
+  const p = sec / km;
+  return `${Math.floor(p/60)}:${String(Math.round(p%60)).padStart(2,'0')} /km`;
+}
+function fmtKm(v) { const n = parseFloat(v); return isNaN(n) ? '—' : (Math.round(n*100)/100).toString().replace('.', ','); }
+
+// ---- Visibilidade do separador ----
+function updateCorridaVisibility() {
+  if (!currentUser) return;
+  const show = currentUser.role !== 'admin' && corridaEnabled();
+  const nav = document.getElementById('nav-corrida');
+  if (nav) nav.style.display = show ? '' : 'none';
+  const sheetItem = document.getElementById('ms-corrida');
+  if (!!sheetItem !== show) buildMobileNav();
+  // Se o treinador desativar enquanto o cliente está no separador
+  if (!show && currentUser.role !== 'admin' && document.getElementById('panel-corrida')?.classList.contains('active')) {
+    showPanel('dashboard', document.getElementById('nav-dashboard'));
+  }
+}
+
+// ============================================================
+// VISTA DO CLIENTE
+// ============================================================
+function renderCorridaPanel() {
+  const view = document.getElementById('corrida-view');
+  if (!view || !appData) return;
+  if (currentUser && currentUser.role === 'admin') {
+    view.innerHTML = `<div class="card" style="text-align:center;padding:32px;color:var(--muted);">
+      O plano de corrida de cada cliente é gerido no perfil do cliente, separador <strong style="color:var(--text)">🏃 Corrida</strong>.</div>`;
+    return;
+  }
+  const c = getCorrida();
+  const total = c.semanas.length;
+  if (_corridaWeek == null) _corridaWeek = Math.min(Math.max(c.semanaAtual, 1), total) - 1;
+  _corridaWeek = Math.min(Math.max(_corridaWeek, 0), total - 1);
+  const w = _corridaWeek, semNum = w + 1;
+  const sessoes = [...(c.semanas[w].sessoes || [])].sort((a,b) => (a.dia ?? 9) - (b.dia ?? 9));
+  const regsSemana = c.registos.filter(r => r.semana === semNum);
+  const kmPlan = sessoes.reduce((a,s) => a + (parseFloat(s.distancia)||0), 0);
+  const kmFeito = regsSemana.reduce((a,r) => a + (parseFloat(r.distancia)||0), 0);
+  const feitas = sessoes.filter(s => regsSemana.some(r => r.sessaoId === s.id)).length;
+  const pct = kmPlan ? Math.min(100, Math.round(kmFeito / kmPlan * 100)) : (sessoes.length ? Math.round(feitas/sessoes.length*100) : 0);
+
+  const mes = new Date().toISOString().slice(0,7);
+  const regsMes = c.registos.filter(r => (r.data||'').startsWith(mes));
+  const kmMes = regsMes.reduce((a,r) => a + (parseFloat(r.distancia)||0), 0);
+  const secMes = regsMes.reduce((a,r) => a + (r.tempoSeg||0), 0);
+
+  view.innerHTML = `
+    ${c.objetivo ? `<div class="run-goal"><span class="run-goal-label">Objetivo</span><span class="run-goal-text">${escH(c.objetivo)}</span></div>` : ''}
+    <div class="run-week-head">
+      <button class="run-week-nav" onclick="corridaGoWeek(-1)" ${w===0?'disabled':''} aria-label="Semana anterior">‹</button>
+      <div style="text-align:center;flex:1;">
+        <div class="run-week-title">Semana ${semNum}${semNum===c.semanaAtual?' <span class="run-now">atual</span>':''}</div>
+        <div class="run-week-sub">${semNum} de ${total}</div>
+      </div>
+      <button class="run-week-nav" onclick="corridaGoWeek(1)" ${w>=total-1?'disabled':''} aria-label="Semana seguinte">›</button>
+    </div>
+    <div class="card mb-16">
+      <div class="run-progress-row">
+        <div><div class="stat-label">Feito</div><div class="stat-val">${fmtKm(kmFeito)}<span class="run-unit"> km</span></div></div>
+        <div><div class="stat-label">Planeado</div><div class="stat-val" style="color:var(--muted)">${fmtKm(kmPlan)}<span class="run-unit"> km</span></div></div>
+        <div><div class="stat-label">Sessões</div><div class="stat-val">${feitas}<span class="run-unit">/${sessoes.length}</span></div></div>
+      </div>
+      <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div>
+    </div>
+    ${c.notas ? `<div class="plan-notes-card"><div class="plan-notes-header"><span class="plan-notes-label">📋 Notas do Trainer</span></div><div class="plan-notes-text">${escH(c.notas)}</div></div>` : ''}
+    <div class="run-sessions">
+      ${sessoes.length ? sessoes.map(s => {
+        const t = runType(s.tipo);
+        const reg = regsSemana.find(r => r.sessaoId === s.id);
+        const metas = [
+          s.distancia ? `${fmtKm(s.distancia)} km` : '',
+          s.duracao ? `${escH(s.duracao)} min` : '',
+          s.ritmo ? `${escH(s.ritmo)} /km` : ''
+        ].filter(Boolean).join(' · ');
+        return `<div class="run-card ${reg?'done':''}" style="--rt:${t.color}">
+          <div class="run-card-top">
+            <div>
+              <div class="run-card-day">${s.dia != null && s.dia !== '' ? RUN_DAYS[s.dia] : 'Qualquer dia'}</div>
+              <div class="run-card-type"><span class="run-dot"></span>${t.label}</div>
+              ${metas ? `<div class="run-card-meta">${metas}</div>` : ''}
+            </div>
+            ${reg
+              ? `<button class="run-done-pill" onclick="openCorridaLog('${s.id}','${reg.id}')">✓ Feito</button>`
+              : `<button class="rotina-start-btn" onclick="openCorridaLog('${s.id}')">Registar</button>`}
+          </div>
+          ${s.descricao ? `<div class="run-card-desc">${escH(s.descricao)}</div>` : ''}
+          ${reg ? `<div class="run-card-result">${fmtKm(reg.distancia)} km · ${fmtRunTime(reg.tempoSeg)} · ${fmtPace(reg.tempoSeg, reg.distancia)} ${reg.sensacao?RUN_FEELS[reg.sensacao-1]:''}</div>` : ''}
+        </div>`;
+      }).join('') : `<div class="card" style="text-align:center;padding:28px;color:var(--muted);">O teu treinador ainda não definiu sessões para esta semana.</div>`}
+    </div>
+    <button class="btn btn-ghost" style="width:100%;justify-content:center;margin:4px 0 22px;" onclick="openCorridaLog('')">+ Registar corrida extra</button>
+
+    <div class="section-title">Histórico</div>
+    <div class="grid-2 mb-16" style="grid-template-columns:1fr 1fr;">
+      <div class="stat-card"><div class="stat-label">Km este mês</div><div class="stat-val">${fmtKm(kmMes)}</div></div>
+      <div class="stat-card"><div class="stat-label">Ritmo médio (mês)</div><div class="stat-val" style="font-size:26px;">${fmtPace(secMes, kmMes)}</div></div>
+    </div>
+    <div class="card">${corridaHistoryHTML(c.registos, false)}</div>`;
+}
+
+function corridaHistoryHTML(registos, isAdmin) {
+  const list = [...registos].sort((a,b) => (b.data||'').localeCompare(a.data||'')).slice(0, 30);
+  if (!list.length) return `<div style="text-align:center;padding:22px;color:var(--muted);">Sem corridas registadas 🏃</div>`;
+  return list.map(r => {
+    const t = runType(r.tipo);
+    const d = r.data ? new Date(r.data + 'T12:00:00').toLocaleDateString('pt-PT', {day:'2-digit', month:'short'}) : '—';
+    return `<div class="run-hist-row" style="--rt:${t.color}">
+      <div class="run-hist-date">${d}<div class="run-hist-week">Sem. ${r.semana||'—'}</div></div>
+      <div style="flex:1;min-width:0;">
+        <div class="run-hist-type"><span class="run-dot"></span>${t.label} ${r.sensacao?RUN_FEELS[r.sensacao-1]:''}</div>
+        <div class="run-hist-meta">${fmtKm(r.distancia)} km · ${fmtRunTime(r.tempoSeg)} · ${fmtPace(r.tempoSeg, r.distancia)}</div>
+        ${r.notas ? `<div class="run-hist-notes">${escH(r.notas)}</div>` : ''}
+      </div>
+      <button class="set-remove-btn" title="Apagar" onclick="${isAdmin?'cdCorridaRemoveLog':'removeCorridaLog'}('${r.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function corridaGoWeek(delta) { _corridaWeek = (_corridaWeek||0) + delta; renderCorridaPanel(); document.querySelector('.main').scrollTop = 0; }
+
+function openCorridaLog(sessaoId, regId) {
+  const c = getCorrida();
+  const semana = c.semanas[_corridaWeek] || {sessoes:[]};
+  const s = (semana.sessoes||[]).find(x => x.id === sessaoId);
+  const reg = regId ? c.registos.find(r => r.id === regId) : null;
+  document.getElementById('crl-sessao').value = sessaoId || '';
+  document.getElementById('crl-sessao').dataset.reg = reg ? reg.id : '';
+  document.getElementById('crl-tipo').innerHTML = RUN_TYPES.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+  document.getElementById('crl-tipo').value = reg ? reg.tipo : (s ? s.tipo : 'leve');
+  document.getElementById('crl-data').value = reg ? reg.data : new Date().toISOString().split('T')[0];
+  document.getElementById('crl-dist').value = reg ? reg.distancia : (s && s.distancia ? s.distancia : '');
+  document.getElementById('crl-tempo').value = reg ? fmtRunTime(reg.tempoSeg) : '';
+  document.getElementById('crl-notas').value = reg ? (reg.notas||'') : '';
+  _crlFeel = reg ? (reg.sensacao||3) : 3;
+  setText('crl-title', reg ? 'Editar corrida' : 'Registar corrida');
+  setText('crl-sub', s ? `${s.dia!=null&&s.dia!==''?RUN_DAYS[s.dia]+' · ':''}${runType(s.tipo).label}${s.distancia?' · '+fmtKm(s.distancia)+' km planeados':''}` : 'Corrida fora do plano');
+  renderCrlFeel();
+  corridaUpdatePacePreview();
+  openModal('modal-corrida-log');
+}
+function renderCrlFeel() {
+  document.getElementById('crl-feel').innerHTML = RUN_FEELS.map((f,i) =>
+    `<button type="button" class="${_crlFeel===i+1?'sel':''}" onclick="_crlFeel=${i+1};renderCrlFeel()">${f}</button>`).join('');
+}
+function corridaUpdatePacePreview() {
+  const km = parseFloat(document.getElementById('crl-dist').value);
+  const sec = parseRunTime(document.getElementById('crl-tempo').value);
+  setText('crl-pace', 'Ritmo médio: ' + fmtPace(sec, km));
+}
+function saveCorridaLog() {
+  const c = getCorrida();
+  const km = parseFloat(document.getElementById('crl-dist').value);
+  const sec = parseRunTime(document.getElementById('crl-tempo').value);
+  if (!km || km <= 0) { showToast('Indica a distância em km', true); return; }
+  if (!sec) { showToast('Indica o tempo (ex: 45:30)', true); return; }
+  const sessaoEl = document.getElementById('crl-sessao');
+  const regId = sessaoEl.dataset.reg;
+  const data = {
+    data: document.getElementById('crl-data').value || new Date().toISOString().split('T')[0],
+    semana: (_corridaWeek||0) + 1,
+    sessaoId: sessaoEl.value || null,
+    tipo: document.getElementById('crl-tipo').value,
+    distancia: Math.round(km*100)/100,
+    tempoSeg: sec,
+    sensacao: _crlFeel,
+    notas: document.getElementById('crl-notas').value.trim()
+  };
+  if (regId) {
+    const r = c.registos.find(x => x.id === regId);
+    if (r) Object.assign(r, data, {semana: r.semana || data.semana});
+  } else {
+    c.registos.push({id: corridaUid(), ...data});
+  }
+  setClientData(viewingClientId, appData);
+  closeModal('modal-corrida-log');
+  showToast(`✅ Corrida guardada — ${fmtKm(km)} km a ${fmtPace(sec, km)}`);
+  renderCorridaPanel();
+}
+function removeCorridaLog(id) {
+  if (!confirm('Apagar esta corrida?')) return;
+  const c = getCorrida();
+  c.registos = c.registos.filter(r => r.id !== id);
+  setClientData(viewingClientId, appData);
+  renderCorridaPanel();
+}
+
+// ============================================================
+// EDITOR DO TREINADOR (perfil do cliente → separador Corrida)
+// ============================================================
+function renderCdCorrida() {
+  const el = document.getElementById('cd-corrida');
+  if (!el || !appData) return;
+  const c = getCorrida();
+  const on = corridaEnabled();
+  const total = c.semanas.length;
+  _cdCorridaWeek = Math.min(Math.max(_cdCorridaWeek, 0), total - 1);
+  const w = _cdCorridaWeek;
+  const sessoes = c.semanas[w].sessoes || [];
+  const kmPlan = sessoes.reduce((a,s) => a + (parseFloat(s.distancia)||0), 0);
+  const typeOpts = v => RUN_TYPES.map(t => `<option value="${t.id}" ${t.id===v?'selected':''}>${t.label}</option>`).join('');
+  const dayOpts = v => `<option value="" ${v===''||v==null?'selected':''}>Qualquer dia</option>` + RUN_DAYS.map((d,i) => `<option value="${i}" ${String(v)===String(i)?'selected':''}>${d}</option>`).join('');
+
+  el.innerHTML = `
+    <div class="card mb-16 run-access ${on?'on':''}">
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:15px;">Mostrar plano de corrida ao cliente</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">${on ? 'Ativo — o cliente vê o separador “Plano de Corrida”.' : 'Desativado — o cliente não vê este separador. Podes preparar o plano antes de ativar.'}</div>
+      </div>
+      <label class="toggle"><input type="checkbox" ${on?'checked':''} onchange="cdCorridaToggle(this.checked)"><span class="toggle-slider"></span></label>
+    </div>
+
+    <div class="card mb-16">
+      <div class="card-header"><div class="card-title">Objetivo e notas</div></div>
+      <div class="form-row cols-2">
+        <div><label>Objetivo</label><input type="text" value="${escH(c.objetivo)}" placeholder="ex: 10 km abaixo de 50 min" oninput="cdCorridaSetMeta('objetivo',this.value)"></div>
+        <div><label>Semana atual do cliente</label><input type="number" min="1" max="${total}" value="${c.semanaAtual}" onchange="cdCorridaSetMeta('semanaAtual',this.value)"></div>
+      </div>
+      <div class="form-row"><div><label>Notas para o cliente</label><textarea placeholder="ex: Aquece 10 min antes de cada sessão. Hidrata bem nos longões." oninput="cdCorridaSetMeta('notas',this.value)">${escH(c.notas)}</textarea></div></div>
+    </div>
+
+    <div class="card mb-16">
+      <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+        <div class="card-title">Plano semanal · ${total} semana${total>1?'s':''}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="cdCorridaAddWeek(false)">+ Semana</button>
+          <button class="btn btn-ghost btn-sm" onclick="cdCorridaAddWeek(true)">Duplicar semana ${w+1}</button>
+          ${total>1?`<button class="btn btn-danger btn-sm" onclick="cdCorridaRemoveWeek()">Apagar semana ${w+1}</button>`:''}
+        </div>
+      </div>
+      <div class="run-week-chips">
+        ${c.semanas.map((_,i) => `<button class="run-chip ${i===w?'active':''}" onclick="_cdCorridaWeek=${i};renderCdCorrida()">S${i+1}${i+1===c.semanaAtual?' •':''}</button>`).join('')}
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin:10px 0 12px;">Semana ${w+1}: ${sessoes.length} sess${sessoes.length===1?'ão':'ões'} · ${fmtKm(kmPlan)} km planeados</div>
+      ${sessoes.map((s,i) => `
+        <div class="run-edit" style="--rt:${runType(s.tipo).color}">
+          <div class="run-edit-grid">
+            <div><label>Dia</label><select onchange="cdCorridaSet(${i},'dia',this.value)">${dayOpts(s.dia)}</select></div>
+            <div><label>Tipo</label><select onchange="cdCorridaSet(${i},'tipo',this.value,true)">${typeOpts(s.tipo)}</select></div>
+            <div><label>Distância (km)</label><input type="number" step="0.1" min="0" value="${escH(s.distancia)}" placeholder="8" oninput="cdCorridaSet(${i},'distancia',this.value)"></div>
+            <div><label>Duração (min)</label><input type="number" min="0" value="${escH(s.duracao)}" placeholder="45" oninput="cdCorridaSet(${i},'duracao',this.value)"></div>
+            <div><label>Ritmo alvo</label><input type="text" value="${escH(s.ritmo)}" placeholder="5:30" oninput="cdCorridaSet(${i},'ritmo',this.value)"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px;">
+            <div style="flex:1;"><label>Descrição</label><input type="text" value="${escH(s.descricao)}" placeholder="ex: 10' aquecimento + 6×800m a 4:30 (rec. 2') + 10' calma" oninput="cdCorridaSet(${i},'descricao',this.value)"></div>
+            <button class="ex-remove-btn" style="height:42px;" onclick="cdCorridaRemoveSession(${i})" title="Remover sessão">✕</button>
+          </div>
+        </div>`).join('')}
+      <button class="btn btn-accent btn-sm" style="margin-top:6px;" onclick="cdCorridaAddSession()">+ Sessão</button>
+      <div class="autosave-hint">As alterações são guardadas automaticamente.</div>
+    </div>
+
+    <div class="section-title">Corridas registadas pelo cliente</div>
+    <div class="card">${corridaHistoryHTML(c.registos, true)}</div>`;
+}
+function _cdCorridaSave(immediate) {
+  const fn = () => setClientData(viewingClientId, appData);
+  if (immediate) { fn(); setSaveStatus('saved'); }
+  else scheduleAutoSave('corrida', fn);
+}
+function cdCorridaToggle(on) {
+  if (!appData.permissions) appData.permissions = {};
+  appData.permissions.corrida = on;
+  getCorrida();
+  _cdCorridaSave(true);
+  showToast(on ? '✅ Plano de corrida visível para o cliente' : 'Plano de corrida escondido do cliente');
+  renderCdCorrida();
+}
+function cdCorridaSetMeta(field, val) {
+  const c = getCorrida();
+  if (field === 'semanaAtual') val = Math.min(Math.max(parseInt(val)||1, 1), c.semanas.length);
+  c[field] = val;
+  _cdCorridaSave(field === 'semanaAtual');
+  if (field === 'semanaAtual') renderCdCorrida();
+}
+function cdCorridaSet(i, field, val, rerender) {
+  const s = getCorrida().semanas[_cdCorridaWeek].sessoes[i];
+  if (!s) return;
+  s[field] = field === 'dia' ? (val === '' ? '' : parseInt(val)) : val;
+  _cdCorridaSave(false);
+  if (rerender) renderCdCorrida();
+}
+function cdCorridaAddSession() {
+  const sem = getCorrida().semanas[_cdCorridaWeek];
+  sem.sessoes = sem.sessoes || [];
+  sem.sessoes.push({id: corridaUid(), dia:'', tipo:'leve', distancia:'', duracao:'', ritmo:'', descricao:''});
+  _cdCorridaSave(true);
+  renderCdCorrida();
+}
+function cdCorridaRemoveSession(i) {
+  getCorrida().semanas[_cdCorridaWeek].sessoes.splice(i, 1);
+  _cdCorridaSave(true);
+  renderCdCorrida();
+}
+function cdCorridaAddWeek(duplicate) {
+  const c = getCorrida();
+  const base = duplicate ? c.semanas[_cdCorridaWeek].sessoes.map(s => ({...s, id: corridaUid()})) : [];
+  c.semanas.push({sessoes: base});
+  _cdCorridaWeek = c.semanas.length - 1;
+  _cdCorridaSave(true);
+  renderCdCorrida();
+}
+function cdCorridaRemoveWeek() {
+  const c = getCorrida();
+  if (c.semanas.length <= 1) return;
+  if (!confirm(`Apagar a semana ${_cdCorridaWeek+1} e as suas sessões?`)) return;
+  c.semanas.splice(_cdCorridaWeek, 1);
+  if (c.semanaAtual > c.semanas.length) c.semanaAtual = c.semanas.length;
+  _cdCorridaWeek = Math.max(0, _cdCorridaWeek - 1);
+  _cdCorridaSave(true);
+  renderCdCorrida();
+}
+function cdCorridaRemoveLog(id) {
+  if (!confirm('Apagar este registo do cliente?')) return;
+  const c = getCorrida();
+  c.registos = c.registos.filter(r => r.id !== id);
+  _cdCorridaSave(true);
+  renderCdCorrida();
+}
 </script>
 
 <script>

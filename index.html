@@ -33,71 +33,114 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- Firebase SDK -->
+<!-- Supabase (base de dados, login e tempo real) -->
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { getAuth, initializeAuth, browserLocalPersistence, browserSessionPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBOthZehUFXOVUjCFTezKVdhi-MlfYTWJM",
-  authDomain: "stayperfit-315d0.firebaseapp.com",
-  projectId: "stayperfit-315d0",
-  storageBucket: "stayperfit-315d0.firebasestorage.app",
-  messagingSenderId: "690433164010",
-  appId: "1:690433164010:web:f66d11592245d8ca444d93"
-};
+const SB_URL = "https://vtiyxktfhbojpsqkhddy.supabase.co";
+const SB_KEY = "sb_publishable_bsawW7R32LH-DGPkoZukyQ_HMX3cbQb";   // chave pública (publishable): só funciona com as regras (RLS) do Supabase
 
-const firebaseApp = initializeApp(firebaseConfig);
-const firestoreDb = getFirestore(firebaseApp);
-// Sempre usar persistência local — a sessão dura até o utilizador fazer logout manualmente
-// O checkbox "Manter sessão" serve apenas para informação/preferência futura
-const firebaseAuth = initializeAuth(firebaseApp, {
-  persistence: browserLocalPersistence
+const sb = createClient(SB_URL, SB_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage, storageKey: 'sp-auth' }
 });
+window._sb = sb;
 
-window._fbGetDoc = (path) => { const parts = path.split("/"); return getDoc(doc(firestoreDb, parts[0], parts[1])); };
-window._fbSetDoc = (path, data) => { const parts = path.split("/"); return setDoc(doc(firestoreDb, parts[0], parts[1]), data); };
+const unwrap = ({ data, error }) => { if (error) throw error; return data; };
+const J = (v) => JSON.stringify(v === undefined ? null : v);
 
-// ── Firebase Auth ──────────────────────────────────────────────
-window._fbSignIn   = (email, pass) => signInWithEmailAndPassword(firebaseAuth, email, pass);
-window._fbSignOut  = () => signOut(firebaseAuth);
-window._fbCreateUser = (email, pass) => createUserWithEmailAndPassword(firebaseAuth, email, pass);
-window._fbOnAuthChanged = (cb) => onAuthStateChanged(firebaseAuth, cb);
-window._fbSetPersistence = (type) => setPersistence(firebaseAuth, type === 'local' ? browserLocalPersistence : browserSessionPersistence);
-window._fbCurrentUser = () => firebaseAuth.currentUser;
+// ── Autenticação ──
+window._sbSignIn  = (email, password) => sb.auth.signInWithPassword({ email, password }).then(unwrap);
+window._sbSignOut = () => sb.auth.signOut();
+window._sbSession = async () => (await sb.auth.getSession()).data.session;
+window._sbUpdatePassword = (password) => sb.auth.updateUser({ password }).then(unwrap);
 
-// Escuta em tempo real — atualiza a app automaticamente quando os dados mudam no Firebase
-window._fbListen = () => {
-  onSnapshot(doc(firestoreDb, 'db', 'main'), (snap) => {
-    // Ignorar snapshots durante uma escrita local (evita sobrescrever dados recém-guardados)
-    if (window._isSaving) return;
-    if (!snap.exists()) return;
-    try {
-      const newDb = snap.data().payload ? JSON.parse(snap.data().payload) : snap.data();
-      // Garantir que receitas existe sempre
-      if (!newDb.receitas) newDb.receitas = (window._dbCache && window._dbCache.receitas) || [];
-      // Só atualiza se os dados forem diferentes dos que já temos em cache
-      const current = JSON.stringify(window._dbCache || {});
-      const incoming = JSON.stringify(newDb);
-      if (current === incoming) return;
-      window._dbCache = newDb;
-      // Atualiza appData antes de re-renderizar (evita dados a desaparecer)
-      if (typeof appData !== 'undefined' && appData !== null) {
-        const db = newDb;
-        if (typeof viewingClientId !== 'undefined' && viewingClientId && db.clientsData?.[viewingClientId]) {
-          appData = JSON.parse(JSON.stringify(db.clientsData[viewingClientId]));
-        }
-      }
-      localStorage.setItem('StayPerfit_db_v2', incoming);
-      // Se a app já estiver carregada, atualiza os painéis visíveis
-      if (typeof reloadAfterSync === 'function') reloadAfterSync();
-    } catch(e) { console.warn('Sync error', e); }
-  });
+// ── Ler: o gestor vê tudo; o cliente só os seus dados (as regras do Supabase garantem isso) ──
+function makeSnap(db) {
+  const cd = {}; Object.keys(db.clientsData || {}).forEach(id => { cd[id] = J(db.clientsData[id]); });
+  const rec = {}; (db.receitas || []).forEach(r => { rec[String(r.id)] = J(r); });
+  return { cd, rec, set: { brand: J(db.brand), exercicios: J(db.exercicios), alimentos: J(db.alimentos) } };
+}
+window._sbLoadDB = async () => {
+  const [profiles, cds, settings, receitas] = await Promise.all([
+    sb.from('profiles').select('id,role,email,name').then(unwrap),
+    sb.from('client_data').select('client_id,data').then(unwrap),
+    sb.from('app_settings').select('key,value').then(unwrap),
+    sb.from('receitas').select('id,data').then(unwrap),
+  ]);
+  const db = { users: profiles.map(p => ({ id: p.id, role: p.role, email: p.email, name: p.name })), clientsData: {}, receitas: [] };
+  cds.forEach(r => { db.clientsData[r.client_id] = r.data; });
+  settings.forEach(s => { db[s.key] = s.value; });
+  db.receitas = receitas.map(r => ({ ...r.data, id: (r.data && r.data.id !== undefined) ? r.data.id : r.id }));
+  window._snap = makeSnap(db);
+  return db;
+};
+window._sbFetchClient = async (id) => {
+  const row = await sb.from('client_data').select('data').eq('client_id', id).maybeSingle().then(unwrap);
+  if (row && window._snap) window._snap.cd[id] = J(row.data);
+  return row ? row.data : null;
 };
 
-window._fbReady = true;
-window.dispatchEvent(new Event("firebase-ready"));
+// ── Guardar: só envia o que mudou desde a última leitura/gravação ──
+window._sbSaveDB = async (db) => {
+  const session = (await sb.auth.getSession()).data.session;
+  if (!session) throw new Error('Sem sessão');
+  const isAdmin = session.user.app_metadata?.role === 'admin';
+  const snap = window._snap || (window._snap = { cd: {}, rec: {}, set: {} });
+  const jobs = [];
+
+  for (const [id, data] of Object.entries(db.clientsData || {})) {
+    const s = J(data);
+    if (snap.cd[id] === s) continue;
+    if (snap.cd[id] !== undefined) {
+      jobs.push(sb.from('client_data').update({ data }).eq('client_id', id).then(unwrap).then(() => { snap.cd[id] = s; }));
+    } else if (isAdmin) {
+      jobs.push(sb.from('client_data').upsert({ client_id: id, data }, { onConflict: 'client_id' }).then(unwrap).then(() => { snap.cd[id] = s; }));
+    }
+  }
+  if (isAdmin) {
+    for (const key of ['brand', 'exercicios', 'alimentos']) {
+      if (db[key] === undefined) continue;
+      const s = J(db[key]);
+      if (snap.set[key] !== s) jobs.push(sb.from('app_settings').upsert({ key, value: db[key] }, { onConflict: 'key' }).then(unwrap).then(() => { snap.set[key] = s; }));
+    }
+    const current = new Set();
+    for (const r of (db.receitas || [])) {
+      const id = String(r.id); current.add(id);
+      const s = J(r);
+      if (snap.rec[id] !== s) jobs.push(sb.from('receitas').upsert({ id, data: r }, { onConflict: 'id' }).then(unwrap).then(() => { snap.rec[id] = s; }));
+    }
+    for (const id of Object.keys(snap.rec)) {
+      if (!current.has(id)) jobs.push(sb.from('receitas').delete().eq('id', id).then(unwrap).then(() => { delete snap.rec[id]; }));
+    }
+  }
+  await Promise.all(jobs);
+};
+
+// ── Tempo real: avisa a app quando os dados mudam noutro dispositivo ──
+let _chan = null, _debounce = null;
+window._sbListen = (cb) => {
+  if (_chan) return;
+  _chan = sb.channel('sp-sync');
+  ['profiles', 'client_data', 'app_settings', 'receitas'].forEach(table =>
+    _chan.on('postgres_changes', { event: '*', schema: 'public', table }, () => { clearTimeout(_debounce); _debounce = setTimeout(cb, 700); }));
+  _chan.subscribe();
+};
+window._sbUnlisten = () => { if (_chan) { sb.removeChannel(_chan); _chan = null; } };
+
+// ── Administração (criar/apagar contas, redefinir passwords) — função segura no servidor ──
+window._sbAdmin = async (action, body = {}) => {
+  const { data, error } = await sb.functions.invoke('admin-api', { body: { action, ...body } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    throw new Error(msg);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data;
+};
+
+window._sbReady = true;
+window.dispatchEvent(new Event('sb-ready'));
 </script>
 <style>
 :root {
@@ -1582,7 +1625,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
             <div style="font-size:13px;color:var(--muted);">Gerir todos os clientes</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-ghost btn-sm" onclick="openModal('modal-sync')" style="font-size:12px;"><i class=i-refresh></i> Sincronizar</button>
+            
             <button class="btn btn-accent" onclick="openNewClientModal()">+ Novo Cliente</button>
           </div>
         </div>
@@ -1953,6 +1996,14 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
           <div class="form-row"><div><label>Notas do Personal Trainer</label><textarea id="p-notas" placeholder="Notas sobre o cliente..."></textarea></div></div>
           <div class="autosave-hint admin-only" style="display:none;">As alterações são guardadas automaticamente.</div>
           <button class="btn btn-ghost" onclick="doLogout()" style="margin-top:10px;width:100%;color:var(--danger);border-color:rgba(255,71,87,.3);">Terminar Sessão</button>
+        </div>
+        <div class="card" id="perfil-password-card" style="margin-top:16px;">
+          <div class="card-header"><div class="card-title">Alterar password</div></div>
+          <div class="form-row cols-2">
+            <div><label>Nova password</label><input type="password" id="my-pass-1" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+            <div><label>Repetir password</label><input type="password" id="my-pass-2" autocomplete="new-password"></div>
+          </div>
+          <button class="btn btn-accent" onclick="changeMyPassword()">Guardar nova password</button>
         </div>
       </div>
 
@@ -2783,22 +2834,19 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 
 <script>
 // ============================================================
-// DB — Firebase Firestore
+// DB — Supabase (cada cliente tem a sua linha; as regras do servidor protegem os dados)
 // ============================================================
-const DB_KEY = 'StayPerfit_db_v2'; // mantido para compatibilidade
+const DB_KEY = 'StayPerfit_db_v2'; // cache local
 
-// Cache local para evitar leituras excessivas
 let _dbCache = null;
-window._dbCache = null; // exposto globalmente para o Firebase listener
+window._dbCache = null;
 
 function getDBSync() {
   if (_dbCache) return _dbCache;
   if (window._dbCache) { _dbCache = window._dbCache; return _dbCache; }
   const raw = localStorage.getItem(DB_KEY);
   if (raw) {
-    _dbCache = JSON.parse(raw);
-    window._dbCache = _dbCache;
-    return _dbCache;
+    try { _dbCache = JSON.parse(raw); window._dbCache = _dbCache; return _dbCache; } catch(e) {}
   }
   _dbCache = buildInitDB();
   window._dbCache = _dbCache;
@@ -2807,71 +2855,56 @@ function getDBSync() {
 
 async function getDB() {
   try {
-    const snap = await window._fbGetDoc('db/main');
-    if (snap.exists()) {
-      const raw = snap.data().payload ? JSON.parse(snap.data().payload) : snap.data();
-      // Se DB vazia ou sem users, reinicializar automaticamente MAS preservar receitas
-      if (!raw || !raw.users || raw.users.length === 0) {
-        console.warn('DB vazia — a reinicializar...');
-        const freshDb = buildInitDB();
-        // Preservar receitas se existirem
-        if (raw && Array.isArray(raw.receitas) && raw.receitas.length > 0) {
-          freshDb.receitas = raw.receitas;
-        }
-        await saveDB(freshDb);
-        return freshDb;
-      }
-      // Garantir que receitas existe sempre (migração suave)
-      if (!raw.receitas) raw.receitas = [];
-      _dbCache = raw;
-      window._dbCache = _dbCache;
-      localStorage.setItem(DB_KEY, JSON.stringify(_dbCache));
-      return _dbCache;
-    } else {
-      // Documento não existe — criar de raiz
-      const freshDb = buildInitDB();
-      await saveDB(freshDb);
-      return freshDb;
-    }
-  } catch(e) { console.warn('Firebase read error, using local cache', e); }
+    const db = await window._sbLoadDB();
+    if (!db.brand) db.brand = buildInitDB().brand;
+    _dbCache = db;
+    window._dbCache = db;
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) {}
+    return db;
+  } catch(e) { console.warn('Supabase read error, using local cache', e); }
   return getDBSync();
 }
 
 async function saveDB(db) {
   _dbCache = db;
   window._dbCache = db;
-  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) {}
   try {
     window._isSaving = true;
-    await window._fbSetDoc('db/main', { payload: JSON.stringify(db) });
-    // Manter flag ativa 3s para absorver o snapshot de eco do Firestore
+    await window._sbSaveDB(db);
+    // Mantém a flag 3s para ignorar o eco do tempo real
     setTimeout(() => { window._isSaving = false; }, 3000);
   } catch(e) {
     window._isSaving = false;
-    console.warn('Firebase write error', e);
+    console.warn('Supabase write error', e);
+    if (typeof showToast === 'function') showToast('Não foi possível guardar. Verifica a ligação.', true);
   }
+}
+
+// Chamado pelo tempo real quando outro dispositivo altera dados
+async function onRemoteChange() {
+  if (window._isSaving || !currentUser) return;
+  try {
+    const fresh = await window._sbLoadDB();
+    if (!fresh.brand) fresh.brand = buildInitDB().brand;
+    const incoming = JSON.stringify(fresh);
+    if (JSON.stringify(window._dbCache || {}) === incoming) return;
+    window._dbCache = fresh; _dbCache = fresh;
+    if (viewingClientId && fresh.clientsData && fresh.clientsData[viewingClientId]) {
+      appData = JSON.parse(JSON.stringify(fresh.clientsData[viewingClientId]));
+    }
+    try { localStorage.setItem(DB_KEY, incoming); } catch(e) {}
+    if (typeof reloadAfterSync === 'function') reloadAfterSync();
+  } catch(e) { console.warn('Sync error', e); }
 }
 
 function buildInitDB() {
   return {
-    users: [
-      { id:'admin-1', role:'admin', email:'admin@StayPerfit.pt', password:'admin123', name:'Personal Trainer' },
-      { id:'client-1', role:'client', email:'joao@cliente.pt', password:'joao123', name:'João Silva' },
-      { id:'client-2', role:'client', email:'ana@cliente.pt', password:'ana123', name:'Ana Costa' }
-    ],
-    clientsData: {
-      'client-1': makeDefaultClientData('João Silva','Hipertrofia',78.5,'ativo'),
-      'client-2': makeDefaultClientData('Ana Costa','Definição',62.0,'em_falta'),
-    },
+    users: [],
+    clientsData: {},
     brand: { name:'StayPerfit PRO', sub:'Acompanhamento Online', accent:'#c8f135' },
     receitas: []
   };
-}
-
-async function initDB() {
-  const db = buildInitDB();
-  await saveDB(db);
-  return db;
 }
 
 function makeDefaultClientData(nome, objetivo, peso, pagamento) {
@@ -2908,69 +2941,31 @@ async function doLogin() {
   const btn = document.getElementById('login-btn');
   errEl.style.display = 'none';
   btn.disabled = true; btn.textContent = 'A autenticar...';
+  const fail = (msg) => { errEl.textContent = msg; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Entrar'; };
   try {
-    // 1. Guardar preferência "Manter sessão" (informativo — Firebase usa sempre local persistence)
     if (remember) { localStorage.setItem('sp_remember', '1'); } else { localStorage.removeItem('sp_remember'); }
 
-    // 2. Autenticar com Firebase Auth
-    try {
-      await window._fbSignIn(email, pass);
-    } catch(authErr) {
-      // Se o utilizador não existe no Firebase Auth ainda (migração), criar conta
-      if (authErr.code === 'auth/user-not-found' || authErr.code === 'auth/invalid-credential' || authErr.code === 'auth/invalid-login-credentials') {
-        // Verificar se existe na DB antes de criar
-        const dbCheck = await getDB();
-        const dbUser = dbCheck.users.find(u => u.email === email && u.password === pass);
-        if (dbUser) {
-          // Migração: criar conta Firebase Auth para este utilizador
-          await window._fbCreateUser(email, pass);
-          await window._fbSignIn(email, pass);
-          // Remover password da DB (já não é necessária)
-          dbUser.password = null;
-          await saveDB(dbCheck);
-        } else {
-          throw { code: 'auth/wrong-password' };
-        }
-      } else {
-        throw authErr;
-      }
-    }
-
-    // 2. Ler DB e encontrar utilizador pelo email
+    const { user: authUser } = await window._sbSignIn(email, pass);
     const db = await getDB();
-    const user = db.users.find(u => u.email === email);
-    if (!user) {
-      await window._fbSignOut();
-      errEl.textContent = 'Utilizador não encontrado na base de dados.';
-      errEl.style.display = 'block';
-      btn.disabled = false; btn.textContent = 'Entrar'; return;
-    }
+    const user = db.users.find(u => u.id === authUser.id);
+    if (!user) { await window._sbSignOut(); fail('Conta sem perfil. Contacta o teu personal trainer.'); return; }
 
-    // 3. Verificar pagamento
+    // Cliente: sem dados visíveis = pagamento em falta (o servidor bloqueia o acesso)
     if (user.role === 'client') {
       const cd = db.clientsData?.[user.id];
-      const pag = cd?.perfil?.pagamento || 'ativo';
-      if (pag === 'em_falta') {
-        await window._fbSignOut();
-        errEl.textContent = 'Acesso bloqueado. Pagamento em falta. Contacta o teu personal trainer.';
-        errEl.style.display = 'block';
-        btn.disabled = false; btn.textContent = 'Entrar'; return;
+      if (!cd || cd.perfil?.pagamento === 'em_falta') {
+        await window._sbSignOut();
+        fail('Acesso bloqueado. Pagamento em falta. Contacta o teu personal trainer.'); return;
       }
     }
-
     currentUser = user;
     loadApp();
   } catch(e) {
-    const msgs = {
-      'auth/wrong-password': 'Email ou password incorretos.',
-      'auth/invalid-credential': 'Email ou password incorretos.',
-      'auth/invalid-login-credentials': 'Email ou password incorretos.',
-      'auth/too-many-requests': 'Demasiadas tentativas. Aguarda uns minutos.',
-      'auth/network-request-failed': 'Sem ligação. Verifica o teu internet.'
-    };
-    errEl.textContent = msgs[e.code] || 'Erro de ligação. Tenta novamente.';
-    errEl.style.display = 'block';
-    btn.disabled = false; btn.textContent = 'Entrar';
+    const m = String((e && e.message) || '');
+    if (/invalid login credentials|invalid_credentials/i.test(m)) fail('Email ou password incorretos.');
+    else if (/rate limit|too many|429/i.test(m)) fail('Demasiadas tentativas. Aguarda uns minutos.');
+    else if (/failed to fetch|network/i.test(m)) fail('Sem ligação. Verifica a tua internet.');
+    else fail('Erro de ligação. Tenta novamente.');
   }
 }
 
@@ -2993,7 +2988,10 @@ function doLogout() {
   sessionStorage.removeItem('fc_session');
   localStorage.removeItem('fc_session_remember');
   localStorage.removeItem('sp_remember');
-  if (window._fbSignOut) window._fbSignOut().catch(()=>{});
+  if (window._sbUnlisten) window._sbUnlisten();
+  try { localStorage.removeItem(DB_KEY); } catch(e) {}
+  _dbCache = null; window._dbCache = null;
+  if (window._sbSignOut) window._sbSignOut().catch(()=>{});
   document.getElementById('app-screen').style.display = 'none';
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('login-email').value = '';
@@ -3004,48 +3002,19 @@ function doLogout() {
 }
 
 async function checkSession() {
-  // Verificar se há sessão ativa no Firebase Auth
-  return new Promise(resolve => {
-    const unsubscribe = window._fbOnAuthChanged(async (fbUser) => {
-      unsubscribe(); // Ouvir apenas uma vez
-      if (!fbUser) { resolve(false); return; }
-      try {
-        // Tentativa rápida via cache local (evita ir ao Firestore)
-        const cached = getDBSync();
-        const cachedUser = cached?.users?.find(u => u.email === fbUser.email);
-        if (cachedUser) {
-          if (cachedUser.role === 'client') {
-            const cd = cached.clientsData?.[cachedUser.id];
-            if (cd?.perfil?.pagamento === 'em_falta') {
-              window._fbSignOut();
-              resolve(false); return;
-            }
-          }
-          currentUser = cachedUser;
-          resolve(true);
-          // Em background, atualizar com dados frescos do Firestore
-          getDB().then(db => {
-            const freshUser = db.users.find(u => u.email === fbUser.email);
-            if (freshUser) currentUser = freshUser;
-          }).catch(() => {});
-          return;
-        }
-        // Sem cache — ir ao Firestore
-        const db = await getDB();
-        const user = db.users.find(u => u.email === fbUser.email);
-        if (!user) { resolve(false); return; }
-        if (user.role === 'client') {
-          const cd = db.clientsData?.[user.id];
-          if (cd?.perfil?.pagamento === 'em_falta') {
-            window._fbSignOut();
-            resolve(false); return;
-          }
-        }
-        currentUser = user;
-        resolve(true);
-      } catch(e) { resolve(false); }
-    });
-  });
+  try {
+    const session = await window._sbSession();
+    if (!session) return false;
+    const db = await getDB();
+    const user = db.users.find(u => u.id === session.user.id);
+    if (!user) return false;
+    if (user.role === 'client') {
+      const cd = db.clientsData?.[user.id];
+      if (!cd || cd.perfil?.pagamento === 'em_falta') { window._sbSignOut(); return false; }
+    }
+    currentUser = user;
+    return true;
+  } catch(e) { return false; }
 }
 
 // ============================================================
@@ -3243,7 +3212,7 @@ function checkRenovacaoExpirada() {
   if (changed) saveDB(db);
 }
 
-// Chamado pelo Firebase listener quando há dados novos do servidor
+// Chamado pelo tempo real (Supabase) quando há dados novos do servidor
 function reloadAfterSync() {
   if (!currentUser) return;
   flushAllAutoSaves();
@@ -3302,9 +3271,9 @@ function loadApp() {
   applyBrand();
   buildMobileNav();
   setupAutoSave();
-  checkRenovacaoExpirada(); // Auto-block expired clients
-  // Ativar escuta em tempo real do Firebase
-  if (typeof window._fbListen === 'function') window._fbListen();
+  if (currentUser.role === 'admin') checkRenovacaoExpirada(); // clientes: o servidor bloqueia à noite
+  // Ativar escuta em tempo real (Supabase)
+  if (typeof window._sbListen === 'function') window._sbListen(onRemoteChange);
 
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('nav-admin-section').style.display = isAdmin ? '' : 'none';
@@ -3608,7 +3577,8 @@ function renderClientCards(filter='') {
         </div>
         <div class="cc-actions" onclick="event.stopPropagation()">
           <button class="btn btn-accent btn-sm" onclick="openClientDetail('${u.id}')">Ver Perfil Completo</button>
-          <button class="btn btn-ghost btn-sm" onclick="editClientPermsQuick('${u.id}')"><i class=i-lock></i></button>
+          <button class="btn btn-ghost btn-sm" onclick="editClientPermsQuick('${u.id}')" title="Permissões"><i class=i-lock></i></button>
+          <button class="btn btn-ghost btn-sm" onclick="resetClientPassword('${u.id}','${u.name}')" title="Redefinir password">Password</button>
           <button class="btn btn-danger btn-sm" onclick="deleteClient('${u.id}','${u.name}')"><i class=i-trash></i></button>
         </div>
       </div>
@@ -4093,14 +4063,35 @@ function editClientPermsQuick(clientId) {
   showPanel('admin-perms', document.querySelector('[onclick="showPanel(\'admin-perms\',this)"]'));
 }
 
-function deleteClient(clientId, name) {
-  if (!confirm(`Apagar cliente "${name}"?`)) return;
+async function deleteClient(clientId, name) {
+  if (!confirm(`Apagar cliente "${name}"? A conta e todos os dados serão eliminados.`)) return;
+  try { await window._sbAdmin('delete_user', { id: clientId }); }
+  catch(e) { showToast(e.message || 'Não foi possível apagar.', true); return; }
   const db = getDBSync();
   db.users = db.users.filter(u => u.id !== clientId);
   delete db.clientsData[clientId];
-  saveDB(db);
+  if (window._snap) delete window._snap.cd[clientId];
   renderAdminStats(); renderClientCards(); populatePermsSelect();
   showToast('Cliente apagado.');
+}
+
+async function resetClientPassword(clientId, name) {
+  const p = prompt(`Nova password para "${name}" (mínimo 8 caracteres):`);
+  if (!p) return;
+  if (p.length < 8) { showToast('Password mínimo 8 caracteres.', true); return; }
+  try { await window._sbAdmin('set_password', { id: clientId, password: p }); showToast('Password atualizada.'); }
+  catch(e) { showToast(e.message || 'Não foi possível atualizar.', true); }
+}
+
+async function changeMyPassword() {
+  const a = document.getElementById('my-pass-1').value, b = document.getElementById('my-pass-2').value;
+  if (a.length < 8) { showToast('A password precisa de pelo menos 8 caracteres.', true); return; }
+  if (a !== b) { showToast('As passwords não coincidem.', true); return; }
+  try {
+    await window._sbUpdatePassword(a);
+    document.getElementById('my-pass-1').value = ''; document.getElementById('my-pass-2').value = '';
+    showToast('Password alterada.');
+  } catch(e) { showToast((e && e.message) || 'Não foi possível alterar.', true); }
 }
 
 function openNewClientModal() {
@@ -4125,35 +4116,21 @@ async function createClient() {
   const peso = document.getElementById('nc-peso')?.value || '0';
   const pagamento = document.getElementById('nc-pagamento')?.value || 'ativo';
   if (!nome||!email||!pass) { showToast('Preenche todos os campos.',true); return; }
-  if (pass.length < 6) { showToast('Password mínimo 6 caracteres.',true); return; }
+  if (pass.length < 8) { showToast('Password mínimo 8 caracteres.',true); return; }
   const db = getDBSync();
-  if (db.users.find(u=>u.email===email)) { showToast('Email já existe.',true); return; }
+  if (db.users.find(u=>u.email.toLowerCase()===email.toLowerCase())) { showToast('Email já existe.',true); return; }
 
-  // Criar conta Firebase Auth (sem password na DB)
-  try {
-    await window._fbCreateUser(email, pass);
-    // Re-autenticar o admin para não perder sessão
-    await window._fbSignIn(currentUser.email, '_session_already_active_');
-  } catch(authErr) {
-    // Se re-autenticação falhou, não é crítico — a conta foi criada
-    if (authErr.code !== 'auth/wrong-password' && authErr.code !== 'auth/invalid-credential' && authErr.code !== 'auth/invalid-login-credentials') {
-      if (authErr.code === 'auth/email-already-in-use') {
-        showToast('Este email já tem conta Firebase Auth.',true); return;
-      }
-      // Outros erros de criação são críticos
-      if (authErr.code && authErr.code.startsWith('auth/')) {
-        console.warn('Firebase Auth create warning:', authErr.code);
-      }
-    }
-  }
+  // A conta é criada no servidor (função segura); a password nunca fica guardada na app
+  const data = role === 'client' ? makeDefaultClientData(nome, objetivo, parseFloat(peso)||0, pagamento) : undefined;
+  let res;
+  try { res = await window._sbAdmin('create_user', { email, password: pass, name: nome, role, data }); }
+  catch(e) { showToast(e.message || 'Não foi possível criar a conta.', true); return; }
 
-  const id = (role==='admin'?'admin':'client')+'-'+Date.now();
-  // Guardar sem password (segurança)
-  db.users.push({id, role, email, name:nome});
+  db.users.push({ id: res.id, role, email: email.toLowerCase(), name: nome });
   if (role === 'client') {
-    db.clientsData[id] = makeDefaultClientData(nome, objetivo, parseFloat(peso)||0, pagamento);
+    db.clientsData[res.id] = data;
+    if (window._snap) window._snap.cd[res.id] = JSON.stringify(data);
   }
-  saveDB(db);
   closeModal('modal-new-client');
   renderAdminStats(); renderClientCards(); populatePermsSelect();
   showToast(`${role==='admin'?'Administrador':'Cliente'} "${nome}" criado!`);
@@ -6503,15 +6480,12 @@ function showPanel(panelId, navEl) {
   if (panelId==='admin-exercicios') renderExerciciosTable();
   if (panelId==='treino') {
     // Garante dados frescos antes de renderizar
-    if (viewingClientId && typeof window._fbGetDoc === 'function') {
-      window._fbGetDoc('db/main').then(snap => {
-        if (snap && snap.exists && snap.exists()) {
-          const raw = snap.data().payload ? JSON.parse(snap.data().payload) : snap.data();
-          if (raw && raw.clientsData && raw.clientsData[viewingClientId]) {
-            window._dbCache = raw;
-            localStorage.setItem('StayPerfit_db_v2', JSON.stringify(raw));
-            appData = JSON.parse(JSON.stringify(raw.clientsData[viewingClientId]));
-          }
+    if (viewingClientId && typeof window._sbFetchClient === 'function') {
+      window._sbFetchClient(viewingClientId).then(cd => {
+        if (cd) {
+          const db = getDBSync();
+          db.clientsData[viewingClientId] = cd;
+          appData = JSON.parse(JSON.stringify(cd));
         }
       }).catch(()=>{}).finally(()=>{ initTreinoPanel(); });
     } else {
@@ -6560,7 +6534,7 @@ function showToast(msg, isError=false) {
 // INIT
 // ============================================================
 async function initApp() {
-  // Mostrar loading enquanto liga ao Firebase
+  // Mostrar loading enquanto liga ao Supabase
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('app-screen').style.display = 'none';
 
@@ -6576,10 +6550,10 @@ async function initApp() {
   }
   if (sessionLoader) sessionLoader.style.display = 'block';
   
-  // Aguardar Firebase ficar pronto (máx 5s)
+  // Aguardar o Supabase ficar pronto (máx 5s)
   await new Promise(resolve => {
-    if (window._fbReady) return resolve();
-    window.addEventListener('firebase-ready', resolve);
+    if (window._sbReady) return resolve();
+    window.addEventListener('sb-ready', resolve);
     setTimeout(resolve, 5000);
   });
 

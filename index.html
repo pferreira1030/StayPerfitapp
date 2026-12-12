@@ -144,6 +144,18 @@ window._sbAdmin = async (action, body = {}) => {
   return data;
 };
 
+// ── Pagamento (GoCardless): devolve o link da página de pagamento ──
+window._sbPay = async (plan, email, renew = true) => {
+  const { data, error } = await sb.functions.invoke('gocardless', { body: { plan, email, renew } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    throw new Error(msg);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data.url;
+};
+
 window._sbReady = true;
 window.dispatchEvent(new Event('sb-ready'));
 </script>
@@ -1504,6 +1516,13 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 <div class="login-sub" id="login-sub-text" style="text-align:center;margin-bottom:28px;">Acompanhamento Online</div>
     <div class="login-title">Entrar na conta</div>
     <div class="login-error" id="login-error"></div>
+    <div id="login-renew" style="display:none;margin:-4px 0 14px">
+      <div style="font-size:13px;color:var(--text-muted,#9a9a9a);margin-bottom:8px">Renova agora por débito direto SEPA:</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary btn-sm" onclick="renewPayment('mensal')">Mensal · 35 €/mês</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="renewPayment('trimestral')">Trimestral · 99 €</button>
+      </div>
+    </div>
     <div class="form-group">
       <label>EMAIL</label>
       <input type="email" id="login-email" placeholder="o teu email" autocomplete="email">
@@ -2944,7 +2963,7 @@ async function doLogin() {
   const remember = document.getElementById('login-remember').checked;
   const errEl = document.getElementById('login-error');
   const btn = document.getElementById('login-btn');
-  errEl.style.display = 'none';
+  errEl.style.display = 'none'; document.getElementById('login-renew').style.display = 'none';
   btn.disabled = true; btn.textContent = 'A autenticar...';
   const fail = (msg) => { errEl.textContent = msg; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Entrar'; };
   try {
@@ -2960,7 +2979,7 @@ async function doLogin() {
       const cd = db.clientsData?.[user.id];
       if (!cd || cd.perfil?.pagamento === 'em_falta') {
         await window._sbSignOut();
-        fail('Acesso bloqueado. Pagamento em falta. Contacta o teu personal trainer.'); return;
+        fail('Acesso bloqueado. Pagamento em falta.'); document.getElementById('login-renew').style.display = 'block'; return;
       }
     }
     currentUser = user;
@@ -3002,6 +3021,7 @@ function doLogout() {
   document.getElementById('login-email').value = '';
   document.getElementById('login-password').value = '';
   document.getElementById('login-error').style.display = 'none';
+  { const r = document.getElementById('login-renew'); if (r) r.style.display = 'none'; }
   document.getElementById('login-btn').disabled = false;
   document.getElementById('login-btn').textContent = 'Entrar';
 }
@@ -3584,6 +3604,7 @@ function renderClientCards(filter='') {
           <button class="btn btn-accent btn-sm" onclick="openClientDetail('${u.id}')">Ver Perfil Completo</button>
           <button class="btn btn-ghost btn-sm" onclick="editClientPermsQuick('${u.id}')" title="Permissões"><i class=i-lock></i></button>
           <button class="btn btn-ghost btn-sm" onclick="resetClientPassword('${u.id}','${u.name}')" title="Redefinir password">Password</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyPaymentLink('${u.email}','${u.name}')" title="Gerar link de pagamento GoCardless">Pagamento</button>
           <button class="btn btn-danger btn-sm" onclick="deleteClient('${u.id}','${u.name}')"><i class=i-trash></i></button>
         </div>
       </div>
@@ -4078,6 +4099,24 @@ async function deleteClient(clientId, name) {
   if (window._snap) delete window._snap.cd[clientId];
   renderAdminStats(); renderClientCards(); populatePermsSelect();
   showToast('Cliente apagado.');
+}
+
+async function renewPayment(plan) {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) { showToast('Escreve o teu email.', true); return; }
+  try { window.location.href = await window._sbPay(plan, email, true); }
+  catch (e) { showToast(e.message || 'Não foi possível abrir o pagamento.', true); }
+}
+
+async function copyPaymentLink(email, name) {
+  const plan = (prompt(`Plano para "${name}": escreve mensal ou trimestral`, 'mensal') || '').trim().toLowerCase();
+  if (!plan) return;
+  if (plan !== 'mensal' && plan !== 'trimestral') { showToast('Escreve "mensal" ou "trimestral".', true); return; }
+  try {
+    const url = await window._sbPay(plan, email, true);
+    try { await navigator.clipboard.writeText(url); showToast('Link de pagamento copiado. Envia-o ao cliente.'); }
+    catch (e) { prompt('Copia o link e envia ao cliente:', url); }
+  } catch (e) { showToast(e.message || 'Não foi possível criar o link.', true); }
 }
 
 async function resetClientPassword(clientId, name) {

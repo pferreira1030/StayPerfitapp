@@ -2,6 +2,11 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
+<script>
+window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
+};
+</script>
+<script src="https://js-de.sentry-cdn.com/a91e6ac58e4347d962570e0d7e9329c0.min.js" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title id="app-title">StayPerfit PRO — Sistema de Gestão</title>
 

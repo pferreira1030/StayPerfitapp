@@ -88,6 +88,10 @@ window._sbFetchClient = async (id) => {
   return row ? row.data : null;
 };
 
+// ── Anamnese: o aluno só envia (não a consegue ler); o PT e o administrador leem ──
+window._sbAnamneseSend = async (clientId, data) => { await sb.from('anamneses').insert({ client_id: clientId, data }).then(unwrap); };
+window._sbAnamneseGet = async (clientId) => { const row = await sb.from('anamneses').select('data').eq('client_id', clientId).maybeSingle().then(unwrap); return row ? row.data : null; };
+
 // ── Guardar: só envia o que mudou desde a última leitura/gravação ──
 window._sbSaveDB = async (db) => {
   const session = (await sb.auth.getSession()).data.session;
@@ -7599,7 +7603,7 @@ function anamVal(f) {
 }
 let _anPage = 0;
 function anamneseEnsure() {
-  if (!currentUser || currentUser.role !== 'client' || !appData || appData.anamnese) return;
+  if (!currentUser || currentUser.role !== 'client' || !appData || appData.anamnese || appData.anamneseEnviada) return;
   if (document.getElementById('anam-gate')) return;
   _anPage = 0;
   const pages = ANAM.map((sec, i) => `<section class="an-page" data-p="${i}"><h3>${sec.t}</h3><div class="an-grid">${sec.f.map(anamField).join('')}</div></section>`).join('')
@@ -7657,10 +7661,12 @@ async function anamSubmit() {
   err.style.display = 'none';
   const btn = document.getElementById('an-btn'); btn.disabled = true; btn.textContent = 'A enviar...';
   ['altura', 'peso', 'peso_obj', 'agua', 'sono'].forEach(k => { if (r[k]) r[k] = r[k].replace(',', '.'); });
-  appData.anamnese = { data: new Date().toISOString().slice(0, 10), respostas: r };
-  if (r.peso && !(appData.perfil && appData.perfil.peso)) { appData.perfil = appData.perfil || {}; appData.perfil.peso = r.peso; }
-  if (r.altura && appData.perfil && !appData.perfil.altura) appData.perfil.altura = r.altura;
-  if (r.nasc && appData.perfil && !appData.perfil.nasc) appData.perfil.nasc = r.nasc;
+  const hoje = new Date().toISOString().slice(0, 10);
+  try { await window._sbAnamneseSend(currentUser.id, { data: hoje, respostas: r }); }
+  catch (e) {
+    if (!/duplicate|23505/i.test(String(e && (e.message || e.code)))) { console.warn(e); err.textContent = 'Não foi possível enviar. Verifica a ligação e tenta outra vez.'; err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Enviar anamnese'; return false; }
+  }
+  appData.anamneseEnviada = hoje;
   try { setClientData(currentUser.id, appData); flushAllAutoSaves(); } catch (e) { console.warn(e); }
   document.getElementById('anam-gate')?.remove();
   showToast('Anamnese enviada. Obrigado!');
@@ -7670,9 +7676,14 @@ function anamBlock(k, v) {
   if (Array.isArray(v)) v = v.join(', ');
   return v ? `<div class="an-row"><span>${k}</span><strong>${escH(v)}</strong></div>` : '';
 }
-function renderAnamneseTab(cd) {
+async function renderAnamneseTab(cd) {
   const el = document.getElementById('cd-anamnese'); if (!el) return;
-  const a = cd.anamnese;
+  const cid = viewingClientId;
+  el.innerHTML = '<div class="ph-empty">A carregar...</div>';
+  let a = null;
+  try { a = await window._sbAnamneseGet(cid); } catch (e) { console.warn(e); }
+  if (cid !== viewingClientId) return;
+  a = a || cd.anamnese;
   if (!a) { el.innerHTML = `<div class="section-title" style="margin-bottom:14px">Anamnese</div><div class="ph-empty">O aluno ainda não preencheu a anamnese. É pedida no primeiro acesso à app.</div>`; return; }
   const r = a.respostas || {};
   const none = v => !v || /^(nenhum|nenhuma|não|nao|n\/a|-)\.?$/i.test(String(Array.isArray(v) ? v.join(',') : v).trim());

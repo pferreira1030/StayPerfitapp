@@ -1449,6 +1449,19 @@ body.is-admin :is(button,a,input,select,textarea,.nav-item):focus-visible{outlin
 body.intro-done #app-screen .panel.active{animation:inUp .6s cubic-bezier(.22,1,.36,1) both}
 @keyframes inUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}body .panel.active{animation:none!important}}
+
+/* gráfico interativo */
+.ph-chart{position:relative;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.ph-chart .ph-hl{stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:4 4;opacity:0;transition:opacity .15s}
+.ph-chart .ph-hd{fill:var(--accent);stroke:#fff;stroke-width:3;opacity:0;transition:opacity .15s}
+.ph-chart .ph-tip{position:absolute;transform:translate(-50%,calc(-100% - 16px));background:rgba(20,20,20,.96);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--muted);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:2}
+.ph-chart .ph-tip.below{transform:translate(-50%,16px)}
+.ph-chart .ph-tip-v{font-size:18px;font-weight:600;color:var(--text);margin:2px 0}
+.ph-chart.hover .ph-hl,.ph-chart.hover .ph-hd,.ph-chart.hover .ph-tip{opacity:1}
+.ph-chart.hover .ph-last{opacity:0}
+.an-consent span{text-transform:none!important;letter-spacing:0!important;font-weight:400!important;font-size:14px!important;line-height:1.5}
+.an-f label{text-transform:none;letter-spacing:0}
+.an-actions .btn{justify-content:center;text-align:center}
 </style>
 <style id="sp-skin">
 /* ==========================================================================
@@ -3575,7 +3588,8 @@ document.addEventListener('keydown', e => {
 });
 
 function doLogout() {
-  flushAllAutoSaves();
+  ['anam-gate', 'push-gate'].forEach(id => document.getElementById(id)?.remove());
+  try { flushAllAutoSaves(); } catch (e) {}
   saveActiveWorkoutState();
   clearInterval(_workoutTimerInterval); _workoutTimerInterval = null;
   _workoutRenderedFor = null;
@@ -7008,12 +7022,30 @@ function lineChartHTML(pts, unit) {
   const area = d + ` L${P[P.length - 1][0].toFixed(1)},${H - B} L${P[0][0].toFixed(1)},${H - B} Z`;
   const gid = 'phg' + Math.random().toString(36).slice(2, 7);
   const dots = P.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === P.length - 1 ? 5.5 : 4}" class="ph-dot ${i === P.length - 1 ? 'last' : ''}"><title>${phDateFull(pts[i].d)}: ${pts[i].v}${unit}</title></circle>`).join('');
+  window.__PHC = window.__PHC || {}; window.__PHC[gid] = { P, pts, unit, W, H };
   const lastLbl = `<text x="${Math.min(P[P.length - 1][0], W - R - 4).toFixed(1)}" y="${(P[P.length - 1][1] - 12).toFixed(1)}" text-anchor="end" class="ph-last">${pts[pts.length - 1].v}${unit}</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" class="ph-svg" role="img" aria-label="Gráfico de evolução">
+  return `<div class="ph-chart" data-g="${gid}" onpointermove="phHover(event,this)" onpointerdown="phHover(event,this)" onpointerleave="phHoverOut(this)"><svg viewBox="0 0 ${W} ${H}" class="ph-svg" role="img" aria-label="Gráfico de evolução">
     <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     ${grid}<line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="ph-ax"/><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="ph-ax"/>
-    <path d="${area}" fill="url(#${gid})"/><path d="${d}" class="ph-line"/>${dots}${lastLbl}${ticks}</svg>`;
+    <path d="${area}" fill="url(#${gid})"/><path d="${d}" class="ph-line"/><line class="ph-hl" x1="0" x2="0" y1="${T}" y2="${H - B}"/>${dots}${lastLbl}${ticks}<circle class="ph-hd" r="7" cx="-20" cy="-20"/></svg><div class="ph-tip"></div></div>`;
 }
+function phHover(e, el) {
+  const c = (window.__PHC || {})[el.dataset.g]; if (!c) return;
+  const svg = el.querySelector('svg'), r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * c.W;
+  let i = 0; c.P.forEach((p, k) => { if (Math.abs(p[0] - x) < Math.abs(c.P[i][0] - x)) i = k; });
+  const [px, py] = c.P[i], pt = c.pts[i];
+  const hl = svg.querySelector('.ph-hl'), hd = svg.querySelector('.ph-hd'), tip = el.querySelector('.ph-tip');
+  hl.setAttribute('x1', px); hl.setAttribute('x2', px); hd.setAttribute('cx', px); hd.setAttribute('cy', py);
+  const prev = i > 0 ? c.pts[i - 1].v : null, diff = prev === null ? null : Math.round((pt.v - prev) * 10) / 10;
+  const fmt = v => String(v).replace('.', ',');
+  tip.innerHTML = `<div class="ph-tip-d">${phDateFull(pt.d)}</div><div class="ph-tip-v">${fmt(pt.v)}${c.unit}</div>${pt.sub ? `<div class="ph-tip-s">${pt.sub}</div>` : ''}${diff !== null && diff !== 0 ? `<div class="ph-tip-s">${diff > 0 ? '+' : ''}${fmt(diff)}${c.unit} vs registo anterior</div>` : ''}`;
+  const lx = px / c.W * r.width, ly = py / c.H * r.height;
+  tip.style.left = Math.max(70, Math.min(r.width - 70, lx)) + 'px'; tip.style.top = ly + 'px';
+  tip.classList.toggle('below', ly < 80);
+  el.classList.add('hover');
+}
+function phHoverOut(el) { el.classList.remove('hover'); }
 function phSeries(cd, key) {
   return (cd.diario || []).map(e => ({ d: e.data, v: phNum(e[key]) })).filter(p => p.d && p.v !== null && p.v > 0).sort((a, b) => a.d.localeCompare(b.d));
 }
@@ -7041,7 +7073,7 @@ function renderProgressHub(elId, cd) {
     const rel = qHi !== null && qLo !== null ? `${f1(qHi)} vs ${f1(qLo)}` : '—';
     const relSub = qHi !== null && qLo !== null ? 'qualidade nas noites com 7h ou mais vs menos de 7h' : 'precisa de noites com mais e menos de 7h';
     body = `<div class="ph-kpis">${k('Horas (média)', hs.length ? f1(mean(hs)) + ' h' : '—', hs.length + ' registos')}${k('Qualidade (média)', qs.length ? f1(mean(qs)) + '/10' : '—', 'avaliação do aluno')}${k('Índice de sono', idx === null ? '—' : f1(idx) + '/10', 'média de horas e qualidade')}${k('Relação horas e qualidade', rel, relSub)}</div>
-      <div class="ph-card">${lineChartHTML(rowsS.filter(r => r.h > 0).map(r => ({ d: r.d, v: r.h })), ' h')}</div>
+      <div class="ph-card">${lineChartHTML(rowsS.filter(r => r.h > 0).map(r => ({ d: r.d, v: r.h, sub: r.q !== null ? 'Qualidade ' + f1(r.q) + '/10' : '' })), ' h')}</div>
       ${rowsS.length ? `<div class="ph-table"><div class="ph-th"><span>Horas</span><span>Qualidade</span><span>Data</span></div>${rowsS.slice().reverse().map(r => `<div class="ph-tr"><span>${r.h > 0 ? f1(r.h) + ' h' : '—'}</span><span>${r.q !== null ? f1(r.q) + '/10' : '—'}</span><span>${phDateFull(r.d)}</span></div>`).join('')}</div>` : ''}`;
   } else if (tab === 'peso' || tab === 'passos') {
     const cfg = { peso: ['peso', ' kg', 'Valor da medição'], sono: ['sono', ' h', 'Horas de sono'], passos: ['passos', '', 'Passos'] }[tab];

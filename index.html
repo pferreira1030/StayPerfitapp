@@ -31,10 +31,12 @@ window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|g
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <script>
-// Remove Service Workers antigos
+// Remove Service Workers antigos (mantém o atual, necessário para as notificações)
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
-  if (window.caches) caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => {
+    const u = (r.active || r.waiting || r.installing || {}).scriptURL || '';
+    if (u && !/\/sw\.js(\?|$)/.test(u)) r.unregister();
+  }));
 }
 </script>
 
@@ -177,6 +179,22 @@ window._sbPay = async (plan, email, renew = true) => {
   return data.url;
 };
 
+window._sbPushSave = async (sub) => {
+  const j = sub.toJSON();
+  const { data } = await sb.auth.getSession(); const uid = data.session && data.session.user.id;
+  if (!uid) throw new Error('Sem sessão');
+  await sb.from('push_subscriptions').delete().eq('endpoint', j.endpoint).neq('user_id', uid);
+  return sb.from('push_subscriptions').upsert({ user_id: uid, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: navigator.userAgent.slice(0, 200) }, { onConflict: 'endpoint' }).then(unwrap);
+};
+window._sbPushRemove = async () => {
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('./sw.js') || await navigator.serviceWorker.getRegistration();
+    const sub = reg && await reg.pushManager.getSubscription();
+    if (!sub) return;
+    await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+    await sub.unsubscribe();
+  } catch (e) {}
+};
 window._sbReady = true;
 window.dispatchEvent(new Event('sb-ready'));
 </script>
@@ -646,6 +664,7 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
   border-radius:7px; padding:7px 10px; color:var(--muted);
   font-family:'DM Sans',sans-serif; outline:none;
 }
+.exercise-card-header input.ex-desc, .exercise-card-header input.ex-rir { width:84px; flex:0 0 84px; }
 .exercise-card-header input.ex-notas {
   flex:1; min-width:100px; font-size:12px;
   background:var(--surface3,#222233); border:1px solid var(--border);
@@ -1042,6 +1061,91 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 }
 .done-btn:hover { border-color:var(--success); color:var(--success); background:rgba(46,213,115,.1); }
 .done-btn.done { background:var(--success); border-color:var(--success); color:#000; }
+
+/* ===== Cartão de exercício (aluno) ===== */
+.active-ex-card.wx{padding:16px;border-radius:20px}
+.wx-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.wx-title{font-size:19px;font-weight:700;line-height:1.2}
+.wx-ico{display:flex;gap:8px;flex-shrink:0}
+.wx-ico button{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.wx-ico button:hover{color:var(--accent);border-color:var(--accent)}
+.wx-note{font-size:13px;color:var(--warning);background:rgba(255,165,2,.1);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.wx-info{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.wx-video{position:relative;width:132px;height:92px;flex-shrink:0;border-radius:16px;background:#1b1b1f center/cover no-repeat;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.wx-video::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.wx-play{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;display:flex;align-items:center;justify-content:center}
+.wx-facts{margin:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.wx-facts div{display:flex;gap:6px}
+.wx-facts dt{font-weight:700}
+.wx-facts dd{margin:0;color:var(--muted)}
+.wx-sets{background:var(--surface2);border-radius:18px;padding:12px 12px 12px}
+.wx-sets-h,.active-ex-card.wx .wx-set{display:grid;grid-template-columns:44px 1fr 1fr;gap:10px;align-items:center}
+.wx-sets-h{font-size:12px;color:var(--muted);text-align:center;margin-bottom:6px}
+.wx-set{margin-bottom:8px}
+.active-ex-card.wx .active-set-row input{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:12px 8px;font-size:17px;text-align:center}
+.wx-n{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 14px 'DM Sans',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;margin:0 auto}
+.wx-type{font-size:8px;color:var(--muted);margin-top:1px}
+.wx-n.done{background:var(--success);border-color:var(--success);color:#04140a}
+.wx-n.done .wx-type{color:#04140a}
+.wx-sets-actions{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.wx-btn-del,.wx-btn-add{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:10px 16px;font:600 14px 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border)}
+.wx-btn-del{background:var(--surface);color:var(--text)}
+.wx-btn-add{background:var(--text);color:var(--bg);border-color:var(--text)}
+.wx-concluido{display:block;width:100%;margin-top:14px;padding:16px;border-radius:999px;border:none;background:var(--accent);color:#fff;font:700 17px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+.active-ex-card.wx.wx-complete .wx-body{display:none}
+.active-ex-card.wx.wx-complete{opacity:.8}
+.active-ex-card.wx.wx-complete .wx-title::after{content:" · feito";color:var(--success);font-size:13px;font-weight:600}
+.wx-finish{display:block;width:100%;margin-top:6px;padding:17px;border-radius:999px;border:none;background:var(--success);color:#04140a;font:700 17px 'DM Sans',sans-serif;cursor:pointer}
+@media(max-width:420px){.wx-video{width:112px;height:80px}.wx-info{gap:12px}}
+
+/* ===== Progresso (gráfico de linha) ===== */
+.ph-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding-bottom:2px}
+.ph-tabs::-webkit-scrollbar{display:none}
+.ph-tab{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--muted);font:600 13px 'DM Sans',sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer}
+.ph-tab.on{background:var(--surface3);color:var(--text);border-color:var(--accent)}
+.ph-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px}
+.ph-svg{width:100%;height:auto;display:block}
+.ph-gl{stroke:color-mix(in srgb,var(--accent) 16%,transparent);stroke-width:1}
+.ph-ax{stroke:var(--muted);stroke-width:1.2;opacity:.7}
+.ph-tx{fill:var(--muted);font:11px 'DM Sans',sans-serif}
+.ph-line{fill:none;stroke:var(--text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ph-dot{fill:var(--bg);stroke:var(--text);stroke-width:2.2}
+.ph-dot.last{fill:var(--accent);stroke:var(--accent)}
+.ph-last{fill:var(--text);font:700 13px 'DM Sans',sans-serif}
+.ph-empty{text-align:center;padding:30px;color:var(--muted);font-size:14px}
+.ph-table{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.ph-th,.ph-tr{display:grid;grid-template-columns:1fr 1fr;padding:12px 16px;font-size:14px}
+.ph-th{color:var(--muted);font-size:12px;border-bottom:1px solid var(--border)}
+.ph-tr:nth-child(even){background:var(--surface2)}
+.ph-tr span:last-child,.ph-th span:last-child{text-align:right;color:var(--muted)}
+.ph-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.ph-kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}
+.ph-kpi-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.ph-kpi-v{font:34px/1.1 'Bebas Neue',sans-serif;margin-top:4px}
+.ph-kpi-s{font-size:12px;color:var(--muted)}
+.ph-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.ph-photos figure{margin:0}.ph-photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--border);cursor:pointer}
+.ph-photos figcaption{font-size:11px;color:var(--muted);margin-top:4px;text-align:center}
+.ph-cargas{display:flex;flex-direction:column;gap:8px}
+.ph-carga{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 16px;color:var(--text);font:600 14px 'DM Sans',sans-serif;cursor:pointer;text-align:left}
+.ph-carga em{font-style:normal;font-size:12px;margin-left:8px;color:var(--muted)}.ph-carga em.up{color:var(--success)}.ph-carga em.down{color:var(--danger)}
+@media(max-width:700px){.ph-kpis{grid-template-columns:repeat(2,1fr)}}
+/* ===== Porta das notificações ===== */
+#push-gate{position:fixed;inset:0;z-index:100000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+.push-box{max-width:420px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.push-ico{width:64px;height:64px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.push-box h2{margin:0;font:700 24px 'DM Sans',sans-serif}.push-box p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.push-box .btn{padding:14px 26px;font-size:16px}
+.push-out{background:none;border:0;color:var(--muted);font:500 13px 'DM Sans',sans-serif;text-decoration:underline;cursor:pointer;margin-top:6px}
+/* ===== Aluno em gestão ===== */
+#viewing-client-badge{display:none!important}
+.mgr-pick{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:4px 6px 4px 12px;font-size:12px;color:var(--muted)}
+.mgr-pick select{background:transparent;border:0;color:var(--text);font:600 14px 'DM Sans',sans-serif;max-width:210px;padding:6px 4px;outline:none;cursor:pointer}
+.mgr-pick select option{background:var(--surface);color:var(--text)}
+.mgr-pick.need{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.mgr-side{margin:0 10px 6px;padding:8px 12px;border-radius:10px;background:var(--surface2);border:1px dashed var(--border);font-size:12px;color:var(--muted)}
+.mgr-side.on{border-style:solid;color:var(--text);font-weight:600}
+@media(max-width:700px){.mgr-pick span{display:none}.mgr-pick select{max-width:128px}}
 /* Rest timer bar */
 #rest-timer-bar {
   position:fixed; bottom:0; left:0; right:0; z-index:500;
@@ -1717,31 +1821,29 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
         <button class="nav-item" id="nav-mensagens" onclick="showPanel('mensagens',this)">
           <span class="icon"></span> Mensagens <span class="nav-badge" id="nav-msg-badge"></span>
         </button>
-        <div class="nav-label" style="margin-top:14px">Ferramentas</div>
-        <button class="nav-item" onclick="showPanel('treino',this)">
-          <span class="icon"></span> Planos de Treino
-        </button>
-        <button class="nav-item" onclick="showPanel('plano-alimentar',this)">
-          <span class="icon"></span> Planos Alimentares
-        </button>
+        <div class="nav-label" style="margin-top:14px">Aluno em gestão</div>
+        <div class="mgr-side"><span id="mgr-side-name">Nenhum aluno escolhido</span></div>
+        <button class="nav-item" id="nav-mg-resumo" onclick="mgrGo('cd-dashboard',this)"><span class="icon"></span> Resumo</button>
+        <button class="nav-item" id="nav-mg-progresso" onclick="mgrGo('cd-progresso',this)"><span class="icon"></span> Progresso</button>
+        <button class="nav-item" id="nav-mg-checkins" onclick="mgrGo('cd-questionario',this)"><span class="icon"></span> Check-ins</button>
+        <button class="nav-item" id="nav-mg-diario" onclick="mgrGo('cd-diario',this)"><span class="icon"></span> Diário</button>
+        <button class="nav-item" id="nav-mg-treino" onclick="mgrGo('treino',this)"><span class="icon"></span> Plano de Treino</button>
+        <button class="nav-item" id="nav-mg-pa" onclick="mgrGo('plano-alimentar',this)"><span class="icon"></span> Plano Alimentar</button>
+        <div class="nav-label" style="margin-top:14px">Configuração</div>
         <button class="nav-item" onclick="showPanel('alimentos',this)">
           <span class="icon"></span> Base Alimentos
         </button>
         <button class="nav-item" onclick="showPanel('receitas',this)">
           <span class="icon"></span> Receitas
         </button>
-        <button class="nav-item" onclick="showPanel('conversora',this)">
-          <span class="icon"></span> Conversora
+        <button class="nav-item" onclick="showPanel('admin-exercicios',this)">
+          <span class="icon"></span> Base Exercícios
         </button>
-        <div class="nav-label" style="margin-top:14px">Configuração</div>
         <button class="nav-item" onclick="showPanel('admin-perms',this)">
           <span class="icon"><i class=i-lock></i></span> Permissões
         </button>
         <button class="nav-item" onclick="showPanel('admin-brand',this)">
           <span class="icon"></span> Personalizar
-        </button>
-        <button class="nav-item" onclick="showPanel('admin-exercicios',this)">
-          <span class="icon"></span> Base Exercícios
         </button>
       </div>
       <div class="nav-section client-only">
@@ -1812,6 +1914,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
         </div>
       </div>
       <div class="topbar-right">
+        <label class="mgr-pick" id="mgr-pick" style="display:none"><span>Aluno</span><select id="mgr-select" onchange="mgrSelect(this.value)" aria-label="Aluno em gestão"></select></label>
         <span id="viewing-client-badge" style="display:none;font-size:12px;color:var(--muted);background:var(--surface2);padding:5px 11px;border-radius:8px;border:1px solid var(--border);"></span>
         <span class="save-status" id="save-status" aria-live="polite"></span>
         <button class="chat-btn" id="chat-btn" onclick="chatToggle()" aria-label="Mensagens" title="Mensagens" style="display:none">
@@ -2377,6 +2480,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
             <span class="set-legend" style="background:var(--surface2);border-color:var(--border);color:var(--muted);">N — Normal</span>
           </div>
           <div id="workout-exercises-container"></div>
+          <button type="button" class="wx-finish" onclick="finishWorkout()">Terminar treino</button>
           <div style="height:100px;"></div>
         </div>
 
@@ -2736,12 +2840,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
       <!-- ===== PROGRESSO ===== -->
       <div class="panel" id="panel-progresso">
         <div class="section-title">Progresso</div>
-        <div class="card mb-16"><div class="card-header"><div class="card-title">Gráfico de Peso</div></div><div id="weight-chart-container" style="min-height:100px;"></div></div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">Médias por Semana</div></div>
-          <table><thead><tr><th>Semana</th><th>Peso Médio</th><th>Sono Médio</th><th>Passos Médio</th><th>Água Média</th></tr></thead><tbody id="medias-body"></tbody></table>
-          <div id="medias-empty" style="display:none;text-align:center;padding:28px;color:var(--muted);">Sem dados</div>
-        </div>
+        <div id="progress-hub"></div>
       </div>
 
       <!-- ===== RECEITAS ===== -->
@@ -3309,7 +3408,8 @@ function doLogout() {
   try { loginView('login'); } catch(e) {}
   try { localStorage.removeItem(DB_KEY); } catch(e) {}
   _dbCache = null; window._dbCache = null;
-  if (window._sbSignOut) window._sbSignOut().catch(()=>{});
+  (window._sbPushRemove ? window._sbPushRemove() : Promise.resolve()).catch(()=>{}).then(() => window._sbSignOut && window._sbSignOut()).catch(()=>{});
+  document.getElementById('push-gate')?.remove();
   document.getElementById('app-screen').style.display = 'none';
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('login-email').value = '';
@@ -3569,6 +3669,7 @@ function reloadAfterSync() {
     renderAdminStats();
     renderClientCards();
     if (document.getElementById('panel-admin-overview')?.classList.contains('active')) renderOverview();
+    mgrRefreshSelect();
   }
   applyBrand();
   refreshALIMENTOS();
@@ -3639,7 +3740,10 @@ function loadApp() {
     setTimeout(() => maybeShowFitnessTip(), 1500);
   }
   setDefaultDate();
+  mgrRefreshSelect();
   chatInit();
+  pushEnsure();
+  if (/[?&]chat=1/.test(location.search)) setTimeout(() => { try { chatToggle(); } catch(e) {} }, 800);
   buildQuestionnaire();
   buildAlimentosDatalist();
   buildExerciciosDatalist();
@@ -3682,6 +3786,7 @@ function loadClientData(clientId) {
   updateDashboard();
   updateSidebar();
   loadClientForm();
+  if (typeof mgrSync === 'function') mgrSync();
   renderDiarioTable();
   renderTreinoHistory();
   renderMealPlan('treino');
@@ -3929,17 +4034,17 @@ function filterClients(val) { renderClientCards(val); }
 // ============================================================
 // CLIENT DETAIL (Admin tabs)
 // ============================================================
-function openClientDetail(clientId) {
+function openClientDetail(clientId, tabId) {
+  tabId = tabId || 'cd-dashboard';
   loadClientData(clientId);
   renderClientDetailPanels(clientId);
   showPanel('client-detail', null);
-  // highlight no nav
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-title').textContent = 'Perfil do Cliente';
-  // Reset to first tab
-  document.querySelectorAll('.client-detail-tab').forEach((t,i) => t.classList.toggle('active', i===0));
-  document.querySelectorAll('.client-detail-panel').forEach((p,i) => p.classList.toggle('active', i===0));
-  renderClientDetailTab('cd-dashboard');
+  document.querySelectorAll('.client-detail-tab').forEach(t => t.classList.toggle('active', (t.getAttribute('onclick')||'').includes(`'${tabId}'`)));
+  document.querySelectorAll('.client-detail-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+  renderClientDetailTab(tabId);
+  mgrSync();
 }
 
 function switchClientTab(tabId, btn) {
@@ -4158,49 +4263,35 @@ function renderClientDetailTab(tabId) {
   if (tabId === 'cd-questionario') {
     const qs = cd.questionario||[];
     const qNames = {fome:'Fome',energia:'Energia',alimentacao:'Alimentação',treinos:'Treinos',sono:'Sono',humor:'Humor',dieta:'Dieta'};
+    const colorFor = v => v >= 8 ? 'var(--success)' : v >= 5 ? 'var(--warning)' : 'var(--danger)';
+    const score = q => { const v = Object.keys(qNames).map(k => parseFloat(q[k])).filter(x => x > 0); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
+    const scores = qs.map(score);
     document.getElementById('cd-questionario').innerHTML = `
-      <div class="section-title" style="margin-bottom:14px;">Check-ins Semanais</div>
-      ${qs.length ? qs.slice().reverse().map(q=>`
+      <div class="section-title" style="margin-bottom:14px;">Resultados dos Check-ins</div>
+      ${qs.length ? qs.map((q,i)=>({q,i})).reverse().map(({q,i})=>{
+        const sc = scores[i], prev = i > 0 ? scores[i-1] : null;
+        const diff = sc !== null && prev !== null ? Math.round((sc-prev)*10)/10 : null;
+        return `
         <div class="card mb-16">
-          <div class="card-header"><div class="card-title">Mês ${q.mes||'—'} — ${q.data||'—'}</div></div>
+          <div class="card-header" style="align-items:center">
+            <div class="card-title">Check-in de ${q.data ? phDateFull(q.data) : '—'}</div>
+            ${sc !== null ? `<div style="text-align:right"><span style="font:28px 'Bebas Neue',sans-serif;color:${colorFor(sc)}">${sc.toFixed(1)}</span><span style="color:var(--muted);font-size:12px"> / 10 média</span>${diff ? `<div style="font-size:11px;color:${diff>0?'var(--success)':'var(--danger)'}">${diff>0?'+':''}${diff} vs anterior</div>` : ''}</div>` : ''}
+          </div>
           ${Object.entries(qNames).map(([k,label])=>q[k]?`
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;">
               <span style="color:var(--muted);font-size:12px;width:90px;">${label}</span>
-              <div style="flex:1;background:var(--surface2);border-radius:4px;height:5px;overflow:hidden;"><div style="width:${q[k]*10}%;background:var(--accent);height:100%;"></div></div>
-              <span style="font-size:12px;font-weight:600;">${q[k]}/10</span>
+              <div style="flex:1;background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;"><div style="width:${q[k]*10}%;background:${colorFor(q[k])};height:100%;"></div></div>
+              <span style="font-size:12px;font-weight:600;width:34px;text-align:right">${q[k]}/10</span>
             </div>`:'').join('')}
-          ${q.comentarios?`<div style="margin-top:10px;padding:10px;background:var(--surface2);border-radius:8px;font-size:13px;color:var(--muted);">"${q.comentarios}"</div>`:''}
-        </div>
-      `).join('') : '<div style="text-align:center;padding:32px;color:var(--muted);">Sem check-ins ainda</div>'}
+          ${q.comentarios?`<div style="margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:10px;font-size:13px;">${escH(q.comentarios)}</div>`:''}
+          ${q.fotos && q.fotos.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">${q.fotos.map(src=>`<img src="${src}" onclick="openLightbox(this.src)" style="width:84px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer;">`).join('')}</div>` : ''}
+        </div>`;}).join('') : '<div style="text-align:center;padding:32px;color:var(--muted);">Sem check-ins ainda</div>'}
     `;
   }
 
   if (tabId === 'cd-progresso') {
-    const data = cd.diario||[];
-    let chartHtml = '<div style="text-align:center;padding:24px;color:var(--muted);">Sem dados de peso ainda</div>';
-    if (data.filter(e=>e.peso).length > 1) {
-      const wd = data.filter(e=>e.peso).slice(0,14).reverse();
-      const weights = wd.map(e=>parseFloat(e.peso));
-      const minW=Math.min(...weights)-1, maxW=Math.max(...weights)+1;
-      chartHtml = `<div class="bar-chart">${wd.map(e=>{
-        const h=((parseFloat(e.peso)-minW)/(maxW-minW)*80+10);
-        return `<div class="bar-col"><div class="bar-val">${e.peso}</div><div class="bar" style="height:${h}px;background:var(--accent);"></div><div class="bar-label">${e.data?.slice(5)||''}</div></div>`;
-      }).join('')}</div>`;
-    }
-    const bySemana={};
-    data.forEach(e=>{const s=e.semana||'?';if(!bySemana[s])bySemana[s]=[];bySemana[s].push(e);});
-    const avg=arr=>arr.filter(Boolean).length?(arr.filter(Boolean).reduce((a,b)=>a+parseFloat(b),0)/arr.filter(Boolean).length).toFixed(1):'—';
-    document.getElementById('cd-progresso').innerHTML = `
-      <div class="section-title" style="margin-bottom:14px;">Progresso</div>
-      <div class="card mb-16"><div class="card-header"><div class="card-title">Gráfico de Peso</div></div>${chartHtml}</div>
-      <div class="card">
-        <div class="card-header"><div class="card-title">Médias por Semana</div></div>
-        <table><thead><tr><th>Semana</th><th>Peso Médio</th><th>Sono Médio</th><th>Passos Médio</th><th>Água Média</th></tr></thead>
-        <tbody>${Object.entries(bySemana).map(([s,es])=>`<tr><td>Semana ${s}</td><td><strong>${avg(es.map(e=>e.peso))} kg</strong></td><td>${avg(es.map(e=>e.sono))}h</td><td>${avg(es.map(e=>e.passos))}  </td><td>${avg(es.map(e=>e.agua))}L</td></tr>`).join('')}</tbody>
-        </table>
-        ${!Object.keys(bySemana).length?'<div style="text-align:center;padding:24px;color:var(--muted);">Sem dados ainda</div>':''}
-      </div>
-    `;
+    document.getElementById('cd-progresso').innerHTML = '<div id="cd-progress-hub"></div>';
+    renderProgressHub('cd-progress-hub', cd);
   }
 
   if (tabId === 'cd-perfil') {
@@ -4481,6 +4572,7 @@ async function createClient() {
     if (window._snap) window._snap.cd[res.id] = JSON.stringify(data);
   }
   closeModal('modal-new-client');
+  mgrRefreshSelect();
   renderAdminStats(); renderClientCards(); populatePermsSelect();
   showToast(`${role==='admin'?'Administrador':'Cliente'} "${nome}" criado!`);
   ['nc-nome','nc-email','nc-pass','nc-peso'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
@@ -5021,6 +5113,8 @@ function loadTreinoDay(dayIndex) {
               <input type="text" class="ex-nome" placeholder="Exercício..." list="exercicios-datalist" oninput="autoFillExerciseVideo(this)" onchange="autoFillExerciseVideo(this)" value="${(row.nome||'').replace(/"/g,'&quot;')}">
               <input type="text" class="ex-notas" placeholder="Notas (ex: 3s excêntrico)" value="${(row.notas||'').replace(/"/g,'&quot;')}">
               <input type="url" class="ex-video" placeholder="Link vídeo" value="${(row.video||'').replace(/"/g,'&quot;')}">
+              <input type="text" class="ex-desc" placeholder="Descanso (s)" title="Descanso em segundos, ex: 60-90" value="${(row.descanso||'').replace(/"/g,'&quot;')}">
+              <input type="text" class="ex-rir" placeholder="RIR" title="Repetições na reserva, ex: 1-2" value="${(row.rir||'').replace(/"/g,'&quot;')}">
               <button class="ex-remove-btn" onclick="removeExerciseRow('${uid}')">✕</button>
             </div>
             <div class="set-header"><span>Tipo</span><span>Kg</span><span>Reps</span><span></span></div>
@@ -5059,6 +5153,8 @@ function saveTrainingDay(silent) {
       if (!nome) return;
       const notas = card.querySelector('.ex-notas')?.value?.trim()||'';
       const video = card.querySelector('.ex-video')?.value?.trim()||'';
+      const descanso = card.querySelector('.ex-desc')?.value?.trim()||'';
+      const rir = card.querySelector('.ex-rir')?.value?.trim()||'';
       const series = [];
       card.querySelectorAll('.set-row').forEach(sr => {
         const inputs = sr.querySelectorAll('input');
@@ -5068,7 +5164,7 @@ function saveTrainingDay(silent) {
         const reps = inputs[1]?.value||'';
         if (kg||reps) series.push({type, kg, reps});
       });
-      rows.push({nome, notas, video, series, sets: series.length+'x', carga: series[0]?.kg||'', reps: series[0]?.reps||''});
+      rows.push({nome, notas, video, descanso, rir, series, sets: series.length+'x', carga: series[0]?.kg||'', reps: series[0]?.reps||''});
     });
     if (rows.length) groups.push({title, rows});
   });
@@ -5092,6 +5188,8 @@ function makeExerciseCardHTML(groupId) {
       <input type="text" class="ex-nome" placeholder="Exercício..." list="exercicios-datalist" oninput="autoFillExerciseVideo(this)" onchange="autoFillExerciseVideo(this)">
       <input type="text" class="ex-notas" placeholder="Notas (ex: 3s excêntrico)">
       <input type="url" class="ex-video" placeholder="Link vídeo">
+      <input type="text" class="ex-desc" placeholder="Descanso (s)" title="Descanso em segundos, ex: 60-90">
+      <input type="text" class="ex-rir" placeholder="RIR" title="Repetições na reserva, ex: 1-2">
       <button class="ex-remove-btn" onclick="removeExerciseRow('${uid}')">✕</button>
     </div>
     <div class="set-header"><span>Tipo</span><span>Kg</span><span>Reps</span><span></span></div>
@@ -5321,41 +5419,60 @@ function startWorkout(dayIndex, resume) {
       const prevText = maxPrevKg > 0 ? `Última vez: <strong>${maxPrevKg}kg</strong>` : 'Sem registo anterior';
       const series = row.series && row.series.length ? row.series : [{kg:'', reps: row.reps||''}];
 
-      const setsHTML = series.map((s, si) => {
-        const suid = `${exUid}_s${si}`;
-        const prevKg = prevSeries[si] ? prevSeries[si].kg : '';
-        const prevReps = prevSeries[si] ? prevSeries[si].reps : '';
-        const prevStr = prevKg ? `${prevKg}×${prevReps}` : '—';
-        const t = s.type || 'TS';
-        return `<div class="active-set-row" id="${suid}">
-          <div class="set-type-badge stype-${t}">${t}</div>
-          <div class="prev-val" title="Resultado anterior">${prevStr}</div>
-          <input type="number" placeholder="${s.kg||'kg'}" step="0.5" min="0" id="${suid}_kg" inputmode="decimal">
-          <input type="text" placeholder="${s.reps||'reps'}" id="${suid}_reps" inputmode="numeric">
-          <button class="done-btn" id="${suid}_btn" onclick="toggleSetDone('${suid}')">✓</button>
-        </div>`;
-      }).join('');
-
-      const videoLink = row.video ? `<a href="${row.video}" target="_blank" style="font-size:11px;color:var(--info);text-decoration:none;"><i class=i-play></i></a>` : '';
-      const noteTag = row.notas ? `<span class="active-ex-note">${row.notas}</span>` : '';
-
+      const setsHTML = series.map((s, si) => wxSetHTML(exUid, si, s.type || 'TS', s.reps, prevSeries[si] ? prevSeries[si].kg : '')).join('');
+      const repsTxt = (() => { const r = [...new Set(series.map(x => String(x.reps||'').trim()).filter(Boolean))]; return r.length ? (r.length > 1 ? r[0] + '–' + r[r.length-1] : r[0]) : (row.reps || '—'); })();
+      const restTxt = row.descanso ? String(row.descanso).trim() : '';
+      const restSecs = parseInt(String(row.descanso || '').match(/\d+/g)?.slice(-1)[0], 10) || 90;
+      const yt = (row.video || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+      const thumb = yt ? `style="background-image:url(https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg)"` : '';
+      const nm = escH(row.nome);
+      const nmJs = row.nome.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
       const card = document.createElement('div');
-      card.className = 'active-ex-card';
+      card.className = 'active-ex-card wx';
       card.id = exUid;
+      card.dataset.rest = restSecs;
+      card.dataset.n = series.length;
       card.innerHTML = `
-        <div class="active-ex-name">${row.nome}${noteTag}${videoLink}
-          <button class="ex-progress-btn" onclick="showProgressChart('${row.nome.replace(/'/g,"\'")}')"><i class=i-trend></i></button>
+        <div class="wx-head">
+          <div class="wx-title" onclick="this.closest('.wx').classList.remove('wx-complete')">${nm}</div>
+          <div class="wx-ico">
+            ${row.notas ? `<button type="button" onclick="wxToggleNote('${exUid}')" aria-label="Notas" title="Notas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></button>` : ''}
+            <button type="button" onclick="showProgressChart('${nmJs}')" aria-label="Histórico" title="Histórico de cargas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+          </div>
         </div>
-        <div class="active-ex-prev">${prevText}</div>
-        <div class="active-set-header"><span>Tipo</span><span>ANTERIOR</span><span>KG</span><span>REPS</span><span></span></div>
-        <div id="${exUid}_sets">${setsHTML}</div>`;
+        ${row.notas ? `<div class="wx-note" id="${exUid}_note" style="display:none">${escH(row.notas)}</div>` : ''}
+        <div class="wx-body">
+          <div class="wx-info">
+            ${row.video ? `<a class="wx-video" ${thumb} href="${escH(row.video)}" target="_blank" rel="noopener" aria-label="Ver vídeo"><span class="wx-play"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span></a>` : ''}
+            <dl class="wx-facts">
+              <div><dt>Séries:</dt><dd id="${exUid}_nser">${series.length}</dd></div>
+              <div><dt>Repetições:</dt><dd>${escH(repsTxt)}</dd></div>
+              ${restTxt ? `<div><dt>Descanso:</dt><dd>${escH(restTxt)}</dd></div>` : ''}
+              ${row.rir ? `<div><dt>RIR:</dt><dd>${escH(row.rir)}</dd></div>` : ''}
+            </dl>
+          </div>
+          <div class="wx-sets">
+            <div class="wx-sets-h"><span>#</span><span>Repetições</span><span>Kg</span><span></span></div>
+            <div id="${exUid}_sets">${setsHTML}</div>
+            <div class="wx-sets-actions">
+              <button type="button" class="wx-btn-del" onclick="wxDelSet('${exUid}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Apagar série</button>
+              <button type="button" class="wx-btn-add" onclick="wxAddSet('${exUid}')">+ Add série</button>
+            </div>
+          </div>
+          <button type="button" class="wx-concluido" onclick="wxDone('${exUid}')">Concluído</button>
+        </div>`;
       container.appendChild(card);
+      wxRenumber(exUid);
     });
   });
 
   // Repor o que já foi registado neste treino
   Object.entries(state.sets || {}).forEach(([suid, sv]) => {
-    const row = document.getElementById(suid);
+    let row = document.getElementById(suid);
+    if (!row) {
+      const m = suid.match(/^(aex_\d+_\d+)_s(\d+)$/);
+      if (m && document.getElementById(`${m[1]}_sets`)) { wxAddSet(m[1], Number(m[2]), true); row = document.getElementById(suid); }
+    }
     if (!row) return;
     const kgEl = document.getElementById(`${suid}_kg`), repsEl = document.getElementById(`${suid}_reps`);
     if (kgEl && sv.kg) kgEl.value = sv.kg;
@@ -5365,12 +5482,58 @@ function startWorkout(dayIndex, resume) {
       document.getElementById(`${suid}_btn`)?.classList.add('done');
     }
   });
+  document.querySelectorAll('#workout-exercises-container .wx').forEach(c => { wxRenumber(c.id); const rs = c.querySelectorAll('.active-set-row'); if (rs.length && [...rs].every(r => r.classList.contains('done'))) c.classList.add('wx-complete'); });
   if (resume && state.restEnd && state.restEnd > Date.now()) {
     startRestTimer(state.restTotal || 90, state.restEnd);
   }
   _workoutRenderedFor = state.startTime;
   requestWakeLock();
   updateWorkoutIndicator();
+}
+
+// ---- NOVO CARTÃO DE EXERCÍCIO (aluno) ----
+function wxSetHTML(exUid, n, type, repsPh, prevKg) {
+  const suid = `${exUid}_s${n}`;
+  const t = type || 'TS';
+  return `<div class="active-set-row wx-set" id="${suid}" data-type="${t}">
+    <button type="button" class="wx-n" onclick="toggleSetDone('${suid}')" aria-label="Marcar série feita" id="${suid}_btn"><span class="wx-num"></span><span class="wx-type">${t === 'N' ? '' : t}</span></button>
+    <input type="text" placeholder="${escH(repsPh || 'reps')}" id="${suid}_reps" inputmode="numeric" aria-label="Repetições">
+    <input type="number" placeholder="${prevKg ? escH(prevKg) : 'kg'}" step="0.5" min="0" id="${suid}_kg" inputmode="decimal" aria-label="Kg">
+  </div>`;
+}
+function wxRenumber(exUid) {
+  const rows = document.querySelectorAll(`#${exUid}_sets .active-set-row`);
+  rows.forEach((r, i) => { const el = r.querySelector('.wx-num'); if (el) el.textContent = i + 1; });
+  const n = document.getElementById(`${exUid}_nser`); if (n) n.textContent = rows.length;
+}
+function wxAddSet(exUid, idx, silent) {
+  const box = document.getElementById(`${exUid}_sets`); if (!box) return;
+  const rows = box.querySelectorAll('.active-set-row');
+  let n = idx;
+  if (n === undefined) { n = 0; rows.forEach(r => { const m = r.id.match(/_s(\d+)$/); if (m) n = Math.max(n, Number(m[1]) + 1); }); }
+  const last = rows[rows.length - 1];
+  const html = wxSetHTML(exUid, n, last?.dataset.type === 'W' ? 'N' : (last?.dataset.type || 'N'), last?.querySelector('input[id$="_reps"]')?.placeholder, '');
+  box.insertAdjacentHTML('beforeend', html);
+  wxRenumber(exUid);
+  if (!silent) { const lr = document.getElementById(`${exUid}_s${n}_reps`); if (last) { const pr = last.querySelector('input[id$="_reps"]'), pk = last.querySelector('input[id$="_kg"]'); if (pr?.value) lr.value = pr.value; if (pk?.value) document.getElementById(`${exUid}_s${n}_kg`).value = pk.value; } saveActiveWorkoutState(); }
+}
+function wxDelSet(exUid) {
+  const rows = document.querySelectorAll(`#${exUid}_sets .active-set-row`);
+  if (rows.length <= 1) { showToast('O exercício tem de ter pelo menos uma série.', true); return; }
+  rows[rows.length - 1].remove();
+  wxRenumber(exUid); saveActiveWorkoutState();
+}
+function wxToggleNote(exUid) { const el = document.getElementById(`${exUid}_note`); if (el) el.style.display = el.style.display === 'none' ? '' : 'none'; }
+function wxDone(exUid) {
+  const card = document.getElementById(exUid); if (!card) return;
+  const rows = card.querySelectorAll('.active-set-row');
+  const wasDone = card.classList.contains('wx-complete');
+  if (wasDone) { card.classList.remove('wx-complete'); return; }
+  let any = false;
+  rows.forEach(r => { if (!r.classList.contains('done')) { r.classList.add('done'); r.querySelector('.wx-n')?.classList.add('done'); any = true; } });
+  card.classList.add('wx-complete');
+  if (any) { if (navigator.vibrate) navigator.vibrate(30); startRestTimer(parseInt(card.dataset.rest, 10) || 90); }
+  saveActiveWorkoutState();
 }
 
 // ---- SET DONE + REST TIMER ----
@@ -5382,7 +5545,7 @@ function toggleSetDone(suid) {
   btn.classList.toggle('done', isDone);
   if (isDone) {
     if (navigator.vibrate) navigator.vibrate(30);
-    startRestTimer(90);
+    startRestTimer(parseInt(row.closest('.active-ex-card')?.dataset.rest, 10) || 90);
   } else stopRestTimer();
   saveActiveWorkoutState();
 }
@@ -5453,15 +5616,15 @@ function finishWorkout() {
       const setsEl = document.getElementById(`${exUid}_sets`);
       if (setsEl) {
         setsEl.querySelectorAll('.active-set-row').forEach((setRow, si) => {
-          const suid = `${exUid}_s${si}`;
+          const suid = setRow.id;
           const kg = document.getElementById(`${suid}_kg`)?.value || '';
           const reps = document.getElementById(`${suid}_reps`)?.value || row.series?.[si]?.reps || '';
           const done = setRow.classList.contains('done');
-          const type = row.series?.[si]?.type || 'TS';
+          const type = setRow.dataset.type || row.series?.[si]?.type || 'TS';
           series.push({type, kg, reps, done});
         });
       }
-      rows.push({nome: row.nome, notas: row.notas||'', video: row.video||'', series});
+      rows.push({nome: row.nome, notas: row.notas||'', video: row.video||'', descanso: row.descanso||'', rir: row.rir||'', series});
     });
     if (rows.length) grupos.push({title: grp.title||'', rows});
   });
@@ -6571,31 +6734,107 @@ function renderQuestionarioHistorico() {
 }
 
 // ============================================================
+// PROGRESSO: gráfico de linha + separadores (aluno e PT)
+// ============================================================
+const PH = {};
+function phNum(v) { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; }
+function phDate(s) { return s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) : ''; }
+function phDateFull(s) { return s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) + '/' + String(s).slice(0, 4) : ''; }
+function lineChartHTML(pts, unit) {
+  if (pts.length < 2) return `<div class="ph-empty">${pts.length ? 'Falta mais um registo para desenhar o gráfico.' : 'Sem registos ainda.'}</div>`;
+  const W = 720, H = 300, L = 46, R = 24, T = 20, B = 40;
+  const vals = pts.map(p => p.v);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  if (min === max) { min -= 1; max += 1; }
+  const pad = (max - min) * 0.15; min -= pad; max += pad;
+  const step = (() => { const raw = (max - min) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))); const n = raw / mag; return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * mag; })();
+  const y0 = Math.floor(min / step) * step, y1 = Math.ceil(max / step) * step;
+  const X = i => L + (pts.length === 1 ? 0 : i / (pts.length - 1)) * (W - L - R);
+  const Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  let grid = '', ticks = '';
+  for (let v = y0; v <= y1 + step / 2; v += step) {
+    const y = Y(v).toFixed(1);
+    grid += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="ph-gl"/>`;
+    ticks += `<text x="${L - 8}" y="${(+y + 4).toFixed(1)}" text-anchor="end" class="ph-tx">${(Math.round(v * 100) / 100).toString().replace('.', ',')}</text>`;
+  }
+  const nV = Math.min(pts.length, 8);
+  for (let k = 0; k < nV; k++) { const i = Math.round(k * (pts.length - 1) / Math.max(1, nV - 1)); grid += `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${T}" y2="${H - B}" class="ph-gl"/>`; ticks += `<text x="${X(i).toFixed(1)}" y="${H - B + 20}" text-anchor="middle" class="ph-tx">${phDate(pts[i].d)}</text>`; }
+  const P = pts.map((p, i) => [X(i), Y(p.v)]);
+  let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2, t = 0.18;
+    const c1 = [p1[0] + (p2[0] - p0[0]) * t, p1[1] + (p2[1] - p0[1]) * t], c2 = [p2[0] - (p3[0] - p1[0]) * t, p2[1] - (p3[1] - p1[1]) * t];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  const area = d + ` L${P[P.length - 1][0].toFixed(1)},${H - B} L${P[0][0].toFixed(1)},${H - B} Z`;
+  const gid = 'phg' + Math.random().toString(36).slice(2, 7);
+  const dots = P.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === P.length - 1 ? 5.5 : 4}" class="ph-dot ${i === P.length - 1 ? 'last' : ''}"><title>${phDateFull(pts[i].d)}: ${pts[i].v}${unit}</title></circle>`).join('');
+  const lastLbl = `<text x="${Math.min(P[P.length - 1][0], W - R - 4).toFixed(1)}" y="${(P[P.length - 1][1] - 12).toFixed(1)}" text-anchor="end" class="ph-last">${pts[pts.length - 1].v}${unit}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="ph-svg" role="img" aria-label="Gráfico de evolução">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="ph-ax"/><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="ph-ax"/>
+    <path d="${area}" fill="url(#${gid})"/><path d="${d}" class="ph-line"/>${dots}${lastLbl}${ticks}</svg>`;
+}
+function phSeries(cd, key) {
+  return (cd.diario || []).map(e => ({ d: e.data, v: phNum(e[key]) })).filter(p => p.d && p.v !== null && p.v > 0).sort((a, b) => a.d.localeCompare(b.d));
+}
+function phTable(pts, unit, label) {
+  if (!pts.length) return '';
+  return `<div class="ph-table"><div class="ph-th"><span>${label}</span><span>Data</span></div>${pts.slice().reverse().map(p => `<div class="ph-tr"><span>${p.v}${unit}</span><span>${phDateFull(p.d)}</span></div>`).join('')}</div>`;
+}
+const PH_TABS = [['resumo', 'Resumo'], ['peso', 'Peso (kg)'], ['sono', 'Sono (h)'], ['passos', 'Passos'], ['fotos', 'Fotos'], ['cargas', 'Registo de cargas']];
+function renderProgressHub(elId, cd) {
+  const el = document.getElementById(elId); if (!el) return;
+  PH[elId] = PH[elId] || { tab: 'peso' };
+  PH[elId].cd = cd;
+  const tab = PH[elId].tab;
+  const tabs = `<div class="ph-tabs">${PH_TABS.map(([k, l]) => `<button class="ph-tab ${tab === k ? 'on' : ''}" onclick="phTab('${elId}','${k}')">${l}</button>`).join('')}</div>`;
+  let body = '';
+  if (tab === 'peso' || tab === 'sono' || tab === 'passos') {
+    const cfg = { peso: ['peso', ' kg', 'Valor da medição'], sono: ['sono', ' h', 'Horas de sono'], passos: ['passos', '', 'Passos'] }[tab];
+    const pts = phSeries(cd, cfg[0]);
+    body = `<div class="ph-card">${lineChartHTML(pts, cfg[1])}</div>${phTable(pts, cfg[1], cfg[2])}`;
+  } else if (tab === 'resumo') {
+    const pw = phSeries(cd, 'peso'), first = pw[0], last = pw[pw.length - 1];
+    const delta = first && last ? Math.round((last.v - first.v) * 10) / 10 : null;
+    const hist = cd.treinoHistory || [], qs = cd.questionario || [];
+    const lastQ = qs.length ? qs[qs.length - 1] : null;
+    const bySemana = {}; (cd.diario || []).forEach(e => { const s = e.semana || '?'; (bySemana[s] = bySemana[s] || []).push(e); });
+    const avg = arr => { const a = arr.map(phNum).filter(v => v !== null); return a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '—'; };
+    const k = (l, v, s) => `<div class="ph-kpi"><div class="ph-kpi-l">${l}</div><div class="ph-kpi-v">${v}</div><div class="ph-kpi-s">${s}</div></div>`;
+    body = `<div class="ph-kpis">${k('Peso atual', last ? last.v + ' kg' : '—', first && last && first !== last ? `Início ${first.v} kg` : 'sem registos')}${k('Evolução', delta === null ? '—' : (delta > 0 ? '+' : '') + delta.toString().replace('.', ',') + ' kg', delta === null ? '' : `${pw.length} registos`)}${k('Treinos feitos', hist.length, 'no total')}${k('Check-ins', qs.length, lastQ ? 'último a ' + phDateFull(lastQ.data) : 'ainda nenhum')}</div>
+      <div class="ph-card"><div class="card-title" style="margin-bottom:10px">Médias por semana</div>
+      ${Object.keys(bySemana).length ? `<table><thead><tr><th>Semana</th><th>Peso médio</th><th>Sono médio</th><th>Passos médio</th><th>Água média</th></tr></thead><tbody>${Object.entries(bySemana).map(([s, es]) => `<tr><td>Semana ${s}</td><td><strong>${avg(es.map(e => e.peso))} kg</strong></td><td>${avg(es.map(e => e.sono))}h</td><td>${avg(es.map(e => e.passos))}</td><td>${avg(es.map(e => e.agua))}L</td></tr>`).join('')}</tbody></table>` : '<div class="ph-empty">Sem dados ainda.</div>'}</div>`;
+  } else if (tab === 'fotos') {
+    const ph = []; (cd.questionario || []).forEach(q => (q.fotos || []).forEach(src => ph.push({ d: q.data, src })));
+    ph.reverse();
+    body = ph.length ? `<div class="ph-photos">${ph.map(f => `<figure><img src="${f.src}" alt="Foto de progresso" onclick="openLightbox(this.src)"><figcaption>${phDateFull(f.d)}</figcaption></figure>`).join('')}</div>` : '<div class="ph-empty">Sem fotos nos check-ins.</div>';
+  } else if (tab === 'cargas') {
+    const map = {};
+    [...(cd.treinoHistory || [])].reverse().forEach(e => (e.grupos || []).forEach(g => (g.rows || []).forEach(r => {
+      const mx = Math.max(0, ...(r.series || []).filter(s => s.done !== false).map(s => phNum(s.kg) || 0));
+      if (r.nome && mx > 0) { const m = map[r.nome] = map[r.nome] || []; m.push({ d: e.data, v: mx }); }
+    })));
+    const names = Object.keys(map).sort();
+    body = names.length ? `<div class="ph-cargas">${names.map(n => { const a = map[n], l = a[a.length - 1], f = a[0], dd = Math.round((l.v - f.v) * 10) / 10; return `<button class="ph-carga" onclick="phCarga('${elId}',${JSON.stringify(n).replace(/"/g, '&quot;')})"><span>${escH(n)}</span><span><strong>${l.v} kg</strong><em class="${dd > 0 ? 'up' : dd < 0 ? 'down' : ''}">${dd > 0 ? '+' : ''}${dd} kg</em></span></button>`; }).join('')}</div><div id="${elId}-carga"></div>` : '<div class="ph-empty">Ainda sem cargas registadas nos treinos.</div>';
+  }
+  el.innerHTML = tabs + body;
+}
+function phTab(elId, t) { PH[elId].tab = t; renderProgressHub(elId, PH[elId].cd); }
+function phCarga(elId, nome) {
+  const cd = PH[elId].cd, pts = [];
+  [...(cd.treinoHistory || [])].reverse().forEach(e => (e.grupos || []).forEach(g => (g.rows || []).forEach(r => {
+    if (r.nome === nome) { const mx = Math.max(0, ...(r.series || []).filter(s => s.done !== false).map(s => phNum(s.kg) || 0)); if (mx > 0) pts.push({ d: e.data, v: mx }); }
+  })));
+  document.getElementById(elId + '-carga').innerHTML = `<div class="ph-card" style="margin-top:14px"><div class="card-title" style="margin-bottom:6px">${escH(nome)}</div>${lineChartHTML(pts, ' kg')}</div>`;
+}
+
+// ============================================================
 // PROGRESSO
 // ============================================================
 function updateProgress() {
   if (!appData) return;
-  const data=appData.diario||[];
-  const tbody=document.getElementById('medias-body');
-  const empty=document.getElementById('medias-empty');
-  const chart=document.getElementById('weight-chart-container');
-  if (!tbody) return;
-  if (!data.length) { empty.style.display='block'; chart.innerHTML='<div style="text-align:center;padding:22px;color:var(--muted);">Sem dados</div>'; return; }
-  empty.style.display='none';
-  const bySemana={};
-  data.forEach(e=>{const s=e.semana||'?';if(!bySemana[s])bySemana[s]=[];bySemana[s].push(e);});
-  const avg=arr=>arr.filter(Boolean).length?(arr.filter(Boolean).reduce((a,b)=>a+parseFloat(b),0)/arr.filter(Boolean).length).toFixed(1):'—';
-  tbody.innerHTML=Object.entries(bySemana).map(([s,entries])=>`<tr><td>Semana ${s}</td><td><strong>${avg(entries.map(e=>e.peso))} kg</strong></td><td>${avg(entries.map(e=>e.sono))}h</td><td>${avg(entries.map(e=>e.passos))}</td><td>${avg(entries.map(e=>e.agua))}L</td></tr>`).join('');
-  const weightData=data.filter(e=>e.peso).slice(0,14).reverse();
-  if (weightData.length>1) {
-    const weights=weightData.map(e=>parseFloat(e.peso));
-    const minW=Math.min(...weights)-1, maxW=Math.max(...weights)+1;
-    const bars=weightData.map(e=>{
-      const h=((parseFloat(e.peso)-minW)/(maxW-minW)*80+10);
-      return `<div class="bar-col"><div class="bar-val">${e.peso}</div><div class="bar" style="height:${h}px;background:var(--accent);"></div><div class="bar-label">${e.data?.slice(5)||''}</div></div>`;
-    }).join('');
-    chart.innerHTML=`<div class="bar-chart">${bars}</div>`;
-  }
+  renderProgressHub('progress-hub', appData);
 }
 
 // ============================================================
@@ -6630,7 +6869,8 @@ const PANEL_ICONS = {
   'admin':'users','admin-overview':'chart','mensagens':'chat','admin-perms':'lock','admin-brand':'palette','admin-exercicios':'list',
   'dashboard':'home','diario':'calendar','treino':'dumbbell','plano-alimentar':'food',
   'alimentos':'search','conversora':'swap','receitas':'book','lista-compras':'cart',
-  'questionario':'check','progresso':'trend','perfil':'user','corrida':'run'
+  'questionario':'check','progresso':'trend','perfil':'user','corrida':'run',
+  'cd-dashboard':'home','cd-progresso':'trend','cd-questionario':'check','cd-diario':'calendar'
 };
 const ADMIN_ONLY_PANELS = ['admin','admin-overview','mensagens','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
 let _mobileTabs = [], _moreItems = [];
@@ -6649,9 +6889,10 @@ function buildMobileNav() {
       {id:'treino', icon:'dumbbell', label:'Treinos'},
     ];
     _moreItems = [
+      {id:'cd-dashboard', label:'Resumo aluno'}, {id:'cd-progresso', label:'Progresso'}, {id:'cd-questionario', label:'Check-ins'}, {id:'cd-diario', label:'Diário'},
       ...(anyClientCorridaEnabled() ? [{id:'corrida', label:'Corrida'}] : []),
       {id:'plano-alimentar', label:'Nutrição'}, {id:'admin-exercicios', label:'Exercícios'},
-      {id:'alimentos', label:'Alimentos'}, {id:'conversora', label:'Conversora'},
+      {id:'alimentos', label:'Alimentos'},
       {id:'receitas', label:'Receitas'},
       {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'},
     ];
@@ -6676,7 +6917,7 @@ function buildMobileNav() {
     </button>`;
 
   const grid = document.getElementById('more-sheet-grid');
-  if (grid) grid.innerHTML = _moreItems.map(it => `<button class="sheet-item" id="ms-${it.id}" onclick="closeMoreSheet();showPanel('${it.id}', document.querySelector('.nav-item[onclick*=&quot;\\'${it.id}\\'&quot;]'))">
+  if (grid) grid.innerHTML = _moreItems.map(it => `<button class="sheet-item" id="ms-${it.id}" onclick="closeMoreSheet();${it.id.startsWith('cd-') ? `mgrGo('${it.id}')` : `showPanel('${it.id}', document.querySelector('.nav-item[onclick*=&quot;\\'${it.id}\\'&quot;]'))`}">
       <span class="sheet-item-icon">${navIcon(PANEL_ICONS[it.id]||'list')}</span><span>${it.label}</span>
     </button>`).join('');
   setText('sheet-user-name', currentUser ? currentUser.name : '—');
@@ -6684,7 +6925,7 @@ function buildMobileNav() {
 
   // Ícones SVG também no menu lateral (desktop)
   document.querySelectorAll('.sidebar .nav-item').forEach(btn => {
-    const m = (btn.getAttribute('onclick')||'').match(/showPanel\('([^']+)'/);
+    const m = (btn.getAttribute('onclick')||'').match(/(?:showPanel|mgrGo)\('([^']+)'/);
     const ic = btn.querySelector('.icon');
     if (m && ic && PANEL_ICONS[m[1]]) ic.innerHTML = navIcon(PANEL_ICONS[m[1]]);
   });
@@ -6945,6 +7186,46 @@ async function initApp() {
 }
 
 document.addEventListener('DOMContentLoaded', () => initApp());
+
+// ============================================================
+// NOTIFICAÇÕES (obrigatórias para PT e aluno)
+// ============================================================
+const VAPID_PUBLIC = 'BAJKq-bJ25fLlmN_JZWtU5A9-L_Ko-ZOiICIk4VIKL_3vJoLc6wDs_65GHa4XzC4fw9JSod5EYPBRs0cUdCVszY';
+function pushB64(b) { const p = '='.repeat((4 - b.length % 4) % 4), r = (b + p).replace(/-/g, '+').replace(/_/g, '/'), raw = atob(r); return Uint8Array.from([...raw].map(c => c.charCodeAt(0))); }
+function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function pushGate(kind) {
+  let g = document.getElementById('push-gate');
+  if (!g) { g = document.createElement('div'); g.id = 'push-gate'; document.body.appendChild(g); }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const C = {
+    ask: ['Ativa as notificações', 'Para falares com o teu PT e não perderes nenhuma resposta, as notificações são obrigatórias. Só demora um toque.', '<button class="btn btn-accent" onclick="pushEnable()">Ativar notificações</button>'],
+    denied: ['Notificações bloqueadas', 'Bloqueaste as notificações para esta app. Ativa-as nas definições do telemóvel ou do navegador (Definições, Notificações, StayPerfit) e volta a abrir a app.', '<button class="btn btn-accent" onclick="location.reload()">Já ativei, continuar</button>'],
+    install: ['Instala a app para continuar', ios ? 'No iPhone, as notificações só funcionam com a app instalada. Toca em Partilhar (quadrado com seta) e escolhe "Adicionar ao ecrã principal". Depois abre a StayPerfit pelo novo ícone.' : 'Este navegador não permite notificações. Abre a app no Chrome, Edge ou Safari atualizado.', '<button class="btn btn-ghost" onclick="location.reload()">Já instalei, continuar</button>'],
+    error: ['Não foi possível ativar', 'Ocorreu um erro a registar este dispositivo. Verifica a ligação e tenta outra vez.', '<button class="btn btn-accent" onclick="pushEnable()">Tentar novamente</button>']
+  }[kind];
+  g.innerHTML = `<div class="push-box"><div class="push-ico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></div><h2>${C[0]}</h2><p>${C[1]}</p>${C[2]}<button class="push-out" onclick="doLogout()">Terminar sessão</button></div>`;
+}
+async function pushEnsure() {
+  if (!currentUser) return;
+  if (!pushSupported()) { pushGate('install'); return; }
+  if (Notification.permission === 'denied') { pushGate('denied'); return; }
+  if (Notification.permission === 'default') { pushGate('ask'); return; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(VAPID_PUBLIC) });
+    await window._sbPushSave(sub);
+    document.getElementById('push-gate')?.remove();
+  } catch (e) { console.warn('push', e); pushGate('error'); }
+}
+async function pushEnable() {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm === 'denied') { pushGate('denied'); return; }
+    if (perm !== 'granted') { pushGate('ask'); return; }
+  } catch (e) { pushGate('error'); return; }
+  await pushEnsure();
+}
 
 // ============================================================
 // GESTÃO (visão do personal trainer): progresso, alertas e chat
@@ -7242,6 +7523,49 @@ function chatClose() {
   CHAT.drawer = false;
   document.getElementById('chat-drawer').classList.remove('open'); document.getElementById('chat-drawer').setAttribute('aria-hidden', 'true');
   document.getElementById('chat-overlay').classList.remove('open');
+}
+
+// ---- Aluno em gestão (seletor global do PT) ----
+const MGR_NAV = {'cd-dashboard':'nav-mg-resumo','cd-progresso':'nav-mg-progresso','cd-questionario':'nav-mg-checkins','cd-diario':'nav-mg-diario','treino':'nav-mg-treino','plano-alimentar':'nav-mg-pa'};
+function mgrRefreshSelect() {
+  const sel = document.getElementById('mgr-select'), box = document.getElementById('mgr-pick');
+  if (!sel || !currentUser) return;
+  const isAdmin = currentUser.role === 'admin';
+  box.style.display = isAdmin ? '' : 'none';
+  if (!isAdmin) return;
+  const clients = getDBSync().users.filter(u => u.role === 'client').sort((a, b) => ((b.coach_id === currentUser.id) - (a.coach_id === currentUser.id)) || a.name.localeCompare(b.name));
+  sel.innerHTML = '<option value="">Escolher aluno...</option>' + clients.map(u => `<option value="${u.id}">${escH(u.name)}${u.coach_id === currentUser.id ? '' : ' (outro PT)'}</option>`).join('');
+  mgrSync();
+}
+function mgrSync() {
+  const sel = document.getElementById('mgr-select'); if (!sel || !currentUser || currentUser.role !== 'admin') return;
+  sel.value = viewingClientId && [...sel.options].some(o => o.value === viewingClientId) ? viewingClientId : '';
+  const u = viewingClientId && getDBSync().users.find(x => x.id === viewingClientId);
+  const sd = document.getElementById('mgr-side-name');
+  if (sd) { sd.textContent = u ? u.name : 'Nenhum aluno escolhido'; sd.parentElement.classList.toggle('on', !!u); }
+}
+function mgrSelect(id) {
+  if (!id) return;
+  const panel = document.querySelector('.panel.active')?.id.replace('panel-', '') || '';
+  if (panel === 'client-detail') {
+    const tab = document.querySelector('.client-detail-panel.active')?.id || 'cd-dashboard';
+    openClientDetail(id, tab);
+  } else if (panel === 'treino') { selectTreinoClient(id); }
+  else {
+    loadClientData(id);
+    if (panel === 'plano-alimentar') showPanel('plano-alimentar', document.getElementById('nav-mg-pa'));
+  }
+  mgrSync();
+  showToast(`A gerir: ${getDBSync().users.find(u => u.id === id)?.name || ''}`);
+}
+function mgrGo(target, btn) {
+  if (!viewingClientId) {
+    const box = document.getElementById('mgr-pick'); box.classList.add('need'); setTimeout(() => box.classList.remove('need'), 2200);
+    showToast('Escolhe primeiro o aluno no topo da página.', true); closeSidebarOnMobile();
+    document.getElementById('mgr-select').focus(); return;
+  }
+  if (target.startsWith('cd-')) { openClientDetail(viewingClientId, target); const n = document.getElementById(MGR_NAV[target]); if (n) n.classList.add('active'); closeSidebarOnMobile(); }
+  else showPanel(target, btn);
 }
 
 // Mensagens (gestor)
@@ -8192,6 +8516,7 @@ function cdCorridaRemoveLog(id) {
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open-chat' && typeof currentUser !== 'undefined' && currentUser) { try { chatToggle(); } catch(err) {} } });
     navigator.serviceWorker.register('./sw.js')
       .then(reg => console.log('SW registered'))
       .catch(err => console.log('SW error', err));

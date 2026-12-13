@@ -1,5 +1,5 @@
-const CACHE_NAME = 'stayperfit-v2';
-const urlsToCache = ['./', './index.html', './manifest.json', './icon-192x192.png', './icon-512x512.png'];
+const CACHE_NAME = 'stayperfit-v3';
+const urlsToCache = ['./', './index.html', './manifest.json', './icon-192x192.png', './icon-512x512.png', './intro-logo.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache)));

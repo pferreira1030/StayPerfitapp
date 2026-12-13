@@ -1832,6 +1832,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
   .login-box{border-radius:22px;padding:32px 22px}
   .client-detail-header{flex-wrap:wrap}
 }
+.gi{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.18em;display:inline-block}
 </style>
 
 </head>
@@ -2165,7 +2166,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
                   <i class=i-upload></i> Escolher imagem
                   <input type="file" id="brand-logo-input" accept="image/*" style="display:none;" onchange="previewLogoUpload(this)">
                 </label>
-                <button class="btn btn-danger btn-sm" onclick="removeBrandLogo()">✕ Remover logo</button>
+                <button class="btn btn-danger btn-sm" onclick="removeBrandLogo()"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Remover logo</button>
               </div>
             </div>
           </div>
@@ -2254,8 +2255,8 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
             <div id="dash-peso-edit" style="display:none;">
               <input class="stat-card-inline-input" type="number" step="0.1" id="dash-peso-input" placeholder="75.5">
               <div style="display:flex;gap:5px;margin-top:6px;">
-                <button class="btn btn-accent btn-sm" onclick="saveDashField('peso')">✓</button>
-                <button class="btn btn-ghost btn-sm" onclick="cancelDashEdit('peso')">✕</button>
+                <button class="btn btn-accent btn-sm" onclick="saveDashField('peso')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+                <button class="btn btn-ghost btn-sm" onclick="cancelDashEdit('peso')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
               </div>
             </div>
             <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('peso')"><i class=i-edit></i> Editar</button>
@@ -2272,8 +2273,8 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
                 <option>Hipertrofia</option><option>Definição</option><option>Perda de Peso</option><option>Manutenção</option><option>Recomposição</option>
               </select>
               <div style="display:flex;gap:5px;margin-top:6px;">
-                <button class="btn btn-accent btn-sm" onclick="saveDashField('objetivo')">✓</button>
-                <button class="btn btn-ghost btn-sm" onclick="cancelDashEdit('objetivo')">✕</button>
+                <button class="btn btn-accent btn-sm" onclick="saveDashField('objetivo')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+                <button class="btn btn-ghost btn-sm" onclick="cancelDashEdit('objetivo')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
               </div>
             </div>
             <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('objetivo')"><i class=i-edit></i> Editar</button>
@@ -2306,8 +2307,8 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
             <div id="dash-passos-edit" style="display:none;">
               <input class="stat-card-inline-input" type="number" id="dash-passos-input" placeholder="10000">
               <div style="display:flex;gap:5px;margin-top:6px;">
-                <button class="btn btn-accent btn-sm" onclick="saveDashField('passos')">✓</button>
-                <button class="btn btn-ghost btn-sm" onclick="cancelDashEdit('passos')">✕</button>
+                <button class="btn btn-accent btn-sm" onclick="saveDashField('passos')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+                <button class="btn btn-ghost btn-sm" onclick="cancelDashEdit('passos')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
               </div>
             </div>
             <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('passos')"><i class=i-edit></i> Editar</button>
@@ -2984,7 +2985,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 <!-- MODAL ADD RECEITA -->
 <div class="modal-overlay" id="modal-add-receita">
   <div class="modal" style="max-width:640px;">
-    <button class="modal-close" onclick="closeModal('modal-add-receita');resetReceitaModal()">✕</button>
+    <button class="modal-close" onclick="closeModal('modal-add-receita');resetReceitaModal()"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title"><span id="rec-modal-title-text">Nova Receita</span></div>
 
     <!-- Nome + Categoria -->
@@ -3063,7 +3064,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
   <div class="modal" style="max-width:640px;width:95vw;max-height:90vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
       <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;" id="view-receita-title">Receita</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-view-receita')">✕ Fechar</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-view-receita')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Fechar</button>
     </div>
     <div id="view-receita-body"></div>
   </div>
@@ -3072,7 +3073,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 <!-- MODAL NEW CLIENT -->
 <div class="modal-overlay" id="modal-new-client">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-new-client')">✕</button>
+    <button class="modal-close" onclick="closeModal('modal-new-client')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title" id="nc-modal-title">Criar Novo Utilizador</div>
     <div class="form-row cols-2">
       <div><label>Nome Completo</label><input type="text" id="nc-nome" placeholder="Nome"></div>
@@ -3107,7 +3108,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 <!-- MODAL ADD EXERCICIO -->
 <div class="modal-overlay" id="modal-add-exercicio">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-add-exercicio')">✕</button>
+    <button class="modal-close" onclick="closeModal('modal-add-exercicio')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Novo Exercício</div>
     <div class="form-row cols-2">
       <div><label>Nome do Exercício</label><input type="text" id="new-ex-nome" placeholder="ex: Supino Plano"></div>
@@ -3133,7 +3134,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 <!-- MODAL ADD SUPPLEMENT -->
 <div class="modal-overlay" id="modal-suppl">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-suppl')">✕</button>
+    <button class="modal-close" onclick="closeModal('modal-suppl')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Adicionar Suplemento</div>
     <div class="form-row cols-2">
       <input type="hidden" id="suppl-icon" value="">
@@ -3162,7 +3163,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 <!-- MODAL ADD ALIMENTO -->
 <div class="modal-overlay" id="modal-add-alimento">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-add-alimento')">✕</button>
+    <button class="modal-close" onclick="closeModal('modal-add-alimento')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Novo Alimento</div>
     <div class="form-row cols-2">
       <div><label>Nome do Alimento</label><input type="text" id="new-alim-nome" placeholder="ex: Quinoa cozida"></div>
@@ -3203,7 +3204,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
     <div class="sheet-handle"></div>
     <div class="sheet-head">
       <div><div class="sheet-user-name" id="sheet-user-name">—</div><div class="sheet-user-meta" id="sheet-user-meta"></div></div>
-      <button class="sheet-close" onclick="closeMoreSheet()" aria-label="Fechar">✕</button>
+      <button class="sheet-close" onclick="closeMoreSheet()" aria-label="Fechar"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="sheet-grid" id="more-sheet-grid"></div>
     <button class="sheet-logout" onclick="closeMoreSheet();doLogout()">Terminar sessão</button>
@@ -3234,7 +3235,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 <!-- SYNC MODAL -->
 <div class="modal-overlay" id="modal-sync">
   <div class="modal" style="max-width:480px;">
-    <button class="modal-close" onclick="closeModal('modal-sync')">✕</button>
+    <button class="modal-close" onclick="closeModal('modal-sync')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Sincronizar Dados</div>
     <div style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6;">
       Para sincronizar entre dispositivos, exporta os dados num dispositivo e importa no outro.
@@ -3257,7 +3258,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 <!-- REGISTAR CORRIDA -->
 <div class="modal-overlay" id="modal-corrida-log" onclick="if(event.target===this)closeModal('modal-corrida-log')">
   <div class="modal" style="max-width:440px;">
-    <button class="modal-close" onclick="closeModal('modal-corrida-log')">✕</button>
+    <button class="modal-close" onclick="closeModal('modal-corrida-log')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title" id="crl-title">Registar corrida</div>
     <div id="crl-sub" style="font-size:13px;color:var(--muted);margin:-10px 0 16px;"></div>
     <input type="hidden" id="crl-sessao">
@@ -4272,7 +4273,7 @@ function renderClientDetailTab(tabId) {
           <td>${e.passos?Number(e.passos).toLocaleString():'—'}</td>
           <td>${e.agua||'—'}L</td><td>${e.kcal||'—'}</td><td>${e.cardio||'—'}</td>
           <td>${e.treino||'—'}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="removeClientDetailDiario(${i})">✕</button></td>
+          <td><button class="btn btn-danger btn-sm" onclick="removeClientDetailDiario(${i})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td>
         </tr>`).join(''):'<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">Sem registos ainda</td></tr>'}</tbody>
         </table>
       </div>
@@ -4290,7 +4291,7 @@ function renderClientDetailTab(tabId) {
         <div class="card mb-16">
           <div class="card-header">
             <div><div class="card-title">${entry.dia} — Semana ${entry.semana}</div><div class="stat-sub">${entry.data}</div></div>
-            <button class="btn btn-danger btn-sm" onclick="removeClientDetailTreino(${i})">✕</button>
+            <button class="btn btn-danger btn-sm" onclick="removeClientDetailTreino(${i})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
           ${entry.grupos.map(g=>`
             <div class="exercise-group-title">${g.title}</div>
@@ -4326,7 +4327,7 @@ function renderClientDetailTab(tabId) {
       htmlT += `<div class="card mb-16">
         <div class="card-header"><div class="card-title"><i class=i-food></i> ${meal}</div><span style="font-size:12px;color:var(--muted);">${Math.round(mP)}g P · ${Math.round(mH)}g H · ${Math.round(mG)}g G · <strong>${Math.round(mK)} kcal</strong></span></div>
         <table><thead><tr><th>Alimento</th><th>Quant.</th><th>P</th><th>H</th><th>G</th><th>Kcal</th><th></th></tr></thead><tbody>
-        ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td><button class="btn btn-danger btn-sm" onclick="removeClientDetailFood('treino','${meal}',${idx})">✕</button></td></tr>`).join('')}
+        ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td><button class="btn btn-danger btn-sm" onclick="removeClientDetailFood('treino','${meal}',${idx})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td></tr>`).join('')}
         </tbody></table>
       </div>`;
     });
@@ -4355,7 +4356,7 @@ function renderClientDetailTab(tabId) {
       htmlD += `<div class="card mb-16">
         <div class="card-header"><div class="card-title"><i class=i-food></i> ${meal}</div><span style="font-size:12px;color:var(--muted);">${Math.round(mP)}g P · ${Math.round(mH)}g H · ${Math.round(mG)}g G · <strong>${Math.round(mK)} kcal</strong></span></div>
         <table><thead><tr><th>Alimento</th><th>Quant.</th><th>P</th><th>H</th><th>G</th><th>Kcal</th><th></th></tr></thead><tbody>
-        ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td><button class="btn btn-danger btn-sm" onclick="removeClientDetailFood('descanso','${meal}',${idx})">✕</button></td></tr>`).join('')}
+        ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td><button class="btn btn-danger btn-sm" onclick="removeClientDetailFood('descanso','${meal}',${idx})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td></tr>`).join('')}
         </tbody></table>
       </div>`;
     });
@@ -4917,7 +4918,7 @@ function renderSuplDynamic() {
         <div class="suppl-dose">${s.dose}</div>
       </div>
       ${s.link ? `<a href="${s.link}" target="_blank" class="suppl-link">${new URL(s.link.startsWith('http')?s.link:'https://'+s.link).hostname} →</a>` : ''}
-      ${isAdmin ? `<button class="suppl-remove-btn" onclick="removeSuplement(${i})">✕ Remover</button>` : ''}
+      ${isAdmin ? `<button class="suppl-remove-btn" onclick="removeSuplement(${i})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Remover</button>` : ''}
     </div>
   `).join('');
 }
@@ -5110,7 +5111,7 @@ function renderDiarioTable() {
     <td>${e.passos?Number(e.passos).toLocaleString():'—'}</td>
     <td>${e.agua||'—'}L</td><td>${e.kcal||'—'}</td><td>${e.cardio||'—'}</td>
     <td>${e.treino||'—'}</td><td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;">${e.notas||'—'}</td>
-    <td><button class="btn btn-danger btn-sm" onclick="removeDiarioEntry(${i})">✕</button></td>
+    <td><button class="btn btn-danger btn-sm" onclick="removeDiarioEntry(${i})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td>
   </tr>`).join('');
 }
 function removeDiarioEntry(i) {
@@ -5261,7 +5262,7 @@ function loadTreinoDay(dayIndex) {
           const series = row.series && row.series.length ? row.series : [{kg: row.carga||'', reps: row.reps||''}];
           const setsHTML = series.map((s,i) => {
             const suid = 'set_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2,4);
-            return `<div class="set-row" id="${suid}">${_setTypeSelectHTML(s.type||'TS')}<input type="number" placeholder="kg" step="0.5" min="0" value="${s.kg||''}"><input type="text" placeholder="reps" value="${s.reps||''}"><button class="set-remove-btn" onclick="removeSetRow('${suid}','${uid}')">✕</button></div>`;
+            return `<div class="set-row" id="${suid}">${_setTypeSelectHTML(s.type||'TS')}<input type="number" placeholder="kg" step="0.5" min="0" value="${s.kg||''}"><input type="text" placeholder="reps" value="${s.reps||''}"><button class="set-remove-btn" onclick="removeSetRow('${suid}','${uid}')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
           }).join('');
           rowContainer.insertAdjacentHTML('beforeend', `<div class="exercise-card" id="${uid}" draggable="true" ondragstart="exDragStart(event,'${uid}')" ondragover="exDragOver(event,'${uid}')" ondragleave="exDragLeave(event,'${uid}')" ondrop="exDrop(event,'${uid}')">
             <div class="exercise-card-header">
@@ -5271,7 +5272,7 @@ function loadTreinoDay(dayIndex) {
               <input type="url" class="ex-video" placeholder="Link vídeo" value="${(row.video||'').replace(/"/g,'&quot;')}">
               <input type="text" class="ex-desc" placeholder="Descanso (s)" title="Descanso em segundos, ex: 60-90" value="${(row.descanso||'').replace(/"/g,'&quot;')}">
               <input type="text" class="ex-rir" placeholder="RIR" title="Repetições na reserva, ex: 1-2" value="${(row.rir||'').replace(/"/g,'&quot;')}">
-              <button class="ex-remove-btn" onclick="removeExerciseRow('${uid}')">✕</button>
+              <button class="ex-remove-btn" onclick="removeExerciseRow('${uid}')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
             <div class="set-header"><span>Tipo</span><span>Kg</span><span>Reps</span><span></span></div>
             <div class="set-rows" id="sets-${uid}">${setsHTML}</div>
@@ -5346,7 +5347,7 @@ function makeExerciseCardHTML(groupId) {
       <input type="url" class="ex-video" placeholder="Link vídeo">
       <input type="text" class="ex-desc" placeholder="Descanso (s)" title="Descanso em segundos, ex: 60-90">
       <input type="text" class="ex-rir" placeholder="RIR" title="Repetições na reserva, ex: 1-2">
-      <button class="ex-remove-btn" onclick="removeExerciseRow('${uid}')">✕</button>
+      <button class="ex-remove-btn" onclick="removeExerciseRow('${uid}')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="set-header"><span>Tipo</span><span>Kg</span><span>Reps</span><span></span></div>
     <div class="set-rows" id="sets-${uid}"></div>
@@ -5359,7 +5360,7 @@ function addSetRow(exUid) {
   const container = document.getElementById(`sets-${exUid}`);
   if (!container) return;
   const suid = 'set_' + Date.now() + '_' + Math.random().toString(36).slice(2,4);
-  container.insertAdjacentHTML('beforeend', `<div class="set-row" id="${suid}">${_setTypeSelectHTML('TS')}<input type="number" placeholder="kg" step="0.5" min="0"><input type="text" placeholder="reps"><button class="set-remove-btn" onclick="removeSetRow('${suid}','${exUid}')">✕</button></div>`);
+  container.insertAdjacentHTML('beforeend', `<div class="set-row" id="${suid}">${_setTypeSelectHTML('TS')}<input type="number" placeholder="kg" step="0.5" min="0"><input type="text" placeholder="reps"><button class="set-remove-btn" onclick="removeSetRow('${suid}','${exUid}')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`);
 }
 function removeSetRow(suid, exUid) {
   const el = document.getElementById(suid);
@@ -5892,7 +5893,7 @@ function renderTreinoHistory() {
           <div class="card-title">${entry.dia} — Semana ${entry.semana}</div>
           <div class="stat-sub">${entry.data}${entry.duracao?' · '+entry.duracao:''}</div>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="removeTreinoEntry(${i})">✕</button>
+        <button class="btn btn-danger btn-sm" onclick="removeTreinoEntry(${i})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       ${(entry.grupos||[]).map(g=>`
         <div class="exercise-group-title" style="margin-top:10px;">${g.title||''}</div>
@@ -5981,7 +5982,7 @@ function renderExerciciosTable() {
       <td><strong>${e.nome}</strong></td>
       <td><span style="font-size:11px;background:var(--surface2);padding:2px 8px;border-radius:20px;color:var(--muted);">${e.grupo||'—'}</span></td>
       <td>${e.video ? `<a href="${e.video}" target="_blank" class="exercise-row-video"><i class=i-play></i> Ver vídeo</a>` : '<span style="color:var(--muted);font-size:12px;">—</span>'}</td>
-      <td><button class="btn btn-danger btn-sm" onclick="removeExercicioDB(${e._idx})">✕</button></td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeExercicioDB(${e._idx})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td>
     </tr>
   `).join('');
 }
@@ -6237,7 +6238,7 @@ function renderAlimentosTable() {
   const filtered=ALIMENTOS.map((a,i)=>({...a,_idx:i})).filter(a=>a.n.toLowerCase().includes(search));
   tbody.innerHTML=filtered.map(a=>{
     const kcal=Math.round(a.p*4+a.g*9+a.h*4);
-    const removeBtn = isAdmin ? `<td><button class="btn btn-danger btn-sm" onclick="removeAlimentoDB(${a._idx})">✕</button></td>` : '';
+    const removeBtn = isAdmin ? `<td><button class="btn btn-danger btn-sm" onclick="removeAlimentoDB(${a._idx})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td>` : '';
     return `<tr><td><strong>${a.n}</strong></td><td>${a.q}</td><td>${a.u}</td><td><span class="food-tag proteina">${a.p}g</span></td><td><span class="food-tag gordura">${a.g}g</span></td><td><span class="food-tag hidrato">${a.h}g</span></td><td>${kcal}</td>${removeBtn}</tr>`;
   }).join('');
 }
@@ -6307,7 +6308,7 @@ function renderMealPlan(type) {
         <span style="font-size:12px;color:var(--muted);">${Math.round(mP)}g P · ${Math.round(mH)}g H · ${Math.round(mG)}g G · <strong>${Math.round(mK)} kcal</strong></span>
       </div>
       <table><thead><tr><th>Alimento</th><th>Quant.</th><th>Proteína</th><th>Hidratos</th><th>Gordura</th><th>Kcal</th><th></th></tr></thead><tbody>
-      ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td>${isAdmin?`<button class="btn btn-danger btn-sm" onclick="removeFoodItem('${type}','${meal}',${idx})">✕</button>`:''}</td></tr>`).join('')}
+      ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td>${isAdmin?`<button class="btn btn-danger btn-sm" onclick="removeFoodItem('${type}','${meal}',${idx})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}</td></tr>`).join('')}
       </tbody></table></div>`;
   });
   container.innerHTML=html||'<div style="text-align:center;padding:22px;color:var(--muted);">Adiciona alimentos para construir o plano</div>';
@@ -6548,7 +6549,7 @@ function addRecIngrediente(nome='', quantidade='') {
   row.innerHTML = `
     <input type="text" placeholder="Ingrediente (ex: Aveia)" value="${nome}" style="flex:2;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;">
     <input type="text" placeholder="Quant. (ex: 50g)" value="${quantidade}" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;">
-    <button onclick="document.getElementById('${uid}').remove()" style="background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.3);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px;flex-shrink:0;">✕</button>`;
+    <button onclick="document.getElementById('${uid}').remove()" style="background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.3);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px;flex-shrink:0;"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
   list.appendChild(row);
 }
 
@@ -6563,7 +6564,7 @@ function addRecPasso(texto='') {
   row.innerHTML = `
     <div style="background:var(--accent);color:#0a0a0f;font-weight:800;font-size:11px;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:8px;">${num}</div>
     <textarea placeholder="Descreve este passo..." rows="2" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical;">${texto}</textarea>
-    <button onclick="document.getElementById('${uid}').remove()" style="background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.3);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px;flex-shrink:0;margin-top:4px;">✕</button>`;
+    <button onclick="document.getElementById('${uid}').remove()" style="background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.3);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px;flex-shrink:0;margin-top:4px;"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
   list.appendChild(row);
 }
 
@@ -6797,7 +6798,7 @@ function openLightbox(src) {
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;flex-direction:column;gap:16px;';
     modal.innerHTML = `
       <img id="lightbox-img" style="max-width:92vw;max-height:85vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 40px rgba(0,0,0,.6);">
-      <button onclick="document.getElementById('photo-lightbox').style.display='none'" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 24px;border-radius:8px;cursor:pointer;font-size:13px;">✕ Fechar</button>`;
+      <button onclick="document.getElementById('photo-lightbox').style.display='none'" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 24px;border-radius:8px;cursor:pointer;font-size:13px;"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Fechar</button>`;
     modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.style.display !== 'none') modal.style.display = 'none'; });
     document.body.appendChild(modal);
@@ -6850,7 +6851,7 @@ function handleQPhotos(input) {
       const img = document.createElement('div');
       img.style.cssText = 'position:relative;';
       img.innerHTML = `<img src="${compressed}" style="width:80px;height:80px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">
-        <button onclick="removeQPhoto(this,${window._qPhotos.length-1})" style="position:absolute;top:-6px;right:-6px;background:var(--danger);border:none;color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>`;
+        <button onclick="removeQPhoto(this,${window._qPhotos.length-1})" style="position:absolute;top:-6px;right:-6px;background:var(--danger);border:none;color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
       preview.appendChild(img);
       loaded++;
       if (loaded === files.length) {
@@ -8011,7 +8012,7 @@ function generateShoppingList() {
       <td style="text-align:center;"><span class="lc-qty-weekly">${qtdSemanal}${unidadeLabel}</span></td>
       <td style="text-align:center;"><span class="lc-pack">${numEmb}x ${info.emb}</span></td>
       <td style="text-align:center;"><span class="lc-price">~${custo.toFixed(2)}€</span></td>
-      <td style="text-align:center;"><button class="lc-check-btn" onclick="lcToggleRow(this)" title="Marcar como comprado">✓</button></td>
+      <td style="text-align:center;"><button class="lc-check-btn" onclick="lcToggleRow(this)" title="Marcar como comprado"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></td>
     </tr>`;
   });
   tbody.innerHTML = rows;
@@ -8342,7 +8343,7 @@ function renderCorridaPanel() {
           ${metas ? `<div class="run-card-meta">${metas}</div>` : ''}
         </div>
         ${reg
-          ? `<button class="run-done-pill" onclick="openCorridaLog('${s.id}','${reg.id}')">✓ Feito</button>`
+          ? `<button class="run-done-pill" onclick="openCorridaLog('${s.id}','${reg.id}')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Feito</button>`
           : `<button class="rotina-start-btn" onclick="openCorridaLog('${s.id}')">Registar</button>`}
       </div>
       ${s.descricao ? `<div class="run-card-desc">${escH(s.descricao)}</div>` : ''}
@@ -8452,7 +8453,7 @@ function corridaHistoryHTML(registos, isAdmin) {
         <div class="run-hist-meta">${fmtKm(r.distancia)} km · ${fmtRunTime(r.tempoSeg)} · ${fmtPace(r.tempoSeg, r.distancia)}</div>
         ${r.notas ? `<div class="run-hist-notes">${escH(r.notas)}</div>` : ''}
       </div>
-      <button class="set-remove-btn" title="Apagar" onclick="${isAdmin?'cdCorridaRemoveLog':'removeCorridaLog'}('${r.id}')">✕</button>
+      <button class="set-remove-btn" title="Apagar" onclick="${isAdmin?'cdCorridaRemoveLog':'removeCorridaLog'}('${r.id}')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>`;
   }).join('');
 }
@@ -8554,7 +8555,7 @@ function renderCdCorrida() {
       </div>
       <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px;">
         <div style="flex:1;"><label>Descrição</label><input type="text" value="${escH(s.descricao)}" placeholder="ex: 10' aquecimento + 6×800m a 4:30 (rec. 2') + 10' calma" oninput="cdCorridaSet(${i},'descricao',this.value)"></div>
-        <button class="ex-remove-btn" style="height:42px;" onclick="cdCorridaRemoveSession(${i})" title="Remover sessão">✕</button>
+        <button class="ex-remove-btn" style="height:42px;" onclick="cdCorridaRemoveSession(${i})" title="Remover sessão"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
     </div>`;
 

@@ -1986,6 +1986,37 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
   html{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 0px)))}
 }
 html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 0px)))}
+
+/* ---------- Telemóvel: barra de separadores flutuante (cápsula), estilo app nativa ---------- */
+@media(max-width:900px){
+  :root{--pill-h:62px;--pill-off:max(14px, calc(var(--safe-b) - 4px));--nav-space:calc(var(--pill-h) + var(--pill-off))}
+  body.app-open .app{padding-bottom:0}
+  body.app-open .mobile-nav{
+    position:fixed!important;left:16px;right:16px;bottom:var(--pill-off);height:var(--pill-h);min-height:0;
+    padding:6px!important;border-radius:999px;overflow:hidden;
+    background:color-mix(in srgb,var(--surface) 80%,transparent)!important;
+    -webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
+    border:1px solid rgba(255,255,255,.09)!important;
+    box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+    max-width:520px;margin:0 auto}
+  body.app-open .mobile-nav-track{height:100%;gap:4px;align-items:stretch}
+  body.app-open .mobile-nav-item{height:100%;padding:0;gap:0;border-radius:999px;color:var(--muted);
+    transition:background .25s cubic-bezier(.22,1,.36,1),color .2s}
+  body.app-open .mobile-nav-item .mn-icon svg{width:25px;height:25px}
+  body.app-open .mobile-nav-item .mn-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.app-open .mobile-nav-item.active{color:var(--accent);background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important}
+  body.app-open .mobile-nav-item:active{transform:scale(.92)}
+  /* o conteúdo passa por trás da cápsula, mas o fim fica sempre acessível */
+  body.app-open .content{padding-bottom:calc(var(--nav-space) + 28px)}
+  body.app-open.workout-mini-on .content{padding-bottom:calc(var(--nav-space) + 96px)}
+  body.app-open.in-workout .content{padding-bottom:calc(var(--nav-space) + 150px)}
+  body.app-open .main:has(#panel-mensagens.active) .content{padding-bottom:calc(var(--nav-space) + 10px)}
+  /* elementos que ficam por cima da barra */
+  #rest-timer-bar{left:12px;right:12px;bottom:calc(var(--nav-space) + 10px);border-radius:20px;border-bottom:1px solid var(--border-strong);padding-bottom:16px}
+  #workout-mini{bottom:calc(var(--nav-space) + 10px)}
+  #toast{bottom:calc(var(--nav-space) + 16px)}
+}
+@media(max-width:900px) and (prefers-reduced-motion:reduce){body.app-open .mobile-nav-item{transition:none}}
 </style>
 
 </head>
@@ -7309,9 +7340,9 @@ function buildMobileNav() {
       {id:'conversora', label:'Conversora'}, {id:'perfil', label:'Perfil'},
     ];
   }
-  track.innerHTML = _mobileTabs.map(t => `<button class="mobile-nav-item" id="mn-${t.id}" onclick="showPanel('${t.id}', this)">
+  track.innerHTML = _mobileTabs.map(t => `<button class="mobile-nav-item" id="mn-${t.id}" aria-label="${t.label}" onclick="showPanel('${t.id}', this)">
       <span class="mn-icon">${navIcon(t.icon)}</span><span class="mn-label">${t.label}</span>
-    </button>`).join('') + `<button class="mobile-nav-item" id="mn-more" onclick="openMoreSheet()">
+    </button>`).join('') + `<button class="mobile-nav-item" id="mn-more" aria-label="Mais" onclick="openMoreSheet()">
       <span class="mn-icon">${navIcon('more')}</span><span class="mn-label">Mais</span>
     </button>`;
 

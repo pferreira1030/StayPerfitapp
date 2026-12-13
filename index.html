@@ -8,6 +8,21 @@ window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|g
 </script>
 <script src="https://js-de.sentry-cdn.com/a91e6ac58e4347d962570e0d7e9329c0.min.js" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<script>
+// iPhone (app no ecrã inicial): se a janela da app for mais curta que o ecrã, mede a diferença
+(function(){
+  function gap(){
+    var d = 0;
+    try {
+      var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      var portrait = window.innerHeight > window.innerWidth;
+      if (standalone && portrait) { d = Math.round(screen.height - window.innerHeight); if (d < 24 || d > 120) d = 0; }
+    } catch(e) { d = 0; }
+    document.documentElement.style.setProperty('--gap', d + 'px');
+  }
+  gap(); window.addEventListener('resize', gap); window.addEventListener('orientationchange', function(){ setTimeout(gap, 300); });
+})();
+</script>
 <title id="app-title">StayPerfit PRO — Sistema de Gestão</title>
 
 <!-- PWA Meta Tags -->
@@ -1885,7 +1900,8 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
   body.app-open{display:block}
   body.app-open .app{height:100%;box-sizing:border-box;padding-bottom:calc(64px + var(--safe-b));overflow:hidden}
   body.app-open .main{height:auto;min-height:0}
-  body.app-open .mobile-nav{position:fixed!important;left:0;right:0;bottom:0;height:calc(64px + var(--safe-b));min-height:0;overflow:visible}
+  /* --gap: no iPhone (app instalada) a janela pode ficar mais curta que o ecrã; a barra estende-se até ao fundo */
+  body.app-open .mobile-nav{position:fixed!important;left:0;right:0;bottom:calc(-1 * var(--gap, 0px));height:calc(64px + var(--safe-b) + var(--gap, 0px));min-height:0;overflow:visible}
   html:has(body.app-open){background:var(--surface)}
   .mobile-nav{position:fixed;left:0;right:0;bottom:0;z-index:300;overflow:hidden;touch-action:none;
     background:color-mix(in srgb,var(--surface) 92%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);

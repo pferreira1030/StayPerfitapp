@@ -1829,6 +1829,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
         <button class="nav-item" id="nav-mg-diario" onclick="mgrGo('cd-diario',this)"><span class="icon"></span> Diário</button>
         <button class="nav-item" id="nav-mg-treino" onclick="mgrGo('treino',this)"><span class="icon"></span> Plano de Treino</button>
         <button class="nav-item" id="nav-mg-pa" onclick="mgrGo('plano-alimentar',this)"><span class="icon"></span> Plano Alimentar</button>
+        <div id="nav-config">
         <div class="nav-label" style="margin-top:14px">Configuração</div>
         <button class="nav-item" onclick="showPanel('alimentos',this)">
           <span class="icon"></span> Base Alimentos
@@ -1845,6 +1846,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
         <button class="nav-item" onclick="showPanel('admin-brand',this)">
           <span class="icon"></span> Personalizar
         </button>
+        </div>
       </div>
       <div class="nav-section client-only">
         <div class="nav-label">Principal</div>
@@ -2977,7 +2979,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
         <label>Tipo de Conta</label>
         <select id="nc-role" onchange="toggleClientFields(this.value)">
           <option value="client">Cliente</option>
-          <option value="admin">Administrador</option>
+          <option value="admin" class="owner-opt">Personal Trainer</option>
         </select>
       </div>
     </div>
@@ -3698,6 +3700,9 @@ function loadApp() {
 
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('nav-admin-section').style.display = isAdmin ? '' : 'none';
+  { const nc = document.getElementById('nav-config'); if (nc) nc.style.display = isOwner() ? '' : 'none'; }
+  document.querySelectorAll('#nc-role .owner-opt').forEach(o => { o.hidden = !isOwner(); o.disabled = !isOwner(); });
+  { const r = document.getElementById('nc-role'); if (r && r.parentElement) r.parentElement.style.display = isOwner() ? '' : 'none'; if (r && !isOwner()) r.value = 'client'; }
 
   // Mark body for admin-only CSS targeting
   document.body.classList.toggle('is-admin', isAdmin);
@@ -3711,7 +3716,7 @@ function loadApp() {
   document.getElementById('sidebar-username').textContent = currentUser.name;
   document.getElementById('sidebar-useremail').textContent = currentUser.email;
   document.getElementById('sidebar-role-badge').innerHTML =
-    `<span class="role-badge ${currentUser.role}">${isAdmin ? 'Personal Trainer' : 'Cliente'}</span>`;
+    `<span class="role-badge ${currentUser.role}">${isAdmin ? (isOwner() ? 'Administrador' : 'Personal Trainer') : 'Cliente'}</span>`;
   document.getElementById('sidebar-subtitle').textContent = isAdmin ? 'Gestão' : 'Programa';
   document.getElementById('today-date').textContent = new Date().toLocaleDateString('pt-PT', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
 
@@ -4001,7 +4006,7 @@ function renderClientCards(filter='') {
             <span style="font-size:11px;color:var(--muted);">${cd?.questionario?.length||0} check-ins</span>
           </div>
         </div>
-        <div style="margin-top:10px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;" onclick="event.stopPropagation()">PT responsável
+        <div style="margin-top:10px;font-size:12px;color:var(--muted);display:${isOwner() ? 'flex' : 'none'};align-items:center;gap:8px;" onclick="event.stopPropagation()">PT responsável
           <select class="payment-select-inline" onchange="setClientCoach('${u.id}',this.value)">
             <option value="">Sem PT</option>
             ${db.users.filter(a=>a.role==='admin').map(a=>`<option value="${a.id}" ${u.coach_id===a.id?'selected':''}>${escH(a.name)}</option>`).join('')}
@@ -4542,7 +4547,7 @@ function toggleClientFields(role) {
   const fields = document.getElementById('nc-client-fields');
   const title = document.getElementById('nc-modal-title');
   if (fields) fields.style.display = role === 'admin' ? 'none' : '';
-  if (title) title.textContent = role === 'admin' ? 'Criar Novo Administrador' : 'Criar Novo Cliente';
+  if (title) title.textContent = role === 'admin' ? 'Criar Novo Personal Trainer' : 'Criar Novo Cliente';
 }
 
 async function createClient() {
@@ -4564,8 +4569,7 @@ async function createClient() {
   try { res = await window._sbAdmin('create_user', { email, password: pass, name: nome, role, data }); }
   catch(e) { showToast(e.message || 'Não foi possível criar a conta.', true); return; }
 
-  let coach_id = null;
-  if (role === 'client') { try { await window._sbSetCoach(res.id, currentUser.id); coach_id = currentUser.id; } catch(e) {} }
+  const coach_id = role === 'client' ? currentUser.id : null; // o servidor atribui o aluno a quem o criou
   db.users.push({ id: res.id, role, email: email.toLowerCase(), name: nome, coach_id });
   if (role === 'client') {
     db.clientsData[res.id] = data;
@@ -4574,7 +4578,7 @@ async function createClient() {
   closeModal('modal-new-client');
   mgrRefreshSelect();
   renderAdminStats(); renderClientCards(); populatePermsSelect();
-  showToast(`${role==='admin'?'Administrador':'Cliente'} "${nome}" criado!`);
+  showToast(`${role==='admin'?'Personal Trainer':'Cliente'} "${nome}" criado!`);
   ['nc-nome','nc-email','nc-pass','nc-peso'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
 }
 
@@ -6872,6 +6876,9 @@ const PANEL_ICONS = {
   'questionario':'check','progresso':'trend','perfil':'user','corrida':'run',
   'cd-dashboard':'home','cd-progresso':'trend','cd-questionario':'check','cd-diario':'calendar'
 };
+const OWNER_EMAIL = 'pferreira1030@gmail.com';
+const isOwner = () => !!currentUser && currentUser.role === 'admin' && String(currentUser.email || '').toLowerCase() === OWNER_EMAIL;
+const OWNER_ONLY_PANELS = ['admin-perms','admin-brand','admin-exercicios','alimentos','receitas'];
 const ADMIN_ONLY_PANELS = ['admin','admin-overview','mensagens','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
 let _mobileTabs = [], _moreItems = [];
 
@@ -6891,10 +6898,8 @@ function buildMobileNav() {
     _moreItems = [
       {id:'cd-dashboard', label:'Resumo aluno'}, {id:'cd-progresso', label:'Progresso'}, {id:'cd-questionario', label:'Check-ins'}, {id:'cd-diario', label:'Diário'},
       ...(anyClientCorridaEnabled() ? [{id:'corrida', label:'Corrida'}] : []),
-      {id:'plano-alimentar', label:'Nutrição'}, {id:'admin-exercicios', label:'Exercícios'},
-      {id:'alimentos', label:'Alimentos'},
-      {id:'receitas', label:'Receitas'},
-      {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'},
+      {id:'plano-alimentar', label:'Nutrição'},
+      ...(isOwner() ? [{id:'admin-exercicios', label:'Exercícios'}, {id:'alimentos', label:'Alimentos'}, {id:'receitas', label:'Receitas'}, {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'}] : []),
     ];
   } else {
     _mobileTabs = [
@@ -7034,6 +7039,10 @@ function showPanel(panelId, navEl) {
   if (ADMIN_ONLY_PANELS.includes(panelId) && (!currentUser || currentUser.role !== 'admin')) {
     panelId = 'dashboard';
     navEl = document.getElementById('nav-dashboard');
+  }
+  if (OWNER_ONLY_PANELS.includes(panelId) && currentUser && currentUser.role === 'admin' && !isOwner()) {
+    panelId = 'admin-overview';
+    navEl = document.getElementById('nav-overview');
   }
   if (panelId === 'corrida' && currentUser && currentUser.role !== 'admin' && !corridaEnabled()) {
     panelId = 'dashboard';
@@ -7307,8 +7316,10 @@ function renderOverview() {
   const db = getDBSync();
   const allClients = db.users.filter(u => u.role === 'client');
   const mine = allClients.filter(u => u.coach_id === currentUser.id).length;
+  if (!isOwner()) MG.scope = 'mine';
   const none = allClients.filter(u => !u.coach_id).length;
   if (!MG.scope) MG.scope = mine ? 'mine' : 'all';
+  document.getElementById('ov-scope').style.display = isOwner() ? '' : 'none';
   document.getElementById('ov-scope').innerHTML = [['mine', `Os meus alunos (${mine})`], ['all', `Todos (${allClients.length})`], ...(none ? [['none', `Sem PT (${none})`]] : [])]
     .map(([k, l]) => `<button class="mg-chip ${MG.scope === k ? 'on' : ''}" onclick="setOverviewScope('${k}')">${l}</button>`).join('');
   const list = mgMyClients(db).map(u => mgStats(u, db));

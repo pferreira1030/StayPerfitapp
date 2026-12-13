@@ -1941,6 +1941,28 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
   .client-detail-header{flex-wrap:wrap}
 }
 .gi{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.18em;display:inline-block}
+
+/* ---------- Gestor no telemóvel: Mensagens cabe num ecrã, lista de PTs sem cortes ---------- */
+@media(max-width:900px){
+  body.app-open .main:has(#panel-mensagens.active){display:flex;flex-direction:column;overflow:hidden}
+  body.app-open .main:has(#panel-mensagens.active) .topbar{flex-shrink:0}
+  body.app-open .main:has(#panel-mensagens.active) .content{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:10px 12px 12px}
+  #panel-mensagens.active{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #panel-mensagens .mgs{height:auto;min-height:0;flex:1 1 auto}
+  #panel-mensagens .mgs-list-col{min-height:0}
+  #panel-mensagens .chat-form{padding:8px 10px 10px}
+  #panel-mensagens .chat-form textarea{max-height:84px;padding:9px 14px}
+  #panel-mensagens .chat-send{width:40px;height:40px}
+  .topbar .flex.items-center.gap-12,.topbar .flex.items-center.gap-12>div{min-width:0}
+  .topbar-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pt-list{grid-template-columns:minmax(0,1fr)}
+  .pt-card{min-width:0}
+  .pt-card{padding:14px}
+  .pt-card-top{gap:10px}
+  .pt-who{flex:1 1 0;min-width:0}
+  .pt-stat{min-width:40px}.pt-stat strong{font-size:19px}
+  .pt-actions .pt-assign{flex:1 1 100%;min-width:0}
+}
 </style>
 
 </head>

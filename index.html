@@ -1981,6 +1981,12 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
   .pt-stat{min-width:40px}.pt-stat strong{font-size:19px}
   .pt-actions .pt-assign{flex:1 1 100%;min-width:0}
 }
+
+/* ---------- Login: caixa centrada no ecrã (vertical e horizontal), sem faixas ---------- */
+#login-screen{position:fixed;inset:0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;
+  padding:max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px))}
+#login-screen .login-box{margin:auto;width:100%}
+@media(max-width:520px){#login-screen{align-items:center;padding-top:max(16px, env(safe-area-inset-top, 0px))}}
 </style>
 
 </head>

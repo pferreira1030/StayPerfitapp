@@ -7058,7 +7058,9 @@ function renderProgressHub(elId, cd) {
     const rel = qHi !== null && qLo !== null ? `${f1(qHi)} vs ${f1(qLo)}` : '—';
     const relSub = qHi !== null && qLo !== null ? 'qualidade nas noites com 7h ou mais vs menos de 7h' : 'precisa de noites com mais e menos de 7h';
     body = `<div class="ph-kpis">${k('Horas (média)', hs.length ? f1(mean(hs)) + ' h' : '—', hs.length + ' registos')}${k('Qualidade (média)', qs.length ? f1(mean(qs)) + '/10' : '—', 'avaliação do aluno')}${k('Índice de sono', idx === null ? '—' : f1(idx) + '/10', 'média de horas e qualidade')}${k('Relação horas e qualidade', rel, relSub)}</div>
-      <div class="ph-card">${lineChartHTML(rowsS.filter(r => r.h > 0).map(r => ({ d: r.d, v: r.h, sub: r.q !== null ? 'Qualidade ' + f1(r.q) + '/10' : '' })), ' h')}</div>
+      <div class="ph-card"><div class="card-title" style="margin-bottom:4px">Índice de sono por noite</div><div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Junta horas e qualidade: sobe quando o aluno dorme mais e melhor, desce quando dorme menos ou pior (0 a 10).</div>${both.length >= 1
+        ? lineChartHTML(both.map(r => ({ d: r.d, v: Math.round((Math.min(r.h, 8) / 8 * 10 + r.q) / 2 * 10) / 10, sub: f1(r.h) + ' h de sono · qualidade ' + f1(r.q) + '/10' })), '/10')
+        : lineChartHTML(rowsS.filter(r => r.h > 0).map(r => ({ d: r.d, v: r.h, sub: 'Sem qualidade registada' })), ' h')}</div>
       ${rowsS.length ? `<div class="ph-table"><div class="ph-th"><span>Horas</span><span>Qualidade</span><span>Data</span></div>${rowsS.slice().reverse().map(r => `<div class="ph-tr"><span>${r.h > 0 ? f1(r.h) + ' h' : '—'}</span><span>${r.q !== null ? f1(r.q) + '/10' : '—'}</span><span>${phDateFull(r.d)}</span></div>`).join('')}</div>` : ''}`;
   } else if (tab === 'peso' || tab === 'passos') {
     const cfg = { peso: ['peso', ' kg', 'Valor da medição'], sono: ['sono', ' h', 'Horas de sono'], passos: ['passos', '', 'Passos'] }[tab];

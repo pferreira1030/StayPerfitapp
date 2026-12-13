@@ -1117,6 +1117,7 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 .ph-table{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
 .ph-th,.ph-tr{display:grid;grid-template-columns:1fr 1fr;padding:12px 16px;font-size:14px}
 .ph-th{color:var(--muted);font-size:12px;border-bottom:1px solid var(--border)}
+.ph-th:has(span:nth-child(3)),.ph-tr:has(span:nth-child(3)){grid-template-columns:1fr 1fr 1fr}
 .ph-tr:nth-child(even){background:var(--surface2)}
 .ph-tr span:last-child,.ph-th span:last-child{text-align:right;color:var(--muted)}
 .ph-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
@@ -2561,7 +2562,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
               <div class="form-row cols-4">
                 <div><label>Peso (kg)</label><input type="number" id="diario-peso" placeholder="ex: 75.5" step="0.1"></div>
                 <div><label>Horas de Sono</label><input type="number" id="diario-sono" placeholder="ex: 7" step="0.5"></div>
-                <div><label>Eficácia Sono (0-10)</label><input type="number" id="diario-eficacia" placeholder="ex: 8" min="0" max="10"></div>
+                <div><label>Qualidade do sono (0-10)</label><input type="number" id="diario-eficacia" placeholder="ex: 8" min="0" max="10"></div>
                 <div><label>Passos</label><input type="number" id="diario-passos" placeholder="ex: 12000"></div>
               </div>
               <div class="form-row cols-4">
@@ -4332,7 +4333,7 @@ function renderClientDetailTab(tabId) {
         <div class="form-row cols-4">
           <div><label>Peso (kg)</label><input type="number" id="cd-diario-peso" placeholder="75.5" step="0.1"></div>
           <div><label>Sono (h)</label><input type="number" id="cd-diario-sono" placeholder="7" step="0.5"></div>
-          <div><label>Eficácia Sono</label><input type="number" id="cd-diario-eficacia" placeholder="8" min="0" max="10"></div>
+          <div><label>Qualidade sono (0-10)</label><input type="number" id="cd-diario-eficacia" placeholder="8" min="0" max="10"></div>
           <div><label>Passos</label><input type="number" id="cd-diario-passos" placeholder="12000"></div>
         </div>
         <div class="form-row cols-4">
@@ -7028,7 +7029,21 @@ function renderProgressHub(elId, cd) {
   const tab = PH[elId].tab;
   const tabs = `<div class="ph-tabs">${PH_TABS.map(([k, l]) => `<button class="ph-tab ${tab === k ? 'on' : ''}" onclick="phTab('${elId}','${k}')">${l}</button>`).join('')}</div>`;
   let body = '';
-  if (tab === 'peso' || tab === 'sono' || tab === 'passos') {
+  if (tab === 'sono') {
+    const rowsS = (cd.diario || []).map(e => ({ d: e.data, h: phNum(e.sono), q: phNum(e.eficacia) })).filter(r => r.d && ((r.h !== null && r.h > 0) || r.q !== null)).sort((a, b) => a.d.localeCompare(b.d));
+    const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const f1 = v => v === null ? '—' : (Math.round(v * 10) / 10).toString().replace('.', ',');
+    const hs = rowsS.filter(r => r.h > 0).map(r => r.h), qs = rowsS.filter(r => r.q !== null).map(r => r.q);
+    const both = rowsS.filter(r => r.h > 0 && r.q !== null);
+    const idx = mean(both.map(r => (Math.min(r.h, 8) / 8 * 10 + r.q) / 2));
+    const qHi = mean(both.filter(r => r.h >= 7).map(r => r.q)), qLo = mean(both.filter(r => r.h < 7).map(r => r.q));
+    const k = (l, v, sub) => `<div class="ph-kpi"><div class="ph-kpi-l">${l}</div><div class="ph-kpi-v">${v}</div><div class="ph-kpi-s">${sub}</div></div>`;
+    const rel = qHi !== null && qLo !== null ? `${f1(qHi)} vs ${f1(qLo)}` : '—';
+    const relSub = qHi !== null && qLo !== null ? 'qualidade nas noites com 7h ou mais vs menos de 7h' : 'precisa de noites com mais e menos de 7h';
+    body = `<div class="ph-kpis">${k('Horas (média)', hs.length ? f1(mean(hs)) + ' h' : '—', hs.length + ' registos')}${k('Qualidade (média)', qs.length ? f1(mean(qs)) + '/10' : '—', 'avaliação do aluno')}${k('Índice de sono', idx === null ? '—' : f1(idx) + '/10', 'média de horas e qualidade')}${k('Relação horas e qualidade', rel, relSub)}</div>
+      <div class="ph-card">${lineChartHTML(rowsS.filter(r => r.h > 0).map(r => ({ d: r.d, v: r.h })), ' h')}</div>
+      ${rowsS.length ? `<div class="ph-table"><div class="ph-th"><span>Horas</span><span>Qualidade</span><span>Data</span></div>${rowsS.slice().reverse().map(r => `<div class="ph-tr"><span>${r.h > 0 ? f1(r.h) + ' h' : '—'}</span><span>${r.q !== null ? f1(r.q) + '/10' : '—'}</span><span>${phDateFull(r.d)}</span></div>`).join('')}</div>` : ''}`;
+  } else if (tab === 'peso' || tab === 'passos') {
     const cfg = { peso: ['peso', ' kg', 'Valor da medição'], sono: ['sono', ' h', 'Horas de sono'], passos: ['passos', '', 'Passos'] }[tab];
     const pts = phSeries(cd, cfg[0]);
     body = `<div class="ph-card">${lineChartHTML(pts, cfg[1])}</div>${phTable(pts, cfg[1], cfg[2])}`;
@@ -7443,6 +7458,7 @@ const ANAM = [
     { k: 'peso', l: 'Peso atual (kg)', type: 'number', step: '0.1', req: 1 },
     { k: 'profissao', l: 'Profissão', type: 'text' },
     { k: 'rotina', l: 'Como é o teu dia a dia?', type: 'select', o: ['Sedentário (maioria do tempo sentado)', 'Moderadamente ativo (de pé / a andar)', 'Muito ativo (trabalho físico)'], req: 1 },
+    { k: 'rotina_desc', l: 'Descreve brevemente a tua rotina diária', type: 'textarea', ph: 'Ex.: acordo às 7h, trabalho das 9h às 18h sentado, treino ao fim do dia, deito-me por volta da meia-noite.', req: 1 },
   ]},
   { t: 'Objetivos', f: [
     { k: 'objetivo', l: 'Objetivo principal', type: 'select', o: ['Perder gordura', 'Ganhar massa muscular', 'Recomposição corporal', 'Melhorar a saúde e o bem-estar', 'Melhorar o desempenho desportivo', 'Outro'], req: 1 },
@@ -7469,9 +7485,10 @@ const ANAM = [
     { k: 'parq4', l: 'Estás grávida ou a amamentar?', type: 'yn' },
   ]},
   { t: 'Alimentação e estilo de vida', f: [
-    { k: 'refeicoes', l: 'Refeições por dia', type: 'select', o: ['1 a 2', '3', '4', '5 ou mais'] },
+    { k: 'refeicoes', l: 'Refeições por dia', type: 'select', o: ['1 a 2', '3', '4', '5 ou mais'], req: 1 },
+    { k: 'horarios_ref', l: 'A que horas fazes normalmente as refeições? O que costumas comer?', type: 'textarea', ph: 'Ex.: 8h pequeno-almoço (pão e café), 13h almoço, 16h lanche, 20h30 jantar.', req: 1 },
     { k: 'alergias', l: 'Alergias ou intolerâncias alimentares', type: 'textarea', ph: 'Escreve "nenhuma" se não tens.', req: 1 },
-    { k: 'nao_gosta', l: 'Alimentos de que não gostas ou que não queres no plano', type: 'textarea' },
+    { k: 'nao_gosta', l: 'Alimentos de que não gostas ou que não queres no plano', type: 'textarea', ph: 'Escreve "nenhum" se comes de tudo.', req: 1 },
     { k: 'dieta', l: 'Seguiste alguma dieta antes? Como correu?', type: 'textarea' },
     { k: 'agua', l: 'Água por dia (litros)', type: 'number', step: '0.5' },
     { k: 'sono', l: 'Horas de sono por noite', type: 'number', step: '0.5', req: 1 },

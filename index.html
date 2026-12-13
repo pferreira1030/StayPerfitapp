@@ -1539,7 +1539,7 @@ body{background:var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlig
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 /* ---------- App shell: só o conteúdo faz scroll, as barras ficam fixas ---------- */
-body.app-open{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body.app-open{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
 body.app-open .app{height:100%;min-height:0}
 body.app-open .main{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .mobile-nav{display:none!important}
@@ -1881,7 +1881,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
   /* Barra de separadores fixa: 5 itens, sem scroll horizontal */
   body.app-open .mobile-nav{display:block!important}
   /* A barra faz parte do layout (coluna): o conteúdo termina acima dela e nunca fica escondido */
-  body.app-open{display:flex;flex-direction:column;height:100%;height:100dvh}
+  body.app-open{display:flex;flex-direction:column;height:auto}
   body.app-open .app{flex:1 1 auto;min-height:0;height:auto;overflow:hidden}
   body.app-open .main{height:auto;flex:1 1 auto;min-height:0}
   body.app-open .mobile-nav{position:relative!important;flex-shrink:0;order:99}
@@ -1890,6 +1890,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
     background:color-mix(in srgb,var(--surface) 92%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);
     border-top:1px solid var(--border)!important;padding:6px 6px calc(6px + var(--safe-b));
     -webkit-user-select:none;user-select:none}
+  .mobile-nav{min-height:calc(64px + var(--safe-b));box-sizing:border-box}
   .mobile-nav-track{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%}
   .mobile-nav-item{min-width:0;padding:6px 2px 4px;gap:3px;height:52px;justify-content:center;border-radius:12px;background:none!important;box-shadow:none!important;color:var(--muted);font-size:10.5px;font-weight:600}
   .mobile-nav-item .mn-icon{display:flex;font-size:0}
@@ -3684,20 +3685,62 @@ function doLogout() {
   document.getElementById('login-btn').textContent = 'Entrar';
 }
 
+// Mantém o login entre aberturas da app: só "sai" se não houver mesmo sessão guardada.
+// Falhas de rede/arranque lento (comuns ao abrir a app no iPhone) são repetidas e nunca apagam a sessão.
+const _sleep = ms => new Promise(r => setTimeout(r, ms));
+function _hasStoredSession() { try { return !!localStorage.getItem('sp-auth'); } catch(e) { return false; } }
+
 async function checkSession() {
-  try {
-    const session = await window._sbSession();
-    if (!session) return false;
-    const db = await getDB();
-    const user = db.users.find(u => u.id === session.user.id);
-    if (!user) return false;
-    if (user.role === 'client') {
-      const cd = db.clientsData?.[user.id];
-      if (!cd || cd.perfil?.pagamento === 'em_falta') { window._sbSignOut(); return false; }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
+  let session = null;
+  for (let i = 0; i < 4 && !session; i++) {
+    try { session = await window._sbSession(); } catch(e) { session = null; }
+    if (session || !_hasStoredSession()) break;   // sem sessão guardada: é mesmo um logout
+    await _sleep(600 + i * 700);                  // há sessão guardada mas a leitura falhou: tenta de novo
+  }
+  if (!session) return false;
+
+  let user = null, db = null;
+  for (let i = 0; i < 3 && !user; i++) {
+    try {
+      db = await window._sbLoadDB();
+      if (!db.brand) db.brand = buildInitDB().brand;
+      _dbCache = db; window._dbCache = db;
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) {}
+    } catch(e) { db = null; }
+    user = db && db.users.find(u => u.id === session.user.id);
+    if (!user) await _sleep(500 + i * 700);
+  }
+  if (!user) {
+    // sem ligação: entra com a cópia local (o login continua válido), se ela tiver este utilizador
+    const cached = getDBSync();
+    user = cached.users.find(u => u.id === session.user.id);
+    db = cached;
+  }
+  if (!user) { _retryLoginWhenOnline(); return false; }
+  if (user.role === 'client') {
+    const cd = db.clientsData?.[user.id];
+    if (!cd || cd.perfil?.pagamento === 'em_falta') { window._sbSignOut(); return false; }
+  }
+  currentUser = user;
+  return true;
+}
+
+// Se a sessão existe mas não deu para carregar (sem rede), tenta outra vez quando a rede/app voltar
+let _retryArmed = false;
+function _retryLoginWhenOnline() {
+  if (_retryArmed || !_hasStoredSession()) return;
+  _retryArmed = true;
+  const go = async () => {
+    if (currentUser) return;
+    if (await checkSession()) {
+      _retryArmed = false;
+      window.removeEventListener('online', go); document.removeEventListener('visibilitychange', vis);
+      loadApp();
     }
-    currentUser = user;
-    return true;
-  } catch(e) { return false; }
+  };
+  const vis = () => { if (document.visibilityState === 'visible') go(); };
+  window.addEventListener('online', go); document.addEventListener('visibilitychange', vis);
 }
 
 // ============================================================

@@ -1423,34 +1423,31 @@ body.is-admin :is(button,a,input,select,textarea,.nav-item):focus-visible{outlin
 @media(max-width:600px){.an-grid{grid-template-columns:1fr}}
 
 /* ===== Animação de entrada ===== */
-#intro{position:fixed;inset:0;z-index:100000;background:#050505;display:grid;place-items:center;overflow:hidden;cursor:pointer;transition:opacity .7s cubic-bezier(.4,0,.2,1)}
-#intro .in-glow{position:absolute;inset:-20%;background:radial-gradient(closest-side at 50% 50%,rgba(232,33,63,.22),rgba(232,33,63,.06) 45%,rgba(5,5,5,0) 100%);opacity:0}
+#intro{position:fixed;inset:0;z-index:2147483000;background:#050505;display:grid;place-items:center;overflow:hidden;cursor:pointer;transition:opacity .7s cubic-bezier(.4,0,.2,1)}
+#intro .in-glow{position:absolute;inset:-20%;background:radial-gradient(closest-side at 50% 50%,rgba(232,33,63,.2),rgba(232,33,63,.05) 45%,rgba(5,5,5,0) 100%);opacity:0}
 #intro .in-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px;transition:transform .8s cubic-bezier(.4,0,.2,1)}
-#intro .in-logo{position:relative;width:200px;max-width:56vw;opacity:0;transform:translateY(16px) scale(.94)}
-#intro .in-logo img{display:block;width:100%;height:auto}
-#intro .in-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);transform:translateX(-130%);-webkit-mask:url(intro-logo.png) center/contain no-repeat;mask:url(intro-logo.png) center/contain no-repeat;mix-blend-mode:soft-light}
+#intro .in-logo{width:200px;max-width:56vw;clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%);opacity:0}
+#intro .in-logo img{display:block;width:100%;height:auto;transform:scale(1.04)}
 #intro .in-word{font:500 12px/1 'Geist','DM Sans',system-ui,sans-serif;letter-spacing:.6em;padding-left:.6em;color:#d8d8d8;opacity:0;transform:translateY(8px)}
 #intro .in-bar{width:110px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;opacity:0}
 #intro .in-bar span{display:block;height:100%;width:100%;background:#e8213f;transform:scaleX(0);transform-origin:left}
 #intro.run .in-glow{animation:inFade 1.4s .1s ease-out forwards}
-#intro.run .in-logo{animation:inLogo 1.2s .35s cubic-bezier(.22,1,.36,1) forwards}
-#intro.run .in-shine{animation:inShine 1.1s 1.5s cubic-bezier(.45,0,.25,1) forwards}
-#intro.run .in-word{animation:inWord 1s 1.2s cubic-bezier(.22,1,.36,1) forwards}
-#intro.run .in-bar{animation:inFade .6s 1.2s ease-out forwards}
-#intro.run .in-bar span{animation:inBar 1.9s 1.3s cubic-bezier(.65,0,.35,1) forwards}
+#intro.run .in-logo{animation:inWipe 1.3s .3s cubic-bezier(.65,0,.35,1) forwards}
+#intro.run .in-logo img{animation:inSettle 2s .3s cubic-bezier(.22,1,.36,1) forwards}
+#intro.run .in-word{animation:inWord 1s 1.3s cubic-bezier(.22,1,.36,1) forwards}
+#intro.run .in-bar{animation:inFade .6s 1.3s ease-out forwards}
+#intro.run .in-bar span{animation:inBar 1.8s 1.4s cubic-bezier(.65,0,.35,1) forwards}
 #intro.out{opacity:0;pointer-events:none}
 #intro.out .in-stage{transform:scale(1.04)}
 @keyframes inFade{to{opacity:1}}
-@keyframes inLogo{to{opacity:1;transform:none}}
-@keyframes inShine{to{transform:translateX(130%)}}
+@keyframes inWipe{0%{opacity:1;clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%)}100%{opacity:1;clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%)}}
+@keyframes inSettle{to{transform:none}}
 @keyframes inWord{to{opacity:.8;transform:none}}
 @keyframes inBar{to{transform:scaleX(1)}}
-/* conteúdo entra depois da animação */
-body.intro-done .login-box{animation:inUp .8s cubic-bezier(.22,1,.36,1) both}
-body.app-open #app-screen .panel.active{animation:inUp .6s cubic-bezier(.22,1,.36,1) both}
-body:not(.intro-done) #app-screen,body:not(.intro-done) #login-screen{visibility:hidden}
+/* o painel entra depois da animação */
+body.intro-done #app-screen .panel.active{animation:inUp .6s cubic-bezier(.22,1,.36,1) both}
 @keyframes inUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}body .login-box,body .panel.active{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}body .panel.active{animation:none!important}}
 </style>
 <style id="sp-skin">
 /* ==========================================================================
@@ -1892,11 +1889,11 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 
 </head>
 <body>
-<!-- ANIMAÇÃO DE ENTRADA (sempre que a app abre ou volta a ficar visível) -->
-<div id="intro" class="run" aria-hidden="true" onclick="introEnd()">
+<!-- ANIMAÇÃO DE ENTRADA (depois do login, ao abrir a app e ao voltar a ela) -->
+<div id="intro" aria-hidden="true" onclick="introEnd()" style="display:none">
   <div class="in-glow"></div>
   <div class="in-stage">
-    <div class="in-logo"><img src="intro-logo.png" alt="" width="220" height="112"><span class="in-shine"></span></div>
+    <div class="in-logo"><img src="intro-logo.png" alt="" width="220" height="112"></div>
     <div class="in-word">STAYPERFIT</div>
     <div class="in-bar"><span></span></div>
   </div>
@@ -1906,12 +1903,11 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
   var el=document.getElementById('intro'), t1=null, t2=null, hiddenAt=0;
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DUR=reduce?600:3400;
-  window.introEnd=function(){ clearTimeout(t1); if(el.classList.contains('out'))return; el.classList.add('out'); t2=setTimeout(function(){el.style.display='none';document.body.classList.add('intro-done');},700); };
-  function play(){ clearTimeout(t1); clearTimeout(t2); el.style.display=''; el.classList.remove('run','out'); void el.offsetWidth; el.classList.add('run'); t1=setTimeout(window.introEnd,DUR); }
-  t1=setTimeout(window.introEnd,DUR);
+  window.introEnd=function(){ clearTimeout(t1); if(el.style.display==='none'||el.classList.contains('out'))return; el.classList.add('out'); t2=setTimeout(function(){el.style.display='none';el.classList.remove('run','out');document.body.classList.add('intro-done');},700); };
+  window.introPlay=function(){ clearTimeout(t1); clearTimeout(t2); document.body.classList.remove('intro-done'); el.style.display=''; el.classList.remove('run','out'); void el.offsetWidth; el.classList.add('run'); t1=setTimeout(window.introEnd,DUR); };
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){ hiddenAt=Date.now(); return; }
-    if(hiddenAt && Date.now()-hiddenAt>30000) play();
+    if(hiddenAt && Date.now()-hiddenAt>30000 && document.body.classList.contains('app-open')) window.introPlay();
   });
 })();
 </script>
@@ -3875,6 +3871,7 @@ function reloadAfterSync() {
 }
 
 function loadApp() {
+  if (window.introPlay) introPlay();
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app-screen').style.display = 'flex';
   document.body.classList.add('app-open');

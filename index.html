@@ -28,6 +28,7 @@ window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|g
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon.ico">
 
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <script>
@@ -1308,6 +1309,93 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
   #lc-table tbody td:nth-child(2), #lc-table tbody td:nth-child(3) { display:none; }
   #lc-table thead th:nth-child(5), #lc-table tbody td:nth-child(5) { display:none; }
 }
+
+/* ==========================================================================
+   GESTOR — mesmo aspeto do site stayperfit.pt (preto, vermelho, Geist)
+   ========================================================================== */
+body.is-admin{
+  --bg:#080808;--surface:#0f0f0f;--surface2:#141414;--surface3:#1b1b1b;
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
+  --text:#efefef;--muted:#9a9a9a;--success:#22c55e;--danger:#ff4d4d;
+  --card-radius:20px;--f:'Geist','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:transparent;font-family:var(--f);-webkit-font-smoothing:antialiased;
+}
+html:has(body.is-admin){background:#080808}
+body.is-admin .app,body.is-admin .main{background:transparent}
+body.is-admin::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1100px 560px at 80% -12%,rgba(255,0,0,.14),transparent 60%),radial-gradient(800px 480px at -10% 35%,rgba(255,0,0,.05),transparent 60%),#080808}
+body.is-admin::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.3) 50%,transparent 90%);mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.3) 50%,transparent 90%)}
+body.is-admin,body.is-admin input,body.is-admin select,body.is-admin textarea,body.is-admin button,
+body.is-admin .topbar-title,body.is-admin .section-title,body.is-admin .card-title,body.is-admin .nav-item,body.is-admin .btn{font-family:var(--f)}
+/* números grandes: Geist apertada, como os títulos do site */
+body.is-admin .mg-kpi-v,body.is-admin .stat-val,body.is-admin .ph-kpi-v{font-family:var(--f)!important;font-weight:600;letter-spacing:-.04em;font-size:36px;line-height:1.05}
+body.is-admin .mg-kpi-l,body.is-admin .stat-label,body.is-admin .ph-kpi-l{font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--muted);font-weight:500}
+/* barra lateral e topo em vidro */
+body.is-admin .sidebar{background:rgba(10,10,10,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-right:1px solid var(--border)}
+body.is-admin .topbar{background:rgba(8,8,8,.7);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--border)}
+body.is-admin .topbar-title{font-weight:600;letter-spacing:-.03em;font-size:22px}
+body.is-admin .nav-label{font-size:11px;letter-spacing:.12em;color:#6b6b6b;font-weight:600}
+body.is-admin .nav-item{border-radius:12px;min-height:44px;font-weight:500;color:#b5b5b5;position:relative;transition:background .18s,color .18s}
+body.is-admin .nav-item:hover{background:rgba(255,255,255,.04);color:#fff}
+body.is-admin .nav-item.active{background:linear-gradient(90deg,rgba(255,0,0,.16),rgba(255,0,0,.04));color:#fff}
+body.is-admin .nav-item.active::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+body.is-admin .nav-item.active .icon{color:var(--accent)}
+body.is-admin .sidebar-user{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:18px}
+/* cartões */
+body.is-admin .card,body.is-admin .mg-kpi,body.is-admin .client-card,body.is-admin .stat-card,body.is-admin .mg-card,body.is-admin .pt-card,body.is-admin .ph-card,body.is-admin .ph-kpi,body.is-admin .ph-table,body.is-admin .client-detail-header{
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012)) ,#0e0e0e;border:1px solid var(--border);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+body.is-admin .client-card:hover,body.is-admin .pt-card:hover{border-color:rgba(255,0,0,.35)}
+body.is-admin .stat-card .accent-line{display:none}
+body.is-admin .mg-kpi.bad .mg-kpi-v,body.is-admin .mg-kpi.bad .mg-kpi-v{color:#ff4d4d}
+/* botões em pílula, como o site */
+body.is-admin .btn{border-radius:999px;font-weight:600;letter-spacing:-.005em;min-height:40px;padding:10px 18px;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+body.is-admin .btn-sm{min-height:36px;padding:8px 14px;font-size:13px}
+body.is-admin .btn-accent{background:var(--accent);color:#fff;box-shadow:0 8px 24px -8px rgba(255,0,0,.6)}
+body.is-admin .btn-accent:hover{background:#e00000;transform:translateY(-1px)}
+body.is-admin .btn-ghost{background:rgba(255,255,255,.04);border:1px solid var(--border-strong);color:#efefef}
+body.is-admin .btn-ghost:hover{border-color:rgba(255,255,255,.3);color:#fff}
+body.is-admin .btn-danger{background:rgba(255,0,0,.08);border:1px solid rgba(255,0,0,.28);color:#ff6b6b}
+/* etiquetas e chips */
+body.is-admin .mg-chip,body.is-admin .ph-tab{border-radius:999px;border:1px solid var(--border-strong);background:rgba(255,255,255,.03);color:#b5b5b5}
+body.is-admin .mg-chip.on,body.is-admin .ph-tab.on{background:rgba(255,0,0,.12);border-color:rgba(255,0,0,.45);color:#ff4d4d}
+body.is-admin .mg-tag{border-radius:999px}
+body.is-admin .mg-tag.danger{background:rgba(255,0,0,.12);border:1px solid rgba(255,0,0,.28);color:#ff4d4d}
+body.is-admin .client-avatar,body.is-admin .client-detail-avatar{background:radial-gradient(circle at 30% 25%,rgba(255,0,0,.35),rgba(255,0,0,.08));color:#fff;border:1px solid rgba(255,0,0,.3);font-family:var(--f);font-weight:600}
+body.is-admin .search-bar input,body.is-admin input,body.is-admin select,body.is-admin textarea{border-radius:14px;background:#0c0c0c;border:1px solid var(--border-strong)}
+body.is-admin .search-bar{border-radius:999px;background:#0c0c0c;border:1px solid var(--border-strong)}
+body.is-admin .search-bar input{background:none!important;border:0!important;border-radius:0}
+body.is-admin .mgr-pick{border-radius:999px;background:rgba(255,255,255,.04);border-color:var(--border-strong)}
+body.is-admin .mgr-pick select{background:transparent;border:0}
+body.is-admin .modal{background:#0e0e0e;border:1px solid var(--border-strong);border-radius:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+body.is-admin .mg-row{border-top-color:var(--border)}
+body.is-admin .mg-bar{background:rgba(255,255,255,.06)}
+/* foco visível (teclado) e menos animação quando pedido */
+body.is-admin :is(button,a,input,select,textarea,.nav-item):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){body.is-admin *{transition:none!important;animation:none!important}}
+/* cabeçalho estilo site */
+.eyebrow-chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:#9a9a9a;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);padding:5px 13px 5px 10px;border-radius:999px}
+.eyebrow-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,0,0,.18)}
+/* ===== PTs ===== */
+.pt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.pt-h{margin:12px 0 4px;font-size:clamp(28px,3vw,38px);font-weight:600;letter-spacing:-.04em;line-height:1.05}
+.pt-sub{margin:0;color:var(--muted);font-size:14px}
+.pt-kpis{grid-template-columns:repeat(3,1fr)!important}
+.pt-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.pt-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.pt-card-top{display:flex;align-items:center;gap:12px}
+.pt-who{flex:1;min-width:0}.pt-name{font-weight:600;font-size:16px}.pt-mail{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-stat{text-align:center;min-width:54px}.pt-stat strong{display:block;font-size:22px;font-weight:600;letter-spacing:-.03em}.pt-stat span{font-size:11px;color:var(--muted)}
+.pt-students{display:flex;flex-wrap:wrap;gap:6px}
+.pt-chip{display:inline-flex;align-items:center;border:1px solid var(--border-strong);border-radius:999px;background:rgba(255,255,255,.03);overflow:hidden}
+.pt-chip-n{background:none;border:0;color:var(--text);font:500 13px var(--f,inherit);padding:7px 10px 7px 12px;cursor:pointer}
+.pt-chip-x{background:none;border:0;border-left:1px solid var(--border);color:var(--muted);font-size:16px;line-height:1;padding:7px 10px;cursor:pointer}
+.pt-chip-x:hover{color:#ff4d4d}
+.pt-none{font-size:13px;color:var(--muted)}
+.pt-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pt-assign{flex:1;min-width:170px;border-radius:999px!important;padding:9px 14px}
+@media(max-width:700px){.pt-list{grid-template-columns:1fr}.pt-kpis{grid-template-columns:repeat(3,1fr)!important}}
 </style>
 <style id="sp-skin">
 /* ==========================================================================
@@ -1818,6 +1906,9 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
         <button class="nav-item" onclick="showPanel('admin',this)">
           <span class="icon"></span> Alunos
         </button>
+        <button class="nav-item owner-only" id="nav-pts" onclick="showPanel('admin-pts',this)">
+          <span class="icon"></span> PTs
+        </button>
         <button class="nav-item" id="nav-mensagens" onclick="showPanel('mensagens',this)">
           <span class="icon"></span> Mensagens <span class="nav-badge" id="nav-msg-badge"></span>
         </button>
@@ -1949,6 +2040,20 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
           </div>
           <div id="ov-table"></div>
         </div>
+      </div>
+
+      <!-- ===== PERSONAL TRAINERS (só administrador) ===== -->
+      <div class="panel" id="panel-admin-pts">
+        <div class="pt-head">
+          <div>
+            <span class="eyebrow-chip"><span class="dot"></span>Equipa</span>
+            <h2 class="pt-h">Personal Trainers</h2>
+            <p class="pt-sub">Cria contas de PT, muda passwords e distribui os alunos por cada um.</p>
+          </div>
+          <button class="btn btn-accent" onclick="openNewPtModal()">+ Novo PT</button>
+        </div>
+        <div class="mg-kpis pt-kpis" id="pt-kpis"></div>
+        <div id="pt-list" class="pt-list"></div>
       </div>
 
       <!-- ===== MENSAGENS (gestor) ===== -->
@@ -3701,6 +3806,7 @@ function loadApp() {
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('nav-admin-section').style.display = isAdmin ? '' : 'none';
   { const nc = document.getElementById('nav-config'); if (nc) nc.style.display = isOwner() ? '' : 'none'; }
+  document.querySelectorAll('.owner-only').forEach(el => { el.style.display = isOwner() ? '' : 'none'; });
   document.querySelectorAll('#nc-role .owner-opt').forEach(o => { o.hidden = !isOwner(); o.disabled = !isOwner(); });
   { const r = document.getElementById('nc-role'); if (r && r.parentElement) r.parentElement.style.display = isOwner() ? '' : 'none'; if (r && !isOwner()) r.value = 'client'; }
 
@@ -4489,15 +4595,18 @@ function editClientPermsQuick(clientId) {
 }
 
 async function deleteClient(clientId, name) {
-  if (!confirm(`Apagar cliente "${name}"? A conta e todos os dados serão eliminados.`)) return;
+  const _isPt = getDBSync().users.find(u => u.id === clientId)?.role === 'admin';
+  if (!confirm(_isPt ? `Apagar o PT "${name}"? A conta é eliminada e os alunos dele ficam sem PT.` : `Apagar cliente "${name}"? A conta e todos os dados serão eliminados.`)) return;
   try { await window._sbAdmin('delete_user', { id: clientId }); }
   catch(e) { showToast(e.message || 'Não foi possível apagar.', true); return; }
   const db = getDBSync();
   db.users = db.users.filter(u => u.id !== clientId);
+  db.users.forEach(u => { if (u.coach_id === clientId) u.coach_id = null; });
   delete db.clientsData[clientId];
   if (window._snap) delete window._snap.cd[clientId];
-  renderAdminStats(); renderClientCards(); populatePermsSelect();
-  showToast('Cliente apagado.');
+  renderAdminStats(); renderClientCards(); populatePermsSelect(); mgrRefreshSelect();
+  if (document.getElementById('panel-admin-pts')?.classList.contains('active')) renderPts();
+  showToast(_isPt ? 'PT apagado.' : 'Cliente apagado.');
 }
 
 async function renewPayment(plan) {
@@ -4543,6 +4652,48 @@ function openNewClientModal() {
   openModal('modal-new-client');
 }
 
+function openNewPtModal() {
+  document.getElementById('nc-role').value = 'admin';
+  toggleClientFields('admin');
+  openModal('modal-new-client');
+}
+
+function renderPts() {
+  const el = document.getElementById('pt-list');
+  if (!el || !isOwner()) return;
+  const db = getDBSync();
+  const pts = db.users.filter(u => u.role === 'admin').sort((a, b) => (b.id === currentUser.id) - (a.id === currentUser.id) || a.name.localeCompare(b.name));
+  const clients = db.users.filter(u => u.role === 'client');
+  const semPt = clients.filter(u => !u.coach_id);
+  const k = (l, v, sub, cls = '') => `<div class="mg-kpi ${cls}"><div class="mg-kpi-l">${l}</div><div class="mg-kpi-v">${v}</div><div class="mg-kpi-s">${sub}</div></div>`;
+  document.getElementById('pt-kpis').innerHTML =
+    k('Personal Trainers', pts.length, 'contas ativas') +
+    k('Alunos', clients.length, 'no total') +
+    k('Sem PT', semPt.length, semPt.length ? 'por atribuir' : 'todos atribuídos', semPt.length ? 'warn' : 'good');
+  el.innerHTML = pts.map(pt => {
+    const mine = clients.filter(c => c.coach_id === pt.id);
+    const ativos = mine.filter(c => db.clientsData[c.id]?.perfil?.pagamento === 'ativo').length;
+    const isMe = pt.id === currentUser.id;
+    const others = clients.filter(c => c.coach_id !== pt.id);
+    return `<div class="pt-card">
+      <div class="pt-card-top">
+        <div class="client-avatar">${mgInitials(pt.name)}</div>
+        <div class="pt-who"><div class="pt-name">${escH(pt.name)}${isMe ? ' <span class="mg-tag">Tu</span>' : ''}</div><div class="pt-mail">${escH(pt.email)}</div></div>
+        <div class="pt-stat"><strong>${mine.length}</strong><span>aluno${mine.length === 1 ? '' : 's'}</span></div>
+        <div class="pt-stat"><strong>${ativos}</strong><span>ativos</span></div>
+      </div>
+      <div class="pt-students">
+        ${mine.length ? mine.map(c => `<span class="pt-chip"><button class="pt-chip-n" onclick="openClientDetail('${c.id}')">${escH(c.name)}</button>${isMe ? '' : `<button class="pt-chip-x" onclick="setClientCoach('${c.id}', null).then(renderPts)" aria-label="Retirar ${escH(c.name)} a este PT" title="Retirar">&times;</button>`}</span>`).join('') : '<span class="pt-none">Ainda sem alunos atribuídos.</span>'}
+      </div>
+      <div class="pt-actions">
+        ${others.length ? `<select class="pt-assign" onchange="if(this.value){setClientCoach(this.value,'${pt.id}').then(renderPts)}" aria-label="Atribuir aluno a ${escH(pt.name)}"><option value="">+ Atribuir aluno...</option>${others.map(c => `<option value="${c.id}">${escH(c.name)}${c.coach_id ? ' (de ' + escH(db.users.find(u => u.id === c.coach_id)?.name?.split(' ')[0] || 'outro PT') + ')' : ' (sem PT)'}</option>`).join('')}</select>` : ''}
+        ${isMe ? '' : `<button class="btn btn-ghost btn-sm" onclick="resetClientPassword('${pt.id}','${escH(pt.name).replace(/'/g, "\\'")}')">Password</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteClient('${pt.id}','${escH(pt.name).replace(/'/g, "\\'")}')">Apagar</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
 function toggleClientFields(role) {
   const fields = document.getElementById('nc-client-fields');
   const title = document.getElementById('nc-modal-title');
@@ -4577,6 +4728,7 @@ async function createClient() {
   }
   closeModal('modal-new-client');
   mgrRefreshSelect();
+  if (document.getElementById('panel-admin-pts')?.classList.contains('active')) renderPts();
   renderAdminStats(); renderClientCards(); populatePermsSelect();
   showToast(`${role==='admin'?'Personal Trainer':'Cliente'} "${nome}" criado!`);
   ['nc-nome','nc-email','nc-pass','nc-peso'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
@@ -6863,6 +7015,7 @@ const NAV_ICONS = {
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  team:'<circle cx="12" cy="7.5" r="3.2"/><path d="M5.5 20c.7-3.4 3.3-5.5 6.5-5.5s5.8 2.1 6.5 5.5"/><circle cx="4.8" cy="10" r="2.2"/><circle cx="19.2" cy="10" r="2.2"/>',
   chat:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/>',
   run:'<circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5"/><path d="M6.5 11.5 9 8.5l4 .5 2.5 3.5 3 .5"/><path d="M11 15l2-6"/>'
 };
@@ -6870,7 +7023,7 @@ function navIcon(name) {
   return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[name]||''}</svg>`;
 }
 const PANEL_ICONS = {
-  'admin':'users','admin-overview':'chart','mensagens':'chat','admin-perms':'lock','admin-brand':'palette','admin-exercicios':'list',
+  'admin':'users','admin-pts':'team','admin-overview':'chart','mensagens':'chat','admin-perms':'lock','admin-brand':'palette','admin-exercicios':'list',
   'dashboard':'home','diario':'calendar','treino':'dumbbell','plano-alimentar':'food',
   'alimentos':'search','conversora':'swap','receitas':'book','lista-compras':'cart',
   'questionario':'check','progresso':'trend','perfil':'user','corrida':'run',
@@ -6878,8 +7031,8 @@ const PANEL_ICONS = {
 };
 const OWNER_EMAIL = 'pferreira1030@gmail.com';
 const isOwner = () => !!currentUser && currentUser.role === 'admin' && String(currentUser.email || '').toLowerCase() === OWNER_EMAIL;
-const OWNER_ONLY_PANELS = ['admin-perms','admin-brand','admin-exercicios','alimentos','receitas'];
-const ADMIN_ONLY_PANELS = ['admin','admin-overview','mensagens','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
+const OWNER_ONLY_PANELS = ['admin-pts','admin-perms','admin-brand','admin-exercicios','alimentos','receitas'];
+const ADMIN_ONLY_PANELS = ['admin-pts','admin','admin-overview','mensagens','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
 let _mobileTabs = [], _moreItems = [];
 
 // Barra inferior fixa com 5 separadores (sem scroll horizontal — evita o gesto
@@ -6899,7 +7052,7 @@ function buildMobileNav() {
       {id:'cd-dashboard', label:'Resumo aluno'}, {id:'cd-progresso', label:'Progresso'}, {id:'cd-questionario', label:'Check-ins'}, {id:'cd-diario', label:'Diário'},
       ...(anyClientCorridaEnabled() ? [{id:'corrida', label:'Corrida'}] : []),
       {id:'plano-alimentar', label:'Nutrição'},
-      ...(isOwner() ? [{id:'admin-exercicios', label:'Exercícios'}, {id:'alimentos', label:'Alimentos'}, {id:'receitas', label:'Receitas'}, {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'}] : []),
+      ...(isOwner() ? [{id:'admin-pts', label:'PTs'}, {id:'admin-exercicios', label:'Exercícios'}, {id:'alimentos', label:'Alimentos'}, {id:'receitas', label:'Receitas'}, {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'}] : []),
     ];
   } else {
     _mobileTabs = [
@@ -7056,7 +7209,7 @@ function showPanel(panelId, navEl) {
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if (navEl) navEl.classList.add('active');
   const titles={
-    'admin':'Alunos','admin-overview':'Visão geral','mensagens':'Mensagens','admin-perms':'Permissões','admin-brand':'Personalizar',
+    'admin':'Alunos','admin-pts':'Personal Trainers','admin-overview':'Visão geral','mensagens':'Mensagens','admin-perms':'Permissões','admin-brand':'Personalizar',
     'admin-exercicios':'Base de Exercícios',
     'client-detail':'Perfil do Cliente',
     'dashboard':'Dashboard','diario':'Diário','treino':'Plano de Treino','corrida':'Plano de Corrida',
@@ -7075,6 +7228,7 @@ function showPanel(panelId, navEl) {
   if (panelId==='lista-compras') generateShoppingList();
   if (panelId==='admin') loadAdminPanel();
   if (panelId==='admin-overview') renderOverview();
+  if (panelId==='admin-pts') renderPts();
   if (panelId==='mensagens') { renderMsgList(); if (CHAT.open) mgsOpen(CHAT.open); }
   if (panelId==='admin-brand') applyBrand();
   if (panelId==='admin-exercicios') renderExerciciosTable();

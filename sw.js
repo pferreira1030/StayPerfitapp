@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stayperfit-v3';
+const CACHE_NAME = 'stayperfit-v4';
 const urlsToCache = ['./', './index.html', './manifest.json', './icon-192x192.png', './icon-512x512.png', './intro-logo.png'];
 
 self.addEventListener('install', event => {
@@ -15,7 +15,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+  const nav = event.request.mode === 'navigate';
+  event.respondWith(fetch(event.request, nav ? { cache: 'no-store' } : undefined).catch(() => caches.match(event.request).then(r => r || caches.match('./index.html'))));
 });
 
 // Notificações push (mensagens do chat)

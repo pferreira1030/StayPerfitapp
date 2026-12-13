@@ -8924,11 +8924,32 @@ function cdCorridaRemoveLog(id) {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open-chat' && typeof currentUser !== 'undefined' && currentUser) { try { chatToggle(); } catch(err) {} } });
-    navigator.serviceWorker.register('./sw.js')
-      .then(reg => console.log('SW registered'))
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then(reg => { try { reg.update(); } catch (e) {} })
       .catch(err => console.log('SW error', err));
   });
 }
+// Atualização automática: se houver uma versão nova publicada, recarrega (sem interromper treinos ou escrita).
+(function () {
+  const mine = document.querySelector('meta[name="app-build"]')?.content;
+  let busy = false;
+  async function check() {
+    if (busy || !mine || location.protocol === 'file:') return; busy = true;
+    try {
+      const t = await fetch('./?build=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+      const m = t.match(/name="app-build" content="([^"]+)"/);
+      const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
+      if (m && m[1] !== mine && !document.body.classList.contains('in-workout') && !typing && !document.getElementById('anam-gate')) {
+        try { flushAllAutoSaves(); } catch (e) {}
+        setTimeout(() => location.reload(), 300);
+      }
+    } catch (e) {}
+    busy = false;
+  }
+  window.addEventListener('load', () => setTimeout(check, 4000));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  setInterval(check, 15 * 60 * 1000);
+})();
 </script>
 </body>
 </html>

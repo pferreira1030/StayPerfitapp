@@ -1466,6 +1466,40 @@ body.intro-done #app-screen .panel.active{animation:inUp .6s cubic-bezier(.22,1,
 .sparkline-wrap:has(.ph-chart){height:auto}.sparkline-wrap .ph-chart svg{height:auto}
 
 @media (max-width:600px){.ph-tx{font-size:20px}.ph-line{stroke-width:3.6}.ph-dot{stroke-width:3}.ph-chart .ph-hl{stroke-width:2}}
+
+/* Anamnese v2: páginas e campos próprios */
+#anam-gate .an-wrap{max-width:640px;padding:22px 16px 48px}
+#anam-gate .an-head h2{font-size:30px;margin:10px 0 4px}
+#anam-gate .an-head p{font-size:14px;margin:0 0 16px}
+.an-prog{margin:0 0 16px}.an-prog-t{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.an-prog-t span:last-child{color:var(--text);font-weight:600}
+.an-prog-b{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.an-prog-b i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.an-page{display:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 16px}
+.an-page.on{display:block;animation:anIn .35s cubic-bezier(.22,1,.36,1)}
+@keyframes anIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.an-page h3{margin:0 0 14px;font:600 18px 'Geist','DM Sans',sans-serif;letter-spacing:-.02em}
+#anam-gate .an-grid{gap:14px 12px}
+#anam-gate .an-f label{font-size:13px;margin-bottom:6px;color:#d0d0d0;font-weight:500}
+#anam-gate .an-f input[type=text],#anam-gate .an-f textarea,#anam-gate .an-date input{width:100%;font-size:15px;padding:10px 12px;min-height:42px;border-radius:12px;background:#0f0f0f;border:1px solid rgba(255,255,255,.1);color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;resize:none;font-family:inherit;margin:0;box-sizing:border-box}
+#anam-gate .an-f textarea{min-height:64px;line-height:1.45}
+#anam-gate .an-f input:focus,#anam-gate .an-f textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.an-num{position:relative}.an-num input{padding-right:40px!important}.an-num span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none}
+.an-date{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}.an-date input{text-align:center}
+.an-chips{display:flex;flex-wrap:wrap;gap:6px}
+.an-chip{font:inherit;font-size:13.5px;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:#0f0f0f;color:#cfcfcf;cursor:pointer;transition:background .15s,border-color .15s,color .15s;-webkit-tap-highlight-color:transparent;line-height:1.2}
+.an-chip:active{transform:scale(.97)}
+.an-chip.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--text)}
+.an-f.bad label{color:#ff6b6b}.an-f.bad input,.an-f.bad textarea,.an-f.bad .an-chip{border-color:rgba(255,80,80,.55)!important}
+.an-note{font-size:14px;color:var(--muted);margin:0 0 14px}
+#anam-gate .an-consent{display:flex!important;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#0f0f0f;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;font:inherit;font-size:14px!important;line-height:1.5;color:var(--text);cursor:pointer}
+.an-box{flex:0 0 20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.35);margin-top:1px;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.an-consent.on .an-box{background:var(--accent);border-color:var(--accent)}
+.an-consent.on .an-box::after{content:'';width:9px;height:5px;border:2px solid #000;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.an-nav{display:flex;gap:10px;margin-top:14px}
+.an-back{font:inherit;font-size:15px;font-weight:600;padding:13px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--text);cursor:pointer}
+.an-next{flex:1;justify-content:center;padding:13px!important;font-size:15px!important}
+.an-out{display:block;margin:16px auto 0}
+@media(max-width:600px){#anam-gate .an-grid{grid-template-columns:1fr 1fr}#anam-gate .an-f{grid-column:1/-1}#anam-gate .an-f.half{grid-column:auto}}
 </style>
 <style id="sp-skin">
 /* ==========================================================================
@@ -7517,51 +7551,112 @@ const ANAM = [
     { k: 'notas', l: 'Algo mais que devamos saber?', type: 'textarea' },
   ]},
 ];
+const AN_UNIT = { altura: 'cm', peso: 'kg', peso_obj: 'kg', agua: 'L', sono: 'h' };
 function anamField(f) {
   const id = 'an-' + f.k, req = f.req ? ' <span class="an-req">*</span>' : '';
+  const label = AN_UNIT[f.k] ? f.l.replace(/\s*\([^)]*\)/, '') : f.l;
   let inp = '';
-  if (f.type === 'textarea') inp = `<textarea id="${id}" rows="3" placeholder="${f.ph || ''}"></textarea>`;
-  else if (f.type === 'select') inp = `<select id="${id}"><option value="">Escolher...</option>${f.o.map(o => `<option>${o}</option>`).join('')}</select>`;
-  else if (f.type === 'multi') inp = `<div class="an-multi" id="${id}">${f.o.map((o, i) => `<label class="an-chk"><input type="checkbox" value="${o}" ${o === 'Nenhum' ? 'data-none="1"' : ''} onchange="anamMulti(this)"><span>${o}</span></label>`).join('')}</div>`;
-  else if (f.type === 'yn') inp = `<div class="an-yn" id="${id}"><label class="an-chk"><input type="radio" name="${id}" value="Não"><span>Não</span></label><label class="an-chk"><input type="radio" name="${id}" value="Sim"><span>Sim</span></label></div>`;
-  else inp = `<input id="${id}" type="${f.type}" ${f.step ? `step="${f.step}"` : ''} inputmode="${f.type === 'number' ? 'decimal' : 'text'}">`;
-  return `<div class="an-f ${f.type === 'textarea' || f.type === 'multi' || f.type === 'yn' ? 'wide' : ''}"><label for="${id}">${f.l}${req}</label>${inp}</div>`;
+  if (f.type === 'textarea') inp = `<textarea id="${id}" rows="2" placeholder="${f.ph || ''}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>`;
+  else if (f.type === 'select' || f.type === 'yn') {
+    const o = f.type === 'yn' ? ['Não', 'Sim'] : f.o;
+    inp = `<input type="hidden" id="${id}"><div class="an-chips" role="radiogroup" data-for="${id}">${o.map(x => `<button type="button" role="radio" aria-checked="false" class="an-chip" onclick="anamPick(this)">${x}</button>`).join('')}</div>`;
+  } else if (f.type === 'multi') inp = `<div class="an-chips" id="${id}" data-multi="1">${f.o.map(x => `<button type="button" role="checkbox" aria-checked="false" class="an-chip" ${x === 'Nenhum' ? 'data-none="1"' : ''} onclick="anamMulti(this)">${x}</button>`).join('')}</div>`;
+  else if (f.type === 'date') inp = `<div class="an-date" id="${id}"><input inputmode="numeric" maxlength="2" placeholder="Dia" data-p="d" oninput="anamDate(this)"><input inputmode="numeric" maxlength="2" placeholder="Mês" data-p="m" oninput="anamDate(this)"><input inputmode="numeric" maxlength="4" placeholder="Ano" data-p="a" oninput="anamDate(this)"></div>`;
+  else if (f.type === 'number') inp = `<div class="an-num"><input id="${id}" type="text" inputmode="decimal" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9.,]/g,'')">${AN_UNIT[f.k] ? `<span>${AN_UNIT[f.k]}</span>` : ''}</div>`;
+  else inp = `<input id="${id}" type="text" autocomplete="off">`;
+  const wide = ['textarea', 'multi', 'yn', 'select'].includes(f.type) && !(f.type === 'select' && f.o.length <= 3 && f.o.join('').length < 34);
+  return `<div class="an-f ${wide ? 'wide' : ''} ${f.type === 'number' ? 'half' : ''}" data-k="${f.k}"><label for="${id}">${label}${req}</label>${inp}</div>`;
 }
-function anamMulti(el) {
-  const box = el.closest('.an-multi');
-  if (el.dataset.none && el.checked) box.querySelectorAll('input:not([data-none])').forEach(i => i.checked = false);
-  else if (el.checked) box.querySelector('input[data-none]').checked = false;
+function anamPick(b) {
+  const box = b.parentNode;
+  box.querySelectorAll('.an-chip').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+  document.getElementById(box.dataset.for).value = b.textContent;
+  b.closest('.an-f').classList.remove('bad');
 }
+function anamMulti(b) {
+  const box = b.parentNode;
+  if (b.dataset.none) box.querySelectorAll('.an-chip').forEach(x => x.classList.toggle('on', x === b && !b.classList.contains('on')));
+  else { b.classList.toggle('on'); box.querySelector('[data-none]')?.classList.remove('on'); }
+  box.querySelectorAll('.an-chip').forEach(x => x.setAttribute('aria-checked', x.classList.contains('on')));
+  b.closest('.an-f').classList.remove('bad');
+}
+function anamDate(el) {
+  el.value = el.value.replace(/\D/g, '');
+  if (el.value.length >= +el.maxLength && el.nextElementSibling) el.nextElementSibling.focus();
+}
+function anamVal(f) {
+  const id = 'an-' + f.k;
+  if (f.type === 'multi') return [...document.querySelectorAll(`#${id} .an-chip.on`)].map(x => x.textContent);
+  if (f.type === 'date') {
+    const g = p => (document.querySelector(`#${id} [data-p="${p}"]`).value || '').trim();
+    const d = +g('d'), m = +g('m'), a = +g('a');
+    if (!d || !m || !a) return '';
+    const dt = new Date(a, m - 1, d);
+    if (a < 1920 || a > new Date().getFullYear() - 10 || dt.getMonth() !== m - 1) return 'invalid';
+    return `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  return (document.getElementById(id).value || '').trim();
+}
+let _anPage = 0;
 function anamneseEnsure() {
   if (!currentUser || currentUser.role !== 'client' || !appData || appData.anamnese) return;
   if (document.getElementById('anam-gate')) return;
+  _anPage = 0;
+  const pages = ANAM.map((sec, i) => `<section class="an-page" data-p="${i}"><h3>${sec.t}</h3><div class="an-grid">${sec.f.map(anamField).join('')}</div></section>`).join('')
+    + `<section class="an-page" data-p="${ANAM.length}"><h3>Confirmar e enviar</h3><p class="an-note">Revê se está tudo certo. Podes voltar atrás para alterar qualquer resposta.</p><button type="button" class="an-chk an-consent" role="checkbox" aria-checked="false" id="an-consent" onclick="this.classList.toggle('on');this.setAttribute('aria-checked',this.classList.contains('on'))"><span class="an-box"></span><span>Declaro que as informações são verdadeiras e autorizo o tratamento dos meus dados de saúde pela StayPerfit, apenas para elaborar e acompanhar o meu plano.</span></button></section>`;
   const g = document.createElement('div'); g.id = 'anam-gate';
-  g.innerHTML = `<div class="an-wrap"><div class="an-head"><span class="eyebrow-chip"><span class="dot"></span>Primeiro acesso</span><h2>Anamnese</h2><p>Antes de começares, preciso de te conhecer bem: objetivos, saúde e rotina. Demora uns 5 minutos e ajuda a montar um plano seguro e feito para ti. Os campos com <span class="an-req">*</span> são obrigatórios.</p></div>
-  <form id="an-form" onsubmit="return anamSubmit(event)" novalidate>${ANAM.map(sec => `<section class="an-sec"><h3>${sec.t}</h3><div class="an-grid">${sec.f.map(anamField).join('')}</div></section>`).join('')}
-  <section class="an-sec"><label class="an-chk an-consent"><input type="checkbox" id="an-consent"><span>Declaro que as informações são verdadeiras e autorizo o tratamento dos meus dados de saúde pela StayPerfit, apenas para elaborar e acompanhar o meu plano.</span></label></section>
+  g.innerHTML = `<div class="an-wrap"><div class="an-head"><span class="eyebrow-chip"><span class="dot"></span>Primeiro acesso</span><h2>Anamnese</h2><p>Preciso de te conhecer bem para montar um plano seguro e feito para ti. São ${ANAM.length + 1} passos curtos. Os campos com <span class="an-req">*</span> são obrigatórios.</p>
+  <div class="an-prog"><div class="an-prog-t"><span id="an-step"></span><span id="an-sect"></span></div><div class="an-prog-b"><i id="an-bar"></i></div></div></div>
+  <form id="an-form" onsubmit="return false" novalidate>${pages}
   <div id="an-err" class="an-err" role="alert" style="display:none"></div>
-  <div class="an-actions"><button type="submit" class="btn btn-accent" id="an-btn">Enviar anamnese</button><button type="button" class="push-out" onclick="doLogout()">Terminar sessão</button></div></form></div>`;
+  <div class="an-nav"><button type="button" class="an-back" id="an-back" onclick="anamGo(-1)">Voltar</button><button type="button" class="btn btn-accent an-next" id="an-btn" onclick="anamGo(1)">Seguinte</button></div>
+  <button type="button" class="push-out an-out" onclick="doLogout()">Terminar sessão</button></form></div>`;
   document.body.appendChild(g);
+  anamShow();
+}
+function anamShow() {
+  const n = ANAM.length + 1;
+  document.querySelectorAll('#anam-gate .an-page').forEach(p => p.classList.toggle('on', +p.dataset.p === _anPage));
+  document.getElementById('an-step').textContent = `Passo ${_anPage + 1} de ${n}`;
+  document.getElementById('an-sect').textContent = _anPage < ANAM.length ? ANAM[_anPage].t : 'Confirmar';
+  document.getElementById('an-bar').style.transform = `scaleX(${(_anPage + 1) / n})`;
+  document.getElementById('an-back').style.visibility = _anPage ? 'visible' : 'hidden';
+  document.getElementById('an-btn').textContent = _anPage === n - 1 ? 'Enviar anamnese' : 'Seguinte';
+  document.getElementById('an-err').style.display = 'none';
+  document.getElementById('anam-gate').scrollTop = 0;
+}
+function anamCheckPage(i) {
+  const miss = [];
+  (ANAM[i]?.f || []).forEach(f => {
+    const v = anamVal(f), el = document.querySelector(`#anam-gate .an-f[data-k="${f.k}"]`);
+    const bad = (f.req && (Array.isArray(v) ? !v.length : !v)) || v === 'invalid';
+    el.classList.toggle('bad', bad);
+    if (bad) miss.push(v === 'invalid' ? f.l + ' (data inválida)' : f.l.replace(/\s*\([^)]*\)/, ''));
+  });
+  return miss;
+}
+function anamGo(d) {
+  const err = document.getElementById('an-err'), n = ANAM.length + 1;
+  if (d < 0) { _anPage = Math.max(0, _anPage - 1); anamShow(); return; }
+  if (_anPage < ANAM.length) {
+    const miss = anamCheckPage(_anPage);
+    if (miss.length) { err.textContent = `Falta preencher: ${miss.join('; ')}.`; err.style.display = 'block'; document.querySelector('#anam-gate .an-f.bad')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    _anPage++; anamShow(); return;
+  }
+  anamSubmit();
 }
 function anamCollect() {
   const r = {}, miss = [];
-  ANAM.forEach(sec => sec.f.forEach(f => {
-    const id = 'an-' + f.k; let v = '';
-    if (f.type === 'multi') v = [...document.querySelectorAll(`#${id} input:checked`)].map(i => i.value);
-    else if (f.type === 'yn') v = document.querySelector(`input[name="${id}"]:checked`)?.value || '';
-    else v = (document.getElementById(id).value || '').trim();
-    if (f.req && (Array.isArray(v) ? !v.length : !v)) miss.push(f.l);
-    r[f.k] = v;
-  }));
+  ANAM.forEach(sec => sec.f.forEach(f => { const v = anamVal(f); r[f.k] = v === 'invalid' ? '' : v; if (f.req && (Array.isArray(v) ? !v.length : !v || v === 'invalid')) miss.push(f.l); }));
   return { r, miss };
 }
-async function anamSubmit(ev) {
-  ev.preventDefault();
+async function anamSubmit() {
   const err = document.getElementById('an-err'), { r, miss } = anamCollect();
-  if (miss.length) { err.textContent = `Falta preencher: ${miss.slice(0, 4).join('; ')}${miss.length > 4 ? ` e mais ${miss.length - 4}` : ''}.`; err.style.display = 'block'; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
-  if (!document.getElementById('an-consent').checked) { err.textContent = 'Confirma a declaração no fim para enviar.'; err.style.display = 'block'; return false; }
+  if (miss.length) { err.textContent = `Falta preencher: ${miss.slice(0, 4).join('; ')}.`; err.style.display = 'block'; return false; }
+  if (!document.getElementById('an-consent').classList.contains('on')) { err.textContent = 'Confirma a declaração para enviar.'; err.style.display = 'block'; return false; }
   err.style.display = 'none';
   const btn = document.getElementById('an-btn'); btn.disabled = true; btn.textContent = 'A enviar...';
+  ['altura', 'peso', 'peso_obj', 'agua', 'sono'].forEach(k => { if (r[k]) r[k] = r[k].replace(',', '.'); });
   appData.anamnese = { data: new Date().toISOString().slice(0, 10), respostas: r };
   if (r.peso && !(appData.perfil && appData.perfil.peso)) { appData.perfil = appData.perfil || {}; appData.perfil.peso = r.peso; }
   if (r.altura && appData.perfil && !appData.perfil.altura) appData.perfil.altura = r.altura;

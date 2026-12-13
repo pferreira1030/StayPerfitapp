@@ -1396,6 +1396,31 @@ body.is-admin :is(button,a,input,select,textarea,.nav-item):focus-visible{outlin
 .pt-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pt-assign{flex:1;min-width:170px;border-radius:999px!important;padding:9px 14px}
 @media(max-width:700px){.pt-list{grid-template-columns:1fr}.pt-kpis{grid-template-columns:repeat(3,1fr)!important}}
+
+/* ===== Anamnese ===== */
+#anam-gate{position:fixed;inset:0;z-index:99990;background:#080808;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.an-wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+.an-head h2{margin:12px 0 6px;font:600 clamp(30px,5vw,42px)/1.05 'Geist','DM Sans',sans-serif;letter-spacing:-.04em}
+.an-head p{color:var(--muted);font-size:15px;line-height:1.55;margin:0 0 20px}
+.an-sec{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px}
+.an-sec h3{margin:0 0 14px;font:600 17px 'Geist','DM Sans',sans-serif;letter-spacing:-.02em}
+.an-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.an-f.wide{grid-column:1/-1}
+.an-f label{display:block;font-size:13px;color:#cfcfcf;margin-bottom:6px;letter-spacing:0}
+.an-f input[type=text],.an-f input[type=number],.an-f input[type=date],.an-f select,.an-f textarea{width:100%;font-size:16px;border-radius:14px}
+.an-req{color:var(--accent)}
+.an-multi,.an-yn{display:flex;flex-wrap:wrap;gap:8px}
+.an-chk{display:inline-flex!important;align-items:center;gap:8px;border:1px solid var(--border-strong,#2a2a2a);border-radius:999px;padding:9px 14px;cursor:pointer;margin:0!important;font-size:14px!important;color:var(--text)!important}
+.an-chk input{width:auto!important;accent-color:var(--accent);margin:0}
+.an-consent{border-radius:16px;align-items:flex-start;line-height:1.5}
+.an-err{background:rgba(255,0,0,.1);border:1px solid rgba(255,0,0,.35);color:#ff6b6b;border-radius:14px;padding:12px 14px;font-size:14px;margin:6px 0 12px}
+.an-actions{display:flex;flex-direction:column;align-items:center;gap:10px}.an-actions .btn{width:100%;padding:15px;font-size:16px}
+.an-row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--border);font-size:14px}
+.an-row span{color:var(--muted);flex:0 0 42%}.an-row strong{font-weight:500;text-align:right;flex:1}
+.an-alert{background:rgba(255,165,2,.08);border:1px solid rgba(255,165,2,.35);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:14px}
+.an-alert ul{margin:8px 0 0 18px;padding:0}.an-alert li{margin:3px 0}
+.an-ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:14px;color:#22c55e}
+@media(max-width:600px){.an-grid{grid-template-columns:1fr}}
 </style>
 <style id="sp-skin">
 /* ==========================================================================
@@ -1918,6 +1943,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
         <button class="nav-item" id="nav-mg-resumo" onclick="mgrGo('cd-dashboard',this)"><span class="icon"></span> Resumo</button>
         <button class="nav-item" id="nav-mg-progresso" onclick="mgrGo('cd-progresso',this)"><span class="icon"></span> Progresso</button>
         <button class="nav-item" id="nav-mg-checkins" onclick="mgrGo('cd-questionario',this)"><span class="icon"></span> Check-ins</button>
+ <button class="nav-item" id="nav-mg-anamnese" onclick="mgrGo('cd-anamnese',this)"><span class="icon"></span> Anamnese</button>
         <button class="nav-item" id="nav-mg-diario" onclick="mgrGo('cd-diario',this)"><span class="icon"></span> Diário</button>
         <button class="nav-item" id="nav-mg-treino" onclick="mgrGo('treino',this)"><span class="icon"></span> Plano de Treino</button>
         <button class="nav-item" id="nav-mg-pa" onclick="mgrGo('plano-alimentar',this)"><span class="icon"></span> Plano Alimentar</button>
@@ -2103,6 +2129,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
         <div class="client-detail-header" id="client-detail-header"></div>
         <div class="client-detail-tabs" id="client-detail-tabs">
           <button class="client-detail-tab active" onclick="switchClientTab('cd-dashboard',this)"><i class=i-chart></i> Dashboard</button>
+          <button class="client-detail-tab" onclick="switchClientTab('cd-anamnese',this)">Anamnese</button>
           <button class="client-detail-tab" onclick="switchClientTab('cd-diario',this)">Diário</button>
           <button class="client-detail-tab" onclick="switchClientTab('cd-treino',this)">Treino</button>
           <button class="client-detail-tab" onclick="switchClientTab('cd-pa',this)">Plano Alimentar</button>
@@ -2112,6 +2139,7 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
           <button class="client-detail-tab" onclick="switchClientTab('cd-perfil',this)">Perfil</button>
         </div>
         <div id="cd-dashboard" class="client-detail-panel active"></div>
+        <div id="cd-anamnese" class="client-detail-panel"></div>
         <div id="cd-diario" class="client-detail-panel"></div>
         <div id="cd-treino" class="client-detail-panel"></div>
         <div id="cd-pa" class="client-detail-panel"></div>
@@ -3854,6 +3882,7 @@ function loadApp() {
   setDefaultDate();
   mgrRefreshSelect();
   chatInit();
+  anamneseEnsure();
   pushEnsure();
   if (/[?&]chat=1/.test(location.search)) setTimeout(() => { try { chatToggle(); } catch(e) {} }, 800);
   buildQuestionnaire();
@@ -4371,6 +4400,8 @@ function renderClientDetailTab(tabId) {
       <div id="cd-pa-sub-descanso" style="display:none;">${htmlD}</div>
     `;
   }
+
+  if (tabId === 'cd-anamnese') renderAnamneseTab(cd);
 
   if (tabId === 'cd-questionario') {
     const qs = cd.questionario||[];
@@ -7028,7 +7059,7 @@ const PANEL_ICONS = {
   'dashboard':'home','diario':'calendar','treino':'dumbbell','plano-alimentar':'food',
   'alimentos':'search','conversora':'swap','receitas':'book','lista-compras':'cart',
   'questionario':'check','progresso':'trend','perfil':'user','corrida':'run',
-  'cd-dashboard':'home','cd-progresso':'trend','cd-questionario':'check','cd-diario':'calendar'
+  'cd-dashboard':'home','cd-anamnese':'list','cd-progresso':'trend','cd-questionario':'check','cd-diario':'calendar'
 };
 const OWNER_EMAIL = 'pferreira1030@gmail.com';
 const isOwner = () => !!currentUser && currentUser.role === 'admin' && String(currentUser.email || '').toLowerCase() === OWNER_EMAIL;
@@ -7050,7 +7081,7 @@ function buildMobileNav() {
       {id:'treino', icon:'dumbbell', label:'Treinos'},
     ];
     _moreItems = [
-      {id:'cd-dashboard', label:'Resumo aluno'}, {id:'cd-progresso', label:'Progresso'}, {id:'cd-questionario', label:'Check-ins'}, {id:'cd-diario', label:'Diário'},
+      {id:'cd-dashboard', label:'Resumo aluno'}, {id:'cd-progresso', label:'Progresso'}, {id:'cd-questionario', label:'Check-ins'}, {id:'cd-anamnese', label:'Anamnese'}, {id:'cd-diario', label:'Diário'},
       ...(anyClientCorridaEnabled() ? [{id:'corrida', label:'Corrida'}] : []),
       {id:'plano-alimentar', label:'Nutrição'},
       ...(isOwner() ? [{id:'admin-pts', label:'PTs'}, {id:'admin-exercicios', label:'Exercícios'}, {id:'alimentos', label:'Alimentos'}, {id:'receitas', label:'Receitas'}, {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'}] : []),
@@ -7350,6 +7381,132 @@ async function initApp() {
 }
 
 document.addEventListener('DOMContentLoaded', () => initApp());
+
+// ============================================================
+// ANAMNESE (obrigatória no primeiro acesso do aluno)
+// ============================================================
+const ANAM = [
+  { t: 'Dados pessoais', f: [
+    { k: 'nasc', l: 'Data de nascimento', type: 'date', req: 1 },
+    { k: 'sexo', l: 'Sexo', type: 'select', o: ['Feminino', 'Masculino', 'Prefiro não dizer'], req: 1 },
+    { k: 'altura', l: 'Altura (cm)', type: 'number', req: 1 },
+    { k: 'peso', l: 'Peso atual (kg)', type: 'number', step: '0.1', req: 1 },
+    { k: 'profissao', l: 'Profissão', type: 'text' },
+    { k: 'rotina', l: 'Como é o teu dia a dia?', type: 'select', o: ['Sedentário (maioria do tempo sentado)', 'Moderadamente ativo (de pé / a andar)', 'Muito ativo (trabalho físico)'], req: 1 },
+  ]},
+  { t: 'Objetivos', f: [
+    { k: 'objetivo', l: 'Objetivo principal', type: 'select', o: ['Perder gordura', 'Ganhar massa muscular', 'Recomposição corporal', 'Melhorar a saúde e o bem-estar', 'Melhorar o desempenho desportivo', 'Outro'], req: 1 },
+    { k: 'motivo', l: 'Porque queres isto agora? O que mudava na tua vida?', type: 'textarea' },
+    { k: 'prazo', l: 'Prazo que tens em mente', type: 'select', o: ['1 a 3 meses', '3 a 6 meses', '6 a 12 meses', 'Sem prazo definido'] },
+    { k: 'peso_obj', l: 'Peso desejado (kg, se aplicável)', type: 'number', step: '0.1' },
+  ]},
+  { t: 'Experiência de treino', f: [
+    { k: 'exp', l: 'Experiência com treino de força', type: 'select', o: ['Nunca treinei', 'Menos de 1 ano', '1 a 3 anos', 'Mais de 3 anos'], req: 1 },
+    { k: 'onde', l: 'Onde vais treinar?', type: 'select', o: ['Ginásio', 'Casa', 'Ambos'], req: 1 },
+    { k: 'equip', l: 'Equipamento disponível (se treinas em casa)', type: 'text' },
+    { k: 'dias', l: 'Dias por semana disponíveis para treinar', type: 'select', o: ['2', '3', '4', '5', '6'], req: 1 },
+    { k: 'duracao', l: 'Tempo por sessão', type: 'select', o: ['Até 45 min', '45 a 60 min', '60 a 90 min', 'Mais de 90 min'] },
+    { k: 'ativ', l: 'Outras atividades físicas que fazes (corrida, futebol, ...)', type: 'text' },
+  ]},
+  { t: 'Saúde', f: [
+    { k: 'condicoes', l: 'Tens ou já tiveste algum destes problemas?', type: 'multi', o: ['Hipertensão', 'Diabetes', 'Colesterol alto', 'Problema cardíaco', 'Asma / problema respiratório', 'Problema de tiroide', 'Problema nas articulações', 'Problema de coluna', 'Nenhum'], req: 1 },
+    { k: 'lesoes', l: 'Lesões, dores ou limitações atuais ou antigas', type: 'textarea', ph: 'Local, quando aconteceu, se ainda dói. Escreve "nenhuma" se não tens.', req: 1 },
+    { k: 'cirurgias', l: 'Cirurgias', type: 'textarea', ph: 'Escreve "nenhuma" se não tens.', req: 1 },
+    { k: 'medicacao', l: 'Medicação ou suplementos que tomas', type: 'textarea', ph: 'Escreve "nenhuma" se não tomas.', req: 1 },
+    { k: 'parq1', l: 'Algum médico já te disse que tens um problema de coração e que só deves fazer exercício com acompanhamento?', type: 'yn', req: 1 },
+    { k: 'parq2', l: 'Sentes dor no peito quando fazes exercício ou no dia a dia?', type: 'yn', req: 1 },
+    { k: 'parq3', l: 'Perdes o equilíbrio por tonturas ou já perdeste os sentidos?', type: 'yn', req: 1 },
+    { k: 'parq4', l: 'Estás grávida ou a amamentar?', type: 'yn' },
+  ]},
+  { t: 'Alimentação e estilo de vida', f: [
+    { k: 'refeicoes', l: 'Refeições por dia', type: 'select', o: ['1 a 2', '3', '4', '5 ou mais'] },
+    { k: 'alergias', l: 'Alergias ou intolerâncias alimentares', type: 'textarea', ph: 'Escreve "nenhuma" se não tens.', req: 1 },
+    { k: 'nao_gosta', l: 'Alimentos de que não gostas ou que não queres no plano', type: 'textarea' },
+    { k: 'dieta', l: 'Seguiste alguma dieta antes? Como correu?', type: 'textarea' },
+    { k: 'agua', l: 'Água por dia (litros)', type: 'number', step: '0.5' },
+    { k: 'sono', l: 'Horas de sono por noite', type: 'number', step: '0.5', req: 1 },
+    { k: 'stress', l: 'Nível de stress habitual', type: 'select', o: ['Baixo', 'Médio', 'Alto'] },
+    { k: 'alcool', l: 'Consumo de álcool', type: 'select', o: ['Nunca', 'Ocasional', 'Fins de semana', 'Frequente'] },
+    { k: 'tabaco', l: 'Fumas?', type: 'select', o: ['Não', 'Ocasionalmente', 'Sim'] },
+    { k: 'notas', l: 'Algo mais que devamos saber?', type: 'textarea' },
+  ]},
+];
+function anamField(f) {
+  const id = 'an-' + f.k, req = f.req ? ' <span class="an-req">*</span>' : '';
+  let inp = '';
+  if (f.type === 'textarea') inp = `<textarea id="${id}" rows="3" placeholder="${f.ph || ''}"></textarea>`;
+  else if (f.type === 'select') inp = `<select id="${id}"><option value="">Escolher...</option>${f.o.map(o => `<option>${o}</option>`).join('')}</select>`;
+  else if (f.type === 'multi') inp = `<div class="an-multi" id="${id}">${f.o.map((o, i) => `<label class="an-chk"><input type="checkbox" value="${o}" ${o === 'Nenhum' ? 'data-none="1"' : ''} onchange="anamMulti(this)"><span>${o}</span></label>`).join('')}</div>`;
+  else if (f.type === 'yn') inp = `<div class="an-yn" id="${id}"><label class="an-chk"><input type="radio" name="${id}" value="Não"><span>Não</span></label><label class="an-chk"><input type="radio" name="${id}" value="Sim"><span>Sim</span></label></div>`;
+  else inp = `<input id="${id}" type="${f.type}" ${f.step ? `step="${f.step}"` : ''} inputmode="${f.type === 'number' ? 'decimal' : 'text'}">`;
+  return `<div class="an-f ${f.type === 'textarea' || f.type === 'multi' || f.type === 'yn' ? 'wide' : ''}"><label for="${id}">${f.l}${req}</label>${inp}</div>`;
+}
+function anamMulti(el) {
+  const box = el.closest('.an-multi');
+  if (el.dataset.none && el.checked) box.querySelectorAll('input:not([data-none])').forEach(i => i.checked = false);
+  else if (el.checked) box.querySelector('input[data-none]').checked = false;
+}
+function anamneseEnsure() {
+  if (!currentUser || currentUser.role !== 'client' || !appData || appData.anamnese) return;
+  if (document.getElementById('anam-gate')) return;
+  const g = document.createElement('div'); g.id = 'anam-gate';
+  g.innerHTML = `<div class="an-wrap"><div class="an-head"><span class="eyebrow-chip"><span class="dot"></span>Primeiro acesso</span><h2>Anamnese</h2><p>Antes de começares, preciso de te conhecer bem: objetivos, saúde e rotina. Demora uns 5 minutos e ajuda a montar um plano seguro e feito para ti. Os campos com <span class="an-req">*</span> são obrigatórios.</p></div>
+  <form id="an-form" onsubmit="return anamSubmit(event)" novalidate>${ANAM.map(sec => `<section class="an-sec"><h3>${sec.t}</h3><div class="an-grid">${sec.f.map(anamField).join('')}</div></section>`).join('')}
+  <section class="an-sec"><label class="an-chk an-consent"><input type="checkbox" id="an-consent"><span>Declaro que as informações são verdadeiras e autorizo o tratamento dos meus dados de saúde pela StayPerfit, apenas para elaborar e acompanhar o meu plano.</span></label></section>
+  <div id="an-err" class="an-err" role="alert" style="display:none"></div>
+  <div class="an-actions"><button type="submit" class="btn btn-accent" id="an-btn">Enviar anamnese</button><button type="button" class="push-out" onclick="doLogout()">Terminar sessão</button></div></form></div>`;
+  document.body.appendChild(g);
+}
+function anamCollect() {
+  const r = {}, miss = [];
+  ANAM.forEach(sec => sec.f.forEach(f => {
+    const id = 'an-' + f.k; let v = '';
+    if (f.type === 'multi') v = [...document.querySelectorAll(`#${id} input:checked`)].map(i => i.value);
+    else if (f.type === 'yn') v = document.querySelector(`input[name="${id}"]:checked`)?.value || '';
+    else v = (document.getElementById(id).value || '').trim();
+    if (f.req && (Array.isArray(v) ? !v.length : !v)) miss.push(f.l);
+    r[f.k] = v;
+  }));
+  return { r, miss };
+}
+async function anamSubmit(ev) {
+  ev.preventDefault();
+  const err = document.getElementById('an-err'), { r, miss } = anamCollect();
+  if (miss.length) { err.textContent = `Falta preencher: ${miss.slice(0, 4).join('; ')}${miss.length > 4 ? ` e mais ${miss.length - 4}` : ''}.`; err.style.display = 'block'; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+  if (!document.getElementById('an-consent').checked) { err.textContent = 'Confirma a declaração no fim para enviar.'; err.style.display = 'block'; return false; }
+  err.style.display = 'none';
+  const btn = document.getElementById('an-btn'); btn.disabled = true; btn.textContent = 'A enviar...';
+  appData.anamnese = { data: new Date().toISOString().slice(0, 10), respostas: r };
+  if (r.peso && !(appData.perfil && appData.perfil.peso)) { appData.perfil = appData.perfil || {}; appData.perfil.peso = r.peso; }
+  if (r.altura && appData.perfil && !appData.perfil.altura) appData.perfil.altura = r.altura;
+  if (r.nasc && appData.perfil && !appData.perfil.nasc) appData.perfil.nasc = r.nasc;
+  try { setClientData(currentUser.id, appData); flushAllAutoSaves(); } catch (e) { console.warn(e); }
+  document.getElementById('anam-gate')?.remove();
+  showToast('Anamnese enviada. Obrigado!');
+  return false;
+}
+function anamBlock(k, v) {
+  if (Array.isArray(v)) v = v.join(', ');
+  return v ? `<div class="an-row"><span>${k}</span><strong>${escH(v)}</strong></div>` : '';
+}
+function renderAnamneseTab(cd) {
+  const el = document.getElementById('cd-anamnese'); if (!el) return;
+  const a = cd.anamnese;
+  if (!a) { el.innerHTML = `<div class="section-title" style="margin-bottom:14px">Anamnese</div><div class="ph-empty">O aluno ainda não preencheu a anamnese. É pedida no primeiro acesso à app.</div>`; return; }
+  const r = a.respostas || {};
+  const none = v => !v || /^(nenhum|nenhuma|não|nao|n\/a|-)\.?$/i.test(String(Array.isArray(v) ? v.join(',') : v).trim());
+  const alerts = [];
+  if (!none(r.lesoes)) alerts.push('Lesões / limitações: ' + r.lesoes);
+  if (!none(r.cirurgias)) alerts.push('Cirurgias: ' + r.cirurgias);
+  if (!none(r.medicacao)) alerts.push('Medicação: ' + r.medicacao);
+  if (Array.isArray(r.condicoes) && r.condicoes.length && !r.condicoes.includes('Nenhum')) alerts.push('Condições: ' + r.condicoes.join(', '));
+  if (!none(r.alergias)) alerts.push('Alergias / intolerâncias: ' + r.alergias);
+  ['parq1', 'parq2', 'parq3'].forEach(k => { if (r[k] === 'Sim') alerts.push('Questionário de risco (PAR-Q): resposta "Sim" em "' + ANAM[3].f.find(f => f.k === k).l + '"'); });
+  if (r.parq4 === 'Sim') alerts.push('Grávida ou a amamentar');
+  el.innerHTML = `<div class="section-title" style="margin-bottom:6px">Anamnese</div><div style="font-size:13px;color:var(--muted);margin-bottom:14px">Preenchida a ${a.data ? phDateFull(a.data) : '—'}</div>
+    ${alerts.length ? `<div class="an-alert"><strong>Pontos de atenção</strong><ul>${alerts.map(x => `<li>${escH(x)}</li>`).join('')}</ul></div>` : '<div class="an-ok">Sem pontos de atenção na saúde.</div>'}
+    ${ANAM.map(sec => `<div class="card mb-16"><div class="card-title" style="margin-bottom:8px">${sec.t}</div>${sec.f.map(f => anamBlock(f.l, r[f.k])).join('')}</div>`).join('')}`;
+}
 
 // ============================================================
 // NOTIFICAÇÕES (obrigatórias para PT e aluno)
@@ -7692,7 +7849,7 @@ function chatClose() {
 }
 
 // ---- Aluno em gestão (seletor global do PT) ----
-const MGR_NAV = {'cd-dashboard':'nav-mg-resumo','cd-progresso':'nav-mg-progresso','cd-questionario':'nav-mg-checkins','cd-diario':'nav-mg-diario','treino':'nav-mg-treino','plano-alimentar':'nav-mg-pa'};
+const MGR_NAV = {'cd-dashboard':'nav-mg-resumo','cd-progresso':'nav-mg-progresso','cd-questionario':'nav-mg-checkins','cd-anamnese':'nav-mg-anamnese','cd-diario':'nav-mg-diario','treino':'nav-mg-treino','plano-alimentar':'nav-mg-pa'};
 function mgrRefreshSelect() {
   const sel = document.getElementById('mgr-select'), box = document.getElementById('mgr-pick');
   if (!sel || !currentUser) return;

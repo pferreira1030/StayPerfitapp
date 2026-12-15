@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612152312">
+<meta name="app-build" content="202612152314">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -737,7 +737,9 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 .macro-day-tab.is-today::after { content:" · hoje"; font-weight:500; opacity:.8; }
 .macro-today { font-size:12.5px; color:var(--muted); font-weight:600; }
 .sidebar-logo-img { height:46px; max-width:170px; object-fit:contain; display:block; }
-.chat-btn.profile-btn.active { border-color:var(--accent); color:var(--accent); }
+.chat-btn.profile-btn { border-radius:50%; background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--accent) 40%,transparent),color-mix(in srgb,var(--accent) 10%,transparent)); border-color:color-mix(in srgb,var(--accent) 35%,transparent); }
+.profile-initial { font-size:17px; font-weight:700; line-height:1; color:#fff; letter-spacing:0; }
+.chat-btn.profile-btn.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
 
 /* ===== DRAG & DROP MEALS ===== */
 .meal-card-draggable { cursor:grab; }
@@ -2258,7 +2260,7 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
           <span class="chat-dot" id="chat-dot"></span>
         </button>
         <button class="chat-btn client-only profile-btn" id="profile-btn" onclick="showPanel('perfil')" aria-label="Perfil" title="Perfil">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.4-3.6 4.4-5.5 8-5.5s6.6 1.9 8 5.5"/></svg>
+          <span class="profile-initial" id="profile-initial"></span>
         </button>
       </div>
     </header>
@@ -4138,6 +4140,7 @@ function loadApp() {
   });
 
   document.getElementById('sidebar-username').textContent = currentUser.name;
+  { const pi = document.getElementById('profile-initial'); if (pi) pi.textContent = ((currentUser.name || currentUser.email || '?').trim()[0] || '?').toUpperCase(); }
   document.getElementById('sidebar-useremail').textContent = currentUser.email;
   document.getElementById('sidebar-role-badge').innerHTML =
     `<span class="role-badge ${currentUser.role}">${isAdmin ? (isOwner() ? 'Administrador' : 'Personal Trainer') : 'Cliente'}</span>`;

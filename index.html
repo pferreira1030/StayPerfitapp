@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612142145">
+<meta name="app-build" content="202612152312">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -734,6 +734,10 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 .macro-day-tabs { display:flex; gap:6px; margin-bottom:14px; }
 .macro-day-tab { padding:5px 14px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--muted); transition:all .2s; }
 .macro-day-tab.active { background:var(--accent); color:#0a0a0f; border-color:var(--accent); }
+.macro-day-tab.is-today::after { content:" · hoje"; font-weight:500; opacity:.8; }
+.macro-today { font-size:12.5px; color:var(--muted); font-weight:600; }
+.sidebar-logo-img { height:46px; max-width:170px; object-fit:contain; display:block; }
+.chat-btn.profile-btn.active { border-color:var(--accent); color:var(--accent); }
 
 /* ===== DRAG & DROP MEALS ===== */
 .meal-card-draggable { cursor:grab; }
@@ -1323,67 +1327,67 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 /* ==========================================================================
    GESTOR — mesmo aspeto do site stayperfit.pt (preto, vermelho, Geist)
    ========================================================================== */
-body.is-admin{
+body.pt-look{
   --bg:#080808;--surface:#0f0f0f;--surface2:#141414;--surface3:#1b1b1b;
   --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
   --text:#efefef;--muted:#9a9a9a;--success:#22c55e;--danger:#ff4d4d;
   --card-radius:20px;--f:'Geist','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   background:transparent;font-family:var(--f);-webkit-font-smoothing:antialiased;
 }
-html:has(body.is-admin){background:#080808}
-body.is-admin .app,body.is-admin .main{background:transparent}
-body.is-admin::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+html:has(body.pt-look){background:#080808}
+body.pt-look .app,body.pt-look .main{background:transparent}
+body.pt-look::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(1100px 560px at 80% -12%,rgba(255,0,0,.14),transparent 60%),radial-gradient(800px 480px at -10% 35%,rgba(255,0,0,.05),transparent 60%),#080808}
-body.is-admin::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+body.pt-look::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:28px 28px;
   -webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.3) 50%,transparent 90%);mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.3) 50%,transparent 90%)}
-body.is-admin,body.is-admin input,body.is-admin select,body.is-admin textarea,body.is-admin button,
-body.is-admin .topbar-title,body.is-admin .section-title,body.is-admin .card-title,body.is-admin .nav-item,body.is-admin .btn{font-family:var(--f)}
+body.pt-look,body.pt-look input,body.pt-look select,body.pt-look textarea,body.pt-look button,
+body.pt-look .topbar-title,body.pt-look .section-title,body.pt-look .card-title,body.pt-look .nav-item,body.pt-look .btn{font-family:var(--f)}
 /* números grandes: Geist apertada, como os títulos do site */
-body.is-admin .mg-kpi-v,body.is-admin .stat-val,body.is-admin .ph-kpi-v{font-family:var(--f)!important;font-weight:600;letter-spacing:-.04em;font-size:36px;line-height:1.05}
-body.is-admin .mg-kpi-l,body.is-admin .stat-label,body.is-admin .ph-kpi-l{font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--muted);font-weight:500}
+body.pt-look .mg-kpi-v,body.pt-look .stat-val,body.pt-look .ph-kpi-v{font-family:var(--f)!important;font-weight:600;letter-spacing:-.04em;font-size:36px;line-height:1.05}
+body.pt-look .mg-kpi-l,body.pt-look .stat-label,body.pt-look .ph-kpi-l{font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--muted);font-weight:500}
 /* barra lateral e topo em vidro */
-body.is-admin .sidebar{background:rgba(10,10,10,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-right:1px solid var(--border)}
-body.is-admin .topbar{background:rgba(8,8,8,.7);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--border)}
-body.is-admin .topbar-title{font-weight:600;letter-spacing:-.03em;font-size:22px}
-body.is-admin .nav-label{font-size:11px;letter-spacing:.12em;color:#6b6b6b;font-weight:600}
-body.is-admin .nav-item{border-radius:12px;min-height:44px;font-weight:500;color:#b5b5b5;position:relative;transition:background .18s,color .18s}
-body.is-admin .nav-item:hover{background:rgba(255,255,255,.04);color:#fff}
-body.is-admin .nav-item.active{background:linear-gradient(90deg,rgba(255,0,0,.16),rgba(255,0,0,.04));color:#fff}
-body.is-admin .nav-item.active::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
-body.is-admin .nav-item.active .icon{color:var(--accent)}
-body.is-admin .sidebar-user{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:18px}
+body.pt-look .sidebar{background:rgba(10,10,10,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-right:1px solid var(--border)}
+body.pt-look .topbar{background:rgba(8,8,8,.7);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--border)}
+body.pt-look .topbar-title{font-weight:600;letter-spacing:-.03em;font-size:22px}
+body.pt-look .nav-label{font-size:11px;letter-spacing:.12em;color:#6b6b6b;font-weight:600}
+body.pt-look .nav-item{border-radius:12px;min-height:44px;font-weight:500;color:#b5b5b5;position:relative;transition:background .18s,color .18s}
+body.pt-look .nav-item:hover{background:rgba(255,255,255,.04);color:#fff}
+body.pt-look .nav-item.active{background:linear-gradient(90deg,rgba(255,0,0,.16),rgba(255,0,0,.04));color:#fff}
+body.pt-look .nav-item.active::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+body.pt-look .nav-item.active .icon{color:var(--accent)}
+body.pt-look .sidebar-user{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:18px}
 /* cartões */
-body.is-admin .card,body.is-admin .mg-kpi,body.is-admin .client-card,body.is-admin .stat-card,body.is-admin .mg-card,body.is-admin .pt-card,body.is-admin .ph-card,body.is-admin .ph-kpi,body.is-admin .ph-table,body.is-admin .client-detail-header{
+body.pt-look .card,body.pt-look .mg-kpi,body.pt-look .client-card,body.pt-look .stat-card,body.pt-look .mg-card,body.pt-look .pt-card,body.pt-look .ph-card,body.pt-look .ph-kpi,body.pt-look .ph-table,body.pt-look .client-detail-header{
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012)) ,#0e0e0e;border:1px solid var(--border);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-body.is-admin .client-card:hover,body.is-admin .pt-card:hover{border-color:rgba(255,0,0,.35)}
-body.is-admin .stat-card .accent-line{display:none}
-body.is-admin .mg-kpi.bad .mg-kpi-v,body.is-admin .mg-kpi.bad .mg-kpi-v{color:#ff4d4d}
+body.pt-look .client-card:hover,body.pt-look .pt-card:hover{border-color:rgba(255,0,0,.35)}
+body.pt-look .stat-card .accent-line{display:none}
+body.pt-look .mg-kpi.bad .mg-kpi-v,body.pt-look .mg-kpi.bad .mg-kpi-v{color:#ff4d4d}
 /* botões em pílula, como o site */
-body.is-admin .btn{border-radius:999px;font-weight:600;letter-spacing:-.005em;min-height:40px;padding:10px 18px;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
-body.is-admin .btn-sm{min-height:36px;padding:8px 14px;font-size:13px}
-body.is-admin .btn-accent{background:var(--accent);color:#fff;box-shadow:0 8px 24px -8px rgba(255,0,0,.6)}
-body.is-admin .btn-accent:hover{background:#e00000;transform:translateY(-1px)}
-body.is-admin .btn-ghost{background:rgba(255,255,255,.04);border:1px solid var(--border-strong);color:#efefef}
-body.is-admin .btn-ghost:hover{border-color:rgba(255,255,255,.3);color:#fff}
-body.is-admin .btn-danger{background:rgba(255,0,0,.08);border:1px solid rgba(255,0,0,.28);color:#ff6b6b}
+body.pt-look .btn{border-radius:999px;font-weight:600;letter-spacing:-.005em;min-height:40px;padding:10px 18px;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+body.pt-look .btn-sm{min-height:36px;padding:8px 14px;font-size:13px}
+body.pt-look .btn-accent{background:var(--accent);color:#fff;box-shadow:0 8px 24px -8px rgba(255,0,0,.6)}
+body.pt-look .btn-accent:hover{background:#e00000;transform:translateY(-1px)}
+body.pt-look .btn-ghost{background:rgba(255,255,255,.04);border:1px solid var(--border-strong);color:#efefef}
+body.pt-look .btn-ghost:hover{border-color:rgba(255,255,255,.3);color:#fff}
+body.pt-look .btn-danger{background:rgba(255,0,0,.08);border:1px solid rgba(255,0,0,.28);color:#ff6b6b}
 /* etiquetas e chips */
-body.is-admin .mg-chip,body.is-admin .ph-tab{border-radius:999px;border:1px solid var(--border-strong);background:rgba(255,255,255,.03);color:#b5b5b5}
-body.is-admin .mg-chip.on,body.is-admin .ph-tab.on{background:rgba(255,0,0,.12);border-color:rgba(255,0,0,.45);color:#ff4d4d}
-body.is-admin .mg-tag{border-radius:999px}
-body.is-admin .mg-tag.danger{background:rgba(255,0,0,.12);border:1px solid rgba(255,0,0,.28);color:#ff4d4d}
-body.is-admin .client-avatar,body.is-admin .client-detail-avatar{background:radial-gradient(circle at 30% 25%,rgba(255,0,0,.35),rgba(255,0,0,.08));color:#fff;border:1px solid rgba(255,0,0,.3);font-family:var(--f);font-weight:600}
-body.is-admin .search-bar input,body.is-admin input,body.is-admin select,body.is-admin textarea{border-radius:14px;background:#0c0c0c;border:1px solid var(--border-strong)}
-body.is-admin .search-bar{border-radius:999px;background:#0c0c0c;border:1px solid var(--border-strong)}
-body.is-admin .search-bar input{background:none!important;border:0!important;border-radius:0}
-body.is-admin .mgr-pick{border-radius:999px;background:rgba(255,255,255,.04);border-color:var(--border-strong)}
-body.is-admin .mgr-pick select{background:transparent;border:0}
-body.is-admin .modal{background:#0e0e0e;border:1px solid var(--border-strong);border-radius:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
-body.is-admin .mg-row{border-top-color:var(--border)}
-body.is-admin .mg-bar{background:rgba(255,255,255,.06)}
+body.pt-look .mg-chip,body.pt-look .ph-tab{border-radius:999px;border:1px solid var(--border-strong);background:rgba(255,255,255,.03);color:#b5b5b5}
+body.pt-look .mg-chip.on,body.pt-look .ph-tab.on{background:rgba(255,0,0,.12);border-color:rgba(255,0,0,.45);color:#ff4d4d}
+body.pt-look .mg-tag{border-radius:999px}
+body.pt-look .mg-tag.danger{background:rgba(255,0,0,.12);border:1px solid rgba(255,0,0,.28);color:#ff4d4d}
+body.pt-look .client-avatar,body.pt-look .client-detail-avatar{background:radial-gradient(circle at 30% 25%,rgba(255,0,0,.35),rgba(255,0,0,.08));color:#fff;border:1px solid rgba(255,0,0,.3);font-family:var(--f);font-weight:600}
+body.pt-look .search-bar input,body.pt-look input,body.pt-look select,body.pt-look textarea{border-radius:14px;background:#0c0c0c;border:1px solid var(--border-strong)}
+body.pt-look .search-bar{border-radius:999px;background:#0c0c0c;border:1px solid var(--border-strong)}
+body.pt-look .search-bar input{background:none!important;border:0!important;border-radius:0}
+body.pt-look .mgr-pick{border-radius:999px;background:rgba(255,255,255,.04);border-color:var(--border-strong)}
+body.pt-look .mgr-pick select{background:transparent;border:0}
+body.pt-look .modal{background:#0e0e0e;border:1px solid var(--border-strong);border-radius:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+body.pt-look .mg-row{border-top-color:var(--border)}
+body.pt-look .mg-bar{background:rgba(255,255,255,.06)}
 /* foco visível (teclado) e menos animação quando pedido */
-body.is-admin :is(button,a,input,select,textarea,.nav-item):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){body.is-admin *{transition:none!important;animation:none!important}}
+body.pt-look :is(button,a,input,select,textarea,.nav-item):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){body.pt-look *{transition:none!important;animation:none!important}}
 /* cabeçalho estilo site */
 .eyebrow-chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:#9a9a9a;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);padding:5px 13px 5px 10px;border-radius:999px}
 .eyebrow-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,0,0,.18)}
@@ -2226,12 +2230,6 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
           <span class="icon"><i class=i-trend></i></span> Progresso
         </button>
       </div>
-      <div class="nav-section client-only">
-        <div class="nav-label">Perfil</div>
-        <button class="nav-item" onclick="showPanel('perfil',this)">
-          <span class="icon"></span> Dados Pessoais
-        </button>
-      </div>
     </nav>
     <div class="sidebar-user">
       <div class="user-name" id="sidebar-username">—</div>
@@ -2258,6 +2256,9 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
         <button class="chat-btn" id="chat-btn" onclick="chatToggle()" aria-label="Mensagens" title="Mensagens" style="display:none">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-4.9A8 8 0 1 1 20.5 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>
           <span class="chat-dot" id="chat-dot"></span>
+        </button>
+        <button class="chat-btn client-only profile-btn" id="profile-btn" onclick="showPanel('perfil')" aria-label="Perfil" title="Perfil">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.4-3.6 4.4-5.5 8-5.5s6.6 1.9 8 5.5"/></svg>
         </button>
       </div>
     </header>
@@ -2562,10 +2563,10 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
         </div>
         <div class="grid-2 mb-16">
           <div class="card">
-            <div class="card-header"><div class="card-title">Macros</div></div>
+            <div class="card-header"><div class="card-title">Macros de hoje</div><div class="macro-today" id="macro-today"></div></div>
             <div class="macro-day-tabs">
-              <button class="macro-day-tab active" onclick="switchMacroTab('treino',this)">Treino</button>
-              <button class="macro-day-tab" onclick="switchMacroTab('descanso',this)">Descanso</button>
+              <button class="macro-day-tab active" id="mtab-treino" onclick="switchMacroTab('treino',this)">Dia de treino</button>
+              <button class="macro-day-tab" id="mtab-descanso" onclick="switchMacroTab('descanso',this)">Dia de descanso</button>
             </div>
             <div id="macro-tab-treino" class="macro-ring-container">
               <div class="macro-ring">
@@ -3773,7 +3774,7 @@ function doLogout() {
   _workoutRenderedFor = null;
   stopRestTimer();
   releaseWakeLock();
-  document.body.classList.remove('app-open', 'in-workout');
+  document.body.classList.remove('app-open', 'in-workout', 'pt-look');
   document.getElementById('workout-mini')?.classList.remove('visible');
   currentUser = null; viewingClientId = null; appData = null;
   _corridaAdminClient = null; _corridaWeek = null;
@@ -3881,9 +3882,10 @@ function applyBrand() {
     const prevLogoBox = document.getElementById('brand-logo-preview');
     if (prevLogoBox) prevLogoBox.innerHTML = `<img src="${brand.logo}" style="max-width:100%;max-height:100%;object-fit:contain;" alt="Logo">`;
   } else {
-    if (sidebarMark) sidebarMark.innerHTML = brand.name.includes('PRO')
-      ? brand.name.replace('PRO', '<span class="logo-pro">PRO</span>')
-      : brand.name + ' <span class="logo-pro">PT</span>';
+    const defImg = (window._loginLogoDefault || '').match(/<img[^>]*src="([^"]+)"/);
+    if (sidebarMark) sidebarMark.innerHTML = defImg
+      ? `<img src="${defImg[1]}" class="sidebar-logo-img" alt="StayPerfit">`
+      : (brand.name.includes('PRO') ? brand.name.replace('PRO', '<span class="logo-pro">PRO</span>') : brand.name + ' <span class="logo-pro">PT</span>');
     if (loginLogo) { if (!window._loginLogoDefault) window._loginLogoDefault = loginLogo.innerHTML; if (/<img/i.test(window._loginLogoDefault)) loginLogo.innerHTML = window._loginLogoDefault; else loginLogo.innerHTML = sidebarMark ? sidebarMark.innerHTML : brand.name; }
     const prevName = document.getElementById('brand-preview-name');
     if (prevName) prevName.innerHTML = brand.name.includes('PRO')
@@ -4127,6 +4129,7 @@ function loadApp() {
 
   // Mark body for admin-only CSS targeting
   document.body.classList.toggle('is-admin', isAdmin);
+  document.body.classList.add('pt-look');
   // Show/hide admin-only buttons explicitly (for display:none ones)
   document.querySelectorAll('.admin-only').forEach(el => {
     if (el.tagName === 'BUTTON' || el.tagName === 'SPAN' || el.tagName === 'TH') {
@@ -5154,6 +5157,22 @@ function renderWeekGrid() {
     </div>`;
   }).join('');
   renderTreinoWeekSelect();
+  macroShowToday();
+}
+// Mostra as macros do dia de hoje (treino ou descanso, conforme a divisão semanal)
+function macroShowToday() {
+  if (!appData) return;
+  const colors = appData.weekColors || ['treino','treino','treino','descanso','treino','descanso','descanso'];
+  const dayNames = appData.dayNames || colors.map(c=>c==='treino'?'Treino':'Descanso');
+  const i = (new Date().getDay() + 6) % 7;
+  const type = colors[i] === 'descanso' ? 'descanso' : 'treino';
+  const full = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'][i];
+  const name = dayNames[i] || (type === 'treino' ? 'Treino' : 'Descanso');
+  const lbl = document.getElementById('macro-today');
+  if (lbl) lbl.textContent = `${full} · ${name}`;
+  ['treino','descanso'].forEach(t => { const b = document.getElementById('mtab-'+t); if (b) b.classList.toggle('is-today', t === type); });
+  const btn = document.getElementById('mtab-' + type);
+  if (btn) switchMacroTab(type, btn);
 }
 
 function editDayName(idx, e) {
@@ -7398,7 +7417,7 @@ function buildMobileNav() {
       ...(corridaEnabled() ? [{id:'corrida', label:'Corrida'}] : []),
       {id:'diario', label:'Diário'}, {id:'progresso', label:'Progresso'},
       {id:'receitas', label:'Receitas'}, {id:'lista-compras', label:'Compras'},
-      {id:'conversora', label:'Conversora'}, {id:'perfil', label:'Perfil'},
+      {id:'conversora', label:'Conversora'},
     ];
   }
   track.innerHTML = _mobileTabs.map(t => `<button class="mobile-nav-item" id="mn-${t.id}" aria-label="${t.label}" onclick="showPanel('${t.id}', this)">
@@ -7541,6 +7560,7 @@ function showPanel(panelId, navEl) {
   if (panel) panel.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if (navEl) navEl.classList.add('active');
+  document.getElementById('profile-btn')?.classList.toggle('active', panelId === 'perfil');
   const titles={
     'admin':'Alunos','admin-pts':'Personal Trainers','admin-overview':'Visão geral','mensagens':'Mensagens','admin-perms':'Permissões','admin-brand':'Personalizar',
     'admin-exercicios':'Base de Exercícios',

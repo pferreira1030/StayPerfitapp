@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612152340">
+<meta name="app-build" content="202612152345">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -853,6 +853,59 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 .ck-config{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ck-config-sub{font-size:13px;color:var(--muted);margin-top:4px;max-width:520px}
 .ck-config select{min-width:200px;width:auto}
+.food-combo{position:relative}
+.food-combo input[data-food]{padding-right:38px}
+.food-combo-chev{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.food-combo-chev .gi{width:16px;height:16px}
+.food-dd{display:none;position:absolute;left:0;right:0;top:100%;z-index:60;max-height:min(300px,45vh);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:6px}
+.food-dd-item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:none;border:0;border-radius:10px;padding:11px 12px;color:var(--text);font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.food-dd-item:hover,.food-dd-item:active{background:var(--surface2)}
+.food-dd-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.food-dd-item small{color:var(--muted);font-size:12px;white-space:nowrap;flex:none}
+.food-dd-empty{padding:12px;color:var(--muted);font-size:13px}
+#panel-conversora .card{overflow:visible}
+@media (max-width:700px){
+  #panel-conversora .grid-2{grid-template-columns:1fr!important;gap:12px}
+  #panel-conversora input{font-size:16px}
+  #conv-result-qty{font-size:44px!important}
+}
+/* Plano alimentar: macros do dia */
+.pa-macros .card-header{align-items:baseline}
+.pa-macros-sub{font-size:12px;color:var(--muted)}
+.pa-mac-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pa-mac{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px}
+.pa-mac-top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:600}
+.pa-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--c)}
+.pa-mac-p{--c:var(--macro-p)} .pa-mac-c{--c:var(--macro-c)} .pa-mac-g{--c:var(--macro-g)} .pa-mac-k{--c:var(--text)}
+.pa-mac-val{margin:8px 0 10px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pa-mac-val b{font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.pa-mac-val>span{font-size:12px;color:var(--muted)}
+.pa-mac-bar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--text) 8%,transparent);overflow:hidden}
+.pa-mac-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--c);transition:width .4s ease}
+.pa-mac-bar.over i{background:var(--danger)}
+.meal-card .card-header{flex-wrap:wrap;gap:6px}
+.meal-table td,.meal-table th{white-space:nowrap}
+@media (max-width:700px){
+  .pa-mac-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pa-mac{padding:12px}
+  .pa-mac-val b{font-size:19px}
+  .meal-table thead{display:none}
+  .meal-table,.meal-table tbody{display:block;width:100%}
+  .meal-table tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .meal-table tr:last-child{border-bottom:0}
+  .meal-table td{display:block;padding:0!important;border:0!important;white-space:normal}
+  .meal-table td[data-l="Alimento"]{grid-column:1}
+  .meal-table td[data-l="Quant."]{grid-column:2;grid-row:1;text-align:right;color:var(--muted)}
+  .meal-table td[data-l="P"],.meal-table td[data-l="H"],.meal-table td[data-l="G"]{display:inline-block;grid-column:1}
+  .meal-table tr{grid-template-columns:auto auto auto 1fr}
+  .meal-table td[data-l="Alimento"]{grid-column:1 / 4}
+  .meal-table td[data-l="Quant."]{grid-column:4}
+  .meal-table td[data-l="P"]{grid-column:1;grid-row:2}
+  .meal-table td[data-l="H"]{grid-column:2;grid-row:2}
+  .meal-table td[data-l="G"]{grid-column:3;grid-row:2}
+  .meal-table td[data-l="Kcal"]{grid-column:4;grid-row:2;text-align:right;font-weight:600}
+  .meal-table td[data-l="Kcal"]::after{content:" kcal";color:var(--muted);font-weight:400}
+}
 .chat-btn.profile-btn { border-radius:50%; background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--accent) 40%,transparent),color-mix(in srgb,var(--accent) 10%,transparent)); border-color:color-mix(in srgb,var(--accent) 35%,transparent); }
 .profile-initial { font-size:17px; font-weight:700; line-height:1; color:#fff; letter-spacing:0; }
 .chat-btn.profile-btn.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
@@ -2009,8 +2062,8 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 .run-today-stats span{font-size:12px;color:var(--muted);font-weight:600;margin-left:3px}
 .run-today-desc{font-size:13px;color:var(--text);opacity:.85;margin-top:10px;line-height:1.5;white-space:pre-wrap}
 .run-today-btn{width:100%;justify-content:center;margin-top:14px}
-.run-chart{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-.run-bar{flex:1 0 28px;max-width:46px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--muted)}
+.run-chart{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding:3px 3px 4px;-webkit-overflow-scrolling:touch}
+.run-bar{flex:1 0 26px;max-width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--muted)}
 .run-bar-val{font-size:10px;font-weight:600;height:12px}
 .run-bar-col{position:relative;width:100%;height:96px;border-radius:7px;overflow:hidden;background:var(--surface2)}
 .run-bar-plan,.run-bar-done{position:absolute;left:0;right:0;bottom:0;border-radius:7px}
@@ -2018,7 +2071,8 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 .run-bar-done{background:var(--success);left:22%;right:22%}
 .run-bar-lbl{font-size:10.5px;font-weight:700}
 .run-bar.cur .run-bar-lbl{color:var(--accent)}
-.run-bar.cur .run-bar-col{box-shadow:0 0 0 2px var(--accent)}
+.run-bar.cur .run-bar-col{box-shadow:inset 0 0 0 2px var(--accent)}
+.run-chart-unit{margin-left:auto;color:var(--muted)}
 .run-chart-legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--muted)}
 .run-chart-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .lg-plan{background:color-mix(in srgb,var(--text) 14%,transparent)}
@@ -2973,29 +3027,36 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
             </div>
           </div>
         </div>
-        <div class="card mb-16" id="pa-macro-objetivo-card">
-          <div class="card-header"><div class="card-title">Objetivo de Macros — Dia de Treino</div></div>
-          <div class="grid-4">
-            <div><div class="stat-label">Proteína</div><div class="stat-val text-accent" id="pa-obj-prot">—</div></div>
-            <div><div class="stat-label">Hidratos</div><div class="stat-val" style="color:var(--accent2)" id="pa-obj-carb">—</div></div>
-            <div><div class="stat-label">Gordura</div><div class="stat-val" style="color:var(--warning)" id="pa-obj-gord">—</div></div>
-            <div><div class="stat-label">Calorias</div><div class="stat-val" style="color:var(--info)" id="pa-obj-kcal">—</div></div>
-          </div>
-        </div>
-        <div class="card mb-16">
-          <div class="card-header"><div class="card-title">Totais</div></div>
-          <div class="grid-4">
-            <div><div class="stat-label">Proteína</div><div class="stat-val text-accent" id="pa-prot-val">—</div></div>
-            <div><div class="stat-label">Hidratos</div><div class="stat-val" style="color:var(--accent2)" id="pa-carb-val">—</div></div>
-            <div><div class="stat-label">Gordura</div><div class="stat-val" style="color:var(--warning)" id="pa-gord-val">—</div></div>
-            <div><div class="stat-label">Total</div><div class="stat-val" id="pa-kcal-total">—</div></div>
+        <div class="card mb-16 pa-macros" id="pa-macro-objetivo-card">
+          <div class="card-header"><div class="card-title">Macros do dia de treino</div><span class="pa-macros-sub">Plano / objetivo</span></div>
+          <div class="pa-mac-grid">
+            <div class="pa-mac pa-mac-p">
+              <div class="pa-mac-top"><i class="pa-dot"></i>Proteína</div>
+              <div class="pa-mac-val"><b id="pa-prot-val">—</b><span>de <span id="pa-obj-prot">—</span></span></div>
+              <div class="pa-mac-bar"><i id="pa-bar-prot"></i></div>
+            </div>
+            <div class="pa-mac pa-mac-c">
+              <div class="pa-mac-top"><i class="pa-dot"></i>Hidratos</div>
+              <div class="pa-mac-val"><b id="pa-carb-val">—</b><span>de <span id="pa-obj-carb">—</span></span></div>
+              <div class="pa-mac-bar"><i id="pa-bar-carb"></i></div>
+            </div>
+            <div class="pa-mac pa-mac-g">
+              <div class="pa-mac-top"><i class="pa-dot"></i>Gordura</div>
+              <div class="pa-mac-val"><b id="pa-gord-val">—</b><span>de <span id="pa-obj-gord">—</span></span></div>
+              <div class="pa-mac-bar"><i id="pa-bar-gord"></i></div>
+            </div>
+            <div class="pa-mac pa-mac-k">
+              <div class="pa-mac-top"><i class="pa-dot"></i>Calorias</div>
+              <div class="pa-mac-val"><b id="pa-kcal-total">—</b><span>de <span id="pa-obj-kcal">—</span></span></div>
+              <div class="pa-mac-bar"><i id="pa-bar-kcal"></i></div>
+            </div>
           </div>
         </div>
         <div class="card mb-16 admin-only" style="display:none;">
           <div class="card-header"><div class="card-title">Adicionar Alimento</div></div>
           <div class="form-row cols-4">
             <div><label>Refeição</label><input type="text" id="pa-refeicao" placeholder="ex: Pequeno Almoço" list="refeicoes-list"></div>
-            <div><label>Alimento</label><input type="text" id="pa-alimento" placeholder="Pesquisar alimento..." list="alimentos-datalist"></div>
+            <div><label>Alimento</label><input type="text" id="pa-alimento" placeholder="Pesquisar alimento..." data-food autocomplete="off" autocapitalize="off" spellcheck="false"></div>
             <div><label>Quantidade (g)</label><input type="number" id="pa-quantidade" placeholder="100"></div>
             <div style="display:flex;align-items:flex-end;"><button class="btn btn-accent" style="width:100%" onclick="addFoodItem('treino')">+ Adicionar</button></div>
           </div>
@@ -3019,29 +3080,36 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
             </div>
           </div>
         </div>
-        <div class="card mb-16" id="pad-macro-objetivo-card">
-          <div class="card-header"><div class="card-title">Objetivo de Macros — Dia de Descanso</div></div>
-          <div class="grid-4">
-            <div><div class="stat-label">Proteína</div><div class="stat-val text-accent" id="pad-obj-prot">—</div></div>
-            <div><div class="stat-label">Hidratos</div><div class="stat-val" style="color:var(--accent2)" id="pad-obj-carb">—</div></div>
-            <div><div class="stat-label">Gordura</div><div class="stat-val" style="color:var(--warning)" id="pad-obj-gord">—</div></div>
-            <div><div class="stat-label">Calorias</div><div class="stat-val" style="color:var(--info)" id="pad-obj-kcal">—</div></div>
-          </div>
-        </div>
-        <div class="card mb-16">
-          <div class="card-header"><div class="card-title">Totais</div></div>
-          <div class="grid-4">
-            <div><div class="stat-label">Proteína</div><div class="stat-val text-accent" id="pad-prot-val">—</div></div>
-            <div><div class="stat-label">Hidratos</div><div class="stat-val" style="color:var(--accent2)" id="pad-carb-val">—</div></div>
-            <div><div class="stat-label">Gordura</div><div class="stat-val" style="color:var(--warning)" id="pad-gord-val">—</div></div>
-            <div><div class="stat-label">Total</div><div class="stat-val" id="pad-kcal-total">—</div></div>
+        <div class="card mb-16 pa-macros" id="pad-macro-objetivo-card">
+          <div class="card-header"><div class="card-title">Macros do dia de descanso</div><span class="pa-macros-sub">Plano / objetivo</span></div>
+          <div class="pa-mac-grid">
+            <div class="pa-mac pa-mac-p">
+              <div class="pa-mac-top"><i class="pa-dot"></i>Proteína</div>
+              <div class="pa-mac-val"><b id="pad-prot-val">—</b><span>de <span id="pad-obj-prot">—</span></span></div>
+              <div class="pa-mac-bar"><i id="pad-bar-prot"></i></div>
+            </div>
+            <div class="pa-mac pa-mac-c">
+              <div class="pa-mac-top"><i class="pa-dot"></i>Hidratos</div>
+              <div class="pa-mac-val"><b id="pad-carb-val">—</b><span>de <span id="pad-obj-carb">—</span></span></div>
+              <div class="pa-mac-bar"><i id="pad-bar-carb"></i></div>
+            </div>
+            <div class="pa-mac pa-mac-g">
+              <div class="pa-mac-top"><i class="pa-dot"></i>Gordura</div>
+              <div class="pa-mac-val"><b id="pad-gord-val">—</b><span>de <span id="pad-obj-gord">—</span></span></div>
+              <div class="pa-mac-bar"><i id="pad-bar-gord"></i></div>
+            </div>
+            <div class="pa-mac pa-mac-k">
+              <div class="pa-mac-top"><i class="pa-dot"></i>Calorias</div>
+              <div class="pa-mac-val"><b id="pad-kcal-total">—</b><span>de <span id="pad-obj-kcal">—</span></span></div>
+              <div class="pa-mac-bar"><i id="pad-bar-kcal"></i></div>
+            </div>
           </div>
         </div>
         <div class="card mb-16 admin-only" style="display:none;">
           <div class="card-header"><div class="card-title">Adicionar Alimento</div></div>
           <div class="form-row cols-4">
             <div><label>Refeição</label><input type="text" id="pad-refeicao" placeholder="ex: Pequeno Almoço" list="refeicoes-list"></div>
-            <div><label>Alimento</label><input type="text" id="pad-alimento" placeholder="Pesquisar alimento..." list="alimentos-datalist"></div>
+            <div><label>Alimento</label><input type="text" id="pad-alimento" placeholder="Pesquisar alimento..." data-food autocomplete="off" autocapitalize="off" spellcheck="false"></div>
             <div><label>Quantidade (g)</label><input type="number" id="pad-quantidade" placeholder="100"></div>
             <div style="display:flex;align-items:flex-end;"><button class="btn btn-accent" style="width:100%" onclick="addFoodItem('descanso')">+ Adicionar</button></div>
           </div>
@@ -3147,7 +3215,7 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
             <div class="card-header"><div class="card-title" style="color:var(--accent);">① Alimento Original</div></div>
             <div class="form-row cols-1" style="margin-bottom:10px;">
               <div><label>Alimento</label>
-                <input type="text" id="conv-alim1" placeholder="Ex: Frango..." list="alimentos-datalist" oninput="conversora_calc()" style="width:100%;">
+                <input type="text" id="conv-alim1" placeholder="Ex: Frango..." data-food autocomplete="off" autocapitalize="off" spellcheck="false" oninput="conversora_calc()" style="width:100%;">
               </div>
             </div>
             <div class="form-row cols-1" style="margin-bottom:10px;">
@@ -3185,11 +3253,11 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
             <div class="card-header"><div class="card-title" style="color:var(--info);">② Alimento Substituto</div></div>
             <div class="form-row cols-1" style="margin-bottom:10px;">
               <div><label>Alimento</label>
-                <input type="text" id="conv-alim2" placeholder="Ex: Atum..." list="alimentos-datalist" oninput="conversora_calc()" style="width:100%;">
+                <input type="text" id="conv-alim2" placeholder="Ex: Atum..." data-food autocomplete="off" autocapitalize="off" spellcheck="false" oninput="conversora_calc()" style="width:100%;">
               </div>
             </div>
             <!-- Result quantity -->
-            <div style="margin-top:16px;background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);border-radius:10px;padding:16px;text-align:center;" id="conv-result-box" style="display:none;">
+            <div style="margin-top:16px;background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);border-radius:10px;padding:16px;text-align:center;" id="conv-result-box">
               <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;">Quantidade Equivalente</div>
               <div style="font-family:'Bebas Neue',sans-serif;font-size:52px;line-height:1;color:var(--accent);" id="conv-result-qty">—</div>
               <div style="font-size:13px;color:var(--muted);margin-top:4px;" id="conv-result-unit">g</div>
@@ -4746,7 +4814,7 @@ function renderClientDetailTab(tabId) {
       <div class="card-header"><div class="card-title">Adicionar Alimento</div></div>
       <div class="form-row cols-4">
         <div><label>Refeição</label><input type="text" id="cd-pa-refeicao" placeholder="ex: Almoço" list="refeicoes-list"></div>
-        <div><label>Alimento</label><input type="text" id="cd-pa-alimento" placeholder="Alimento..." list="alimentos-datalist"></div>
+        <div><label>Alimento</label><input type="text" id="cd-pa-alimento" placeholder="Alimento..." data-food autocomplete="off" autocapitalize="off" spellcheck="false"></div>
         <div><label>Quantidade (g)</label><input type="number" id="cd-pa-quantidade" placeholder="100"></div>
         <div style="display:flex;align-items:flex-end;"><button class="btn btn-accent" style="width:100%" onclick="addClientDetailFood('treino')">+ Adicionar</button></div>
       </div>
@@ -4775,7 +4843,7 @@ function renderClientDetailTab(tabId) {
       <div class="card-header"><div class="card-title">Adicionar Alimento</div></div>
       <div class="form-row cols-4">
         <div><label>Refeição</label><input type="text" id="cd-pad-refeicao" placeholder="ex: Almoço" list="refeicoes-list"></div>
-        <div><label>Alimento</label><input type="text" id="cd-pad-alimento" placeholder="Alimento..." list="alimentos-datalist"></div>
+        <div><label>Alimento</label><input type="text" id="cd-pad-alimento" placeholder="Alimento..." data-food autocomplete="off" autocapitalize="off" spellcheck="false"></div>
         <div><label>Quantidade (g)</label><input type="number" id="cd-pad-quantidade" placeholder="100"></div>
         <div style="display:flex;align-items:flex-end;"><button class="btn btn-accent" style="width:100%" onclick="addClientDetailFood('descanso')">+ Adicionar</button></div>
       </div>
@@ -6779,12 +6847,13 @@ function renderMealPlan(type) {
     const mH=items.reduce((s,i)=>s+i.hidratos,0);
     const mK=items.reduce((s,i)=>s+i.kcal,0);
     totalP+=mP;totalG+=mG;totalH+=mH;totalK+=mK;
-    const dragHandle = `<span class="meal-drag-handle" title="Arrastar para reordenar">⠿</span>`;
-    html+=`<div class="card mb-16 meal-card-draggable" draggable="true" data-meal="${meal}" data-type="${type}"
+    const dragHandle = isAdmin ? `<span class="meal-drag-handle" title="Arrastar para reordenar">⠿</span>` : '';
+    html+= isAdmin ? `<div class="card mb-16 meal-card meal-card-draggable" draggable="true" data-meal="${meal}" data-type="${type}"
       ondragstart="mealDragStart(event)"
       ondragover="mealDragOver(event)"
       ondrop="mealDrop(event,'${type}')"
-      ondragleave="mealDragLeave(event)">
+      ondragleave="mealDragLeave(event)">` : `<div class="card mb-16 meal-card" data-meal="${meal}">`;
+    html+=`
       <div class="card-header">
         <div style="display:flex;align-items:center;gap:8px;">
           ${dragHandle}
@@ -6792,8 +6861,8 @@ function renderMealPlan(type) {
         </div>
         <span style="font-size:12px;color:var(--muted);">${Math.round(mP)}g P · ${Math.round(mH)}g H · ${Math.round(mG)}g G · <strong>${Math.round(mK)} kcal</strong></span>
       </div>
-      <table><thead><tr><th>Alimento</th><th>Quant.</th><th>Proteína</th><th>Hidratos</th><th>Gordura</th><th>Kcal</th><th></th></tr></thead><tbody>
-      ${items.map((it,idx)=>`<tr><td><strong>${it.nome}</strong></td><td>${it.quantidade}g</td><td><span class="food-tag proteina">${it.proteina}g</span></td><td><span class="food-tag hidrato">${it.hidratos}g</span></td><td><span class="food-tag gordura">${it.gordura}g</span></td><td>${it.kcal}</td><td>${isAdmin?`<button class="btn btn-danger btn-sm" onclick="removeFoodItem('${type}','${meal}',${idx})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}</td></tr>`).join('')}
+      <table class="meal-table"><thead><tr><th>Alimento</th><th>Quant.</th><th>Proteína</th><th>Hidratos</th><th>Gordura</th><th>Kcal</th>${isAdmin?'<th></th>':''}</tr></thead><tbody>
+      ${items.map((it,idx)=>`<tr><td data-l="Alimento"><strong>${it.nome}</strong></td><td data-l="Quant.">${it.quantidade}g</td><td data-l="P"><span class="food-tag proteina">${it.proteina}g</span></td><td data-l="H"><span class="food-tag hidrato">${it.hidratos}g</span></td><td data-l="G"><span class="food-tag gordura">${it.gordura}g</span></td><td data-l="Kcal">${it.kcal}</td>${isAdmin?'<td>':''}${isAdmin?`<button class="btn btn-danger btn-sm" onclick="removeFoodItem('${type}','${meal}',${idx})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}${isAdmin?'</td>':''}</tr>`).join('')}
       </tbody></table></div>`;
   });
   container.innerHTML=html||'<div style="text-align:center;padding:22px;color:var(--muted);">Adiciona alimentos para construir o plano</div>';
@@ -6815,6 +6884,14 @@ function renderMealPlan(type) {
     setText('pad-obj-gord', p.gordDesc ? p.gordDesc+'g' : '—');
     setText('pad-obj-kcal', p.caloriasDescanso ? p.caloriasDescanso+' kcal' : '—');
   }
+  const tot = {prot:totalP, carb:totalH, gord:totalG, kcal:totalK};
+  const obj = type==='treino' ? {prot:p.prot, carb:p.carb, gord:p.gord, kcal:p.calorias} : {prot:p.protDesc, carb:p.carbDesc, gord:p.gordDesc, kcal:p.caloriasDescanso};
+  Object.keys(tot).forEach(k => {
+    const bar = document.getElementById(`${prefix}-bar-${k}`); if (!bar) return;
+    const o = parseFloat(obj[k]) || 0, pct = o ? Math.min(100, tot[k]/o*100) : 0;
+    bar.style.width = pct + '%';
+    bar.parentElement.classList.toggle('over', o > 0 && tot[k] > o*1.05);
+  });
 }
 
 // ---- Drag & drop meal cards ----
@@ -7171,6 +7248,58 @@ function resetReceitaModal() {
 }
 
 
+
+// ---- Pesquisa de alimentos (lista que aparece ao escrever; substitui o datalist) ----
+const foodNorm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+let _foodDD = null;
+function foodDDShow(inp) {
+  refreshALIMENTOS();
+  // Não mover o input (perdia o foco): o pai passa a ser a referência de posição
+  const wrap = inp.parentElement;
+  if (!wrap.classList.contains('food-combo')) {
+    wrap.classList.add('food-combo');
+    const chev = document.createElement('button'); chev.type = 'button'; chev.className = 'food-combo-chev'; chev.tabIndex = -1; chev.setAttribute('aria-label','Ver alimentos');
+    chev.innerHTML = '<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    chev.addEventListener('pointerdown', e => { e.preventDefault(); if (_foodDD && _foodDD.parentElement === wrap) foodDDHide(); else { inp.focus(); foodDDShow(inp); } });
+    wrap.appendChild(chev);
+  }
+  const chevEl = wrap.querySelector('.food-combo-chev');
+  if (chevEl) chevEl.style.top = (inp.offsetTop + inp.offsetHeight/2) + 'px';
+  const q = foodNorm(inp.value.trim());
+  const words = q.split(/\s+/).filter(Boolean);
+  let list = ALIMENTOS.filter(a => { const n = foodNorm(a.n); return words.every(w => n.includes(w)); });
+  if (q) list.sort((a,b) => (foodNorm(a.n).startsWith(q)?0:1) - (foodNorm(b.n).startsWith(q)?0:1) || a.n.localeCompare(b.n,'pt'));
+  else list = list.slice().sort((a,b) => a.n.localeCompare(b.n,'pt'));
+  if (!_foodDD) { _foodDD = document.createElement('div'); _foodDD.className = 'food-dd'; _foodDD.setAttribute('role','listbox'); }
+  if (_foodDD.parentElement !== wrap) wrap.appendChild(_foodDD);
+  const exact = list.length === 1 && foodNorm(list[0].n) === q;
+  if (exact) { foodDDHide(); return; }
+  _foodDD.innerHTML = list.length ? list.slice(0, 60).map(a => {
+    const k = Math.round(a.p*4 + a.g*9 + a.h*4);
+    return `<button type="button" class="food-dd-item" data-n="${escH(a.n)}"><span>${escH(a.n)}</span><small>${k} kcal / ${a.u==='unid' ? '1 unid.' : a.q+' g'}</small></button>`;
+  }).join('') : '<div class="food-dd-empty">Nenhum alimento encontrado</div>';
+  _foodDD._inp = inp;
+  _foodDD.style.top = (inp.offsetTop + inp.offsetHeight + 6) + 'px';
+  _foodDD.style.display = 'block';
+}
+function foodDDHide() { if (_foodDD) _foodDD.style.display = 'none'; }
+document.addEventListener('focusin', e => { if (e.target.matches?.('input[data-food]')) foodDDShow(e.target); });
+document.addEventListener('input', e => { if (e.target.matches?.('input[data-food]')) foodDDShow(e.target); });
+document.addEventListener('focusout', e => { if (e.target.matches?.('input[data-food]')) setTimeout(() => { if (!_foodDD || document.activeElement !== _foodDD._inp) foodDDHide(); }, 120); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') foodDDHide(); });
+document.addEventListener('pointerdown', e => {
+  const it = e.target.closest?.('.food-dd-item');
+  if (!it || !_foodDD?._inp) return;
+  e.preventDefault();
+  const inp = _foodDD._inp;
+  inp.value = it.dataset.n;
+  foodDDHide();
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  foodDDHide();
+  const next = inp.closest('.card, .form-row')?.querySelector('input[type=number]');
+  if (next && !next.value) next.focus(); else inp.blur();
+});
 function conversora_calc() {
   refreshALIMENTOS();
   const nome1 = document.getElementById('conv-alim1')?.value?.trim();
@@ -9048,18 +9177,25 @@ function corridaZonesHTML(c) {
 
 // ---- Gráfico de volume semanal (planeado vs feito) ----
 function corridaWeeksChart(c, cur, onClickFn) {
+  // Se alguma sessão só tem duração (sem km), o volume é mostrado em minutos para todas as semanas
+  const sess = c.semanas.flatMap(s => s.sessoes||[]);
+  const useMin = sess.some(x => !(parseFloat(x.distancia) > 0) && parseFloat(x.duracao) > 0);
+  const paceOf = x => { const m = String(x.ritmo||'').match(/(\d+)[:'](\d{1,2})/); return m ? (+m[1] + +m[2]/60) : 6.5; };
+  const sessVal = x => useMin ? (parseFloat(x.duracao) > 0 ? parseFloat(x.duracao) : (parseFloat(x.distancia)||0) * paceOf(x)) : (parseFloat(x.distancia)||0);
+  const regVal = r => useMin ? (r.tempoSeg > 0 ? r.tempoSeg/60 : (parseFloat(r.distancia)||0) * 6.5) : (parseFloat(r.distancia)||0);
+  const unit = useMin ? 'min' : 'km';
   const data = c.semanas.map((s, i) => ({
-    plan: (s.sessoes||[]).reduce((a,x) => a + (parseFloat(x.distancia)||0), 0),
-    done: c.registos.filter(r => r.semana === i+1).reduce((a,r) => a + (parseFloat(r.distancia)||0), 0)
+    plan: (s.sessoes||[]).reduce((a,x) => a + sessVal(x), 0),
+    done: c.registos.filter(r => r.semana === i+1).reduce((a,r) => a + regVal(r), 0)
   }));
   const max = Math.max(1, ...data.map(d => Math.max(d.plan, d.done)));
   return `<div class="run-chart">${data.map((d,i) => `
-    <button class="run-bar ${i+1===cur?'cur':''} ${i+1<cur?'past':''}" ${onClickFn?`onclick="${onClickFn}(${i})"`:''} title="Semana ${i+1}: ${fmtKm(d.done)} de ${fmtKm(d.plan)} km">
+    <button class="run-bar ${i+1===cur?'cur':''} ${i+1<cur?'past':''}" ${onClickFn?`onclick="${onClickFn}(${i})"`:''} title="Semana ${i+1}: ${Math.round(d.done)} de ${Math.round(d.plan)} ${unit}">
       <span class="run-bar-val">${d.plan?Math.round(d.plan):''}</span>
       <span class="run-bar-col"><span class="run-bar-plan" style="height:${d.plan/max*100}%"></span><span class="run-bar-done" style="height:${Math.min(d.done,max)/max*100}%"></span></span>
       <span class="run-bar-lbl">S${i+1}</span>
     </button>`).join('')}</div>
-    <div class="run-chart-legend"><span><i class="lg-plan"></i>Planeado</span><span><i class="lg-done"></i>Feito</span></div>`;
+    <div class="run-chart-legend"><span><i class="lg-plan"></i>Planeado</span><span><i class="lg-done"></i>Feito</span><span class="run-chart-unit">Valores em ${useMin ? 'minutos' : 'km'}</span></div>`;
 }
 
 // ---- Recordes pessoais ----

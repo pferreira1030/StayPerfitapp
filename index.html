@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612152345">
+<meta name="app-build" content="202612152354">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -2341,6 +2341,7 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
         <button class="nav-item" id="nav-mg-diario" onclick="mgrGo('cd-diario',this)"><span class="icon"></span> Diário</button>
         <button class="nav-item" id="nav-mg-treino" onclick="mgrGo('treino',this)"><span class="icon"></span> Plano de Treino</button>
         <button class="nav-item" id="nav-mg-pa" onclick="mgrGo('plano-alimentar',this)"><span class="icon"></span> Plano Alimentar</button>
+        <button class="nav-item" id="nav-mg-corrida" onclick="mgrGo('cd-corrida',this)"><span class="icon"></span> Plano de Corrida</button>
         <div id="nav-config">
         <div class="nav-label" style="margin-top:14px">Negócio</div>
         <button class="nav-item" id="nav-negocio" onclick="showPanel('negocio',this)">
@@ -7573,15 +7574,19 @@ function phTable(pts, unit, label) {
   if (!pts.length) return '';
   return `<div class="ph-table"><div class="ph-th"><span>${label}</span><span>Data</span></div>${pts.slice().reverse().map(p => `<div class="ph-tr"><span>${p.v}${unit}</span><span>${phDateFull(p.d)}</span></div>`).join('')}</div>`;
 }
-const PH_TABS = [['resumo', 'Resumo'], ['peso', 'Peso (kg)'], ['sono', 'Sono (h)'], ['passos', 'Passos'], ['fotos', 'Fotos'], ['cargas', 'Registo de cargas']];
+const PH_TABS = [['resumo', 'Resumo'], ['peso', 'Peso (kg)'], ['sono', 'Sono (h)'], ['passos', 'Passos'], ['fotos', 'Fotos'], ['cargas', 'Registo de cargas'], ['corrida', 'Corrida']];
 function renderProgressHub(elId, cd) {
   const el = document.getElementById(elId); if (!el) return;
   PH[elId] = PH[elId] || { tab: 'peso' };
   PH[elId].cd = cd;
   const tab = PH[elId].tab;
-  const tabs = `<div class="ph-tabs">${PH_TABS.map(([k, l]) => `<button class="ph-tab ${tab === k ? 'on' : ''}" onclick="phTab('${elId}','${k}')">${l}</button>`).join('')}</div>`;
+  const hasRun = !!(cd.corrida && ((cd.corrida.registos||[]).length || (cd.corrida.semanas||[]).length));
+  if (tab === 'corrida' && !hasRun) PH[elId].tab = 'resumo';
+  const tabs = `<div class="ph-tabs">${PH_TABS.filter(([k]) => k !== 'corrida' || hasRun).map(([k, l]) => `<button class="ph-tab ${tab === k ? 'on' : ''}" onclick="phTab('${elId}','${k}')">${l}</button>`).join('')}</div>`;
   let body = '';
-  if (tab === 'sono') {
+  if (PH[elId].tab === 'corrida') {
+    body = phCorrida(cd.corrida);
+  } else if (tab === 'sono') {
     const rowsS = (cd.diario || []).map(e => ({ d: e.data, h: phNum(e.sono), q: phNum(e.eficacia) })).filter(r => r.d && ((r.h !== null && r.h > 0) || r.q !== null)).sort((a, b) => a.d.localeCompare(b.d));
     const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
     const f1 = v => v === null ? '—' : (Math.round(v * 10) / 10).toString().replace('.', ',');
@@ -7626,6 +7631,42 @@ function renderProgressHub(elId, cd) {
     body = names.length ? `<div class="ph-cargas">${names.map(n => { const a = map[n], l = a[a.length - 1], f = a[0], dd = Math.round((l.v - f.v) * 10) / 10; return `<button class="ph-carga" onclick="phCarga('${elId}',${JSON.stringify(n).replace(/"/g, '&quot;')})"><span>${escH(n)}</span><span><strong>${l.v} kg</strong><em class="${dd > 0 ? 'up' : dd < 0 ? 'down' : ''}">${dd > 0 ? '+' : ''}${dd} kg</em></span></button>`; }).join('')}</div><div id="${elId}-carga"></div>` : '<div class="ph-empty">Ainda sem cargas registadas nos treinos.</div>';
   }
   el.innerHTML = tabs + body;
+}
+
+// Progresso > Corrida: só análise (sem prescrição)
+function phCorrida(c) {
+  c = c || {}; const semanas = c.semanas || [];
+  const regs = (c.registos || []).filter(r => parseFloat(r.distancia) > 0 && r.tempoSeg > 0).slice().sort((a,b) => String(a.data).localeCompare(String(b.data)));
+  const f1 = v => (Math.round(v*10)/10).toString().replace('.', ',');
+  const k = (l, v, sub) => `<div class="ph-kpi"><div class="ph-kpi-l">${l}</div><div class="ph-kpi-v">${v}</div><div class="ph-kpi-s">${sub}</div></div>`;
+  const totKm = regs.reduce((a,r) => a + parseFloat(r.distancia), 0);
+  const totSec = regs.reduce((a,r) => a + r.tempoSeg, 0);
+  const now = new Date(), d28 = runIso(new Date(now - 28*864e5)), d56 = runIso(new Date(now - 56*864e5));
+  const win = (a, b) => regs.filter(r => r.data >= a && (!b || r.data < b));
+  const pace = arr => { const km = arr.reduce((x,r)=>x+parseFloat(r.distancia),0); return km ? arr.reduce((x,r)=>x+r.tempoSeg,0)/km : 0; };
+  const pNow = pace(win(d28)), pPrev = pace(win(d56, d28));
+  const diff = pNow && pPrev ? Math.round(pPrev - pNow) : null;
+  const wi = semanas.length ? corridaWeekInfo({ ...c, semanas }) : null;
+  const upTo = wi ? (wi.after ? semanas.length : wi.before ? 0 : wi.week) : 0;
+  const planned = semanas.slice(0, upTo).reduce((a,s) => a + (s.sessoes||[]).length, 0);
+  const doneSess = (c.registos || []).filter(r => r.semana && r.semana <= upTo).length;
+  const adh = planned ? Math.min(100, Math.round(doneSess / planned * 100)) : null;
+  const rec = corridaRecords({ registos: c.registos || [] });
+  const kpis = `<div class="ph-kpis">
+    ${k('Distância total', f1(totKm) + ' km', regs.length + (regs.length === 1 ? ' corrida' : ' corridas'))}
+    ${k('Tempo a correr', fmtRunTime(totSec), 'soma de todas as corridas')}
+    ${k('Ritmo médio (28 dias)', pNow ? fmtPaceSec(pNow) + ' /km' : '—', diff === null ? 'sem dados do mês anterior' : diff > 0 ? `${diff} s/km mais rápido que antes` : diff < 0 ? `${-diff} s/km mais lento que antes` : 'igual ao mês anterior')}
+    ${k('Cumprimento do plano', adh === null ? '—' : adh + '%', planned ? `${doneSess} de ${planned} sessões até à semana ${upTo}` : 'sem sessões previstas até agora')}
+    ${k('Corrida mais longa', rec.longest ? fmtKm(rec.longest.distancia) + ' km' : '—', rec.longest ? phDateFull(rec.longest.data) : 'sem registos')}
+    ${k('Melhor ritmo (3 km ou mais)', rec.fast ? fmtPace(rec.fast.tempoSeg, rec.fast.distancia) : '—', rec.fast ? fmtKm(rec.fast.distancia) + ' km em ' + phDateFull(rec.fast.data) : 'sem registos')}
+  </div>`;
+  const pacePts = regs.map(r => ({ d: r.data, v: Math.round(r.tempoSeg / parseFloat(r.distancia) / 60 * 100) / 100, sub: fmtPace(r.tempoSeg, r.distancia) + ' · ' + fmtKm(r.distancia) + ' km' }));
+  const distPts = regs.map(r => ({ d: r.data, v: parseFloat(r.distancia), sub: fmtRunTime(r.tempoSeg) + ' · ' + fmtPace(r.tempoSeg, r.distancia) }));
+  return kpis + `
+    ${semanas.length > 1 ? `<div class="ph-card"><div class="card-title" style="margin-bottom:10px">Volume por semana: planeado e feito</div>${corridaWeeksChart({ ...c, semanas, registos: c.registos || [] }, upTo || 1, null)}</div>` : ''}
+    <div class="ph-card"><div class="card-title" style="margin-bottom:4px">Ritmo por corrida</div><div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Em minutos por km: quanto mais baixo, mais rápido.</div>${lineChartHTML(pacePts, ' min/km')}</div>
+    <div class="ph-card"><div class="card-title" style="margin-bottom:8px">Distância por corrida</div>${lineChartHTML(distPts, ' km')}</div>
+    ${regs.length ? `<div class="ph-card"><div class="card-title" style="margin-bottom:10px">Registos</div><div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Distância</th><th>Tempo</th><th>Ritmo</th><th>Sensação</th></tr></thead><tbody>${regs.slice().reverse().map(r => `<tr><td>${phDateFull(r.data)}</td><td>${fmtKm(r.distancia)} km</td><td>${fmtRunTime(r.tempoSeg)}</td><td>${fmtPace(r.tempoSeg, r.distancia)}</td><td>${r.sensacao ? RUN_FEELS[r.sensacao-1] : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 }
 function phTab(elId, t) { PH[elId].tab = t; renderProgressHub(elId, PH[elId].cd); }
 function phCarga(elId, nome) {
@@ -7679,7 +7720,7 @@ const PANEL_ICONS = {
   'dashboard':'home','diario':'calendar','treino':'dumbbell','plano-alimentar':'food',
   'alimentos':'search','conversora':'swap','receitas':'book','lista-compras':'cart',
   'questionario':'check','progresso':'trend','perfil':'user','corrida':'run',
-  'cd-dashboard':'home','cd-anamnese':'list','cd-progresso':'trend','cd-questionario':'check','cd-diario':'calendar'
+  'cd-dashboard':'home','cd-anamnese':'list','cd-progresso':'trend','cd-questionario':'check','cd-diario':'calendar','cd-corrida':'run'
 };
 const OWNER_EMAIL = 'pferreira1030@gmail.com';
 const isOwner = () => !!currentUser && currentUser.role === 'admin' && String(currentUser.email || '').toLowerCase() === OWNER_EMAIL;
@@ -8541,7 +8582,7 @@ function chatClose() {
 }
 
 // ---- Aluno em gestão (seletor global do PT) ----
-const MGR_NAV = {'cd-dashboard':'nav-mg-resumo','cd-progresso':'nav-mg-progresso','cd-questionario':'nav-mg-checkins','cd-anamnese':'nav-mg-anamnese','cd-diario':'nav-mg-diario','treino':'nav-mg-treino','plano-alimentar':'nav-mg-pa'};
+const MGR_NAV = {'cd-dashboard':'nav-mg-resumo','cd-progresso':'nav-mg-progresso','cd-questionario':'nav-mg-checkins','cd-anamnese':'nav-mg-anamnese','cd-diario':'nav-mg-diario','treino':'nav-mg-treino','plano-alimentar':'nav-mg-pa','cd-corrida':'nav-mg-corrida'};
 function mgrRefreshSelect() {
   const sel = document.getElementById('mgr-select'), box = document.getElementById('mgr-pick');
   if (!sel || !currentUser) return;

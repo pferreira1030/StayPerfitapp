@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612152314">
+<meta name="app-build" content="202612152324">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -736,6 +736,22 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 .macro-day-tab.active { background:var(--accent); color:#0a0a0f; border-color:var(--accent); }
 .macro-day-tab.is-today::after { content:" · hoje"; font-weight:500; opacity:.8; }
 .macro-today { font-size:12.5px; color:var(--muted); font-weight:600; }
+:root { --macro-p:var(--accent); --macro-c:#f2f2f2; --macro-g:#f5a524; }
+.macro-donut-wrap { display:flex; align-items:center; gap:28px; padding:4px 2px; }
+.macro-donut { position:relative; width:150px; height:150px; flex-shrink:0; }
+.macro-donut svg { width:100%; height:100%; display:block; }
+.macro-donut svg circle { transition:stroke-dasharray .5s ease, stroke-dashoffset .5s ease; }
+.macro-donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.macro-donut-center b { font-size:28px; font-weight:700; letter-spacing:-.03em; line-height:1; }
+.macro-donut-center span { font-size:12px; color:var(--muted); margin-top:3px; font-weight:600; }
+.macro-legend { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
+.macro-leg-row { display:grid; grid-template-columns:12px 1fr auto 44px; align-items:center; gap:10px; font-size:14px; }
+.macro-leg-dot { width:11px; height:11px; border-radius:50%; }
+.macro-leg-name { font-weight:600; }
+.macro-leg-g { font-weight:700; font-variant-numeric:tabular-nums; }
+.macro-leg-pct { color:var(--muted); font-size:13px; text-align:right; font-variant-numeric:tabular-nums; }
+@media(max-width:420px){ .macro-donut-wrap{gap:16px} .macro-donut{width:124px;height:124px} .macro-donut-center b{font-size:23px} .macro-leg-row{grid-template-columns:10px 1fr auto 36px;gap:7px;font-size:13px} }
+@media(max-width:900px){ .grid-3.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important} .grid-3.dash-stats>:last-child{grid-column:span 2} }
 .sidebar-logo-img { height:46px; max-width:170px; object-fit:contain; display:block; }
 .chat-btn.profile-btn { border-radius:50%; background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--accent) 40%,transparent),color-mix(in srgb,var(--accent) 10%,transparent)); border-color:color-mix(in srgb,var(--accent) 35%,transparent); }
 .profile-initial { font-size:17px; font-weight:700; line-height:1; color:#fff; letter-spacing:0; }
@@ -2491,7 +2507,7 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
 
       <!-- ===== DASHBOARD (client view) ===== -->
       <div class="panel active" id="panel-dashboard">
-        <div class="grid-4 mb-16">
+        <div class="grid-3 mb-16 dash-stats">
           <!-- PESO INICIAL -->
           <div class="stat-card" style="border-color:color-mix(in srgb,var(--accent) 20%,transparent)">
             <div class="accent-line"></div>
@@ -2528,24 +2544,6 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
             </div>
             <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('objetivo')"><i class=i-edit></i> Editar</button>
           </div>
-          <!-- CALORIAS TREINO / DESCANSO -->
-          <div class="stat-card">
-            <div class="stat-icon"></div>
-            <div class="stat-label">Calorias Diárias</div>
-            <div id="dash-calorias-display">
-              <div class="calories-split">
-                <div class="calories-split-row">
-                  <span class="calories-split-label">Treino</span>
-                  <span class="calories-split-val text-accent" id="dash-calorias">—</span>
-                </div>
-                <div class="calories-split-row">
-                  <span class="calories-split-label">Descanso</span>
-                  <span class="calories-split-val" style="color:var(--accent2)" id="dash-calorias-desc">—</span>
-                </div>
-              </div>
-              <div class="stat-sub">kcal — calculado automaticamente</div>
-            </div>
-          </div>
           <!-- PASSOS -->
           <div class="stat-card">
             <div class="stat-icon"></div>
@@ -2570,34 +2568,7 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
               <button class="macro-day-tab active" id="mtab-treino" onclick="switchMacroTab('treino',this)">Dia de treino</button>
               <button class="macro-day-tab" id="mtab-descanso" onclick="switchMacroTab('descanso',this)">Dia de descanso</button>
             </div>
-            <div id="macro-tab-treino" class="macro-ring-container">
-              <div class="macro-ring">
-                <svg class="ring-svg" width="68" height="68" viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="27"/><circle class="ring-fill" cx="34" cy="34" r="27" stroke="#c8f135" stroke-dasharray="170" stroke-dashoffset="42" id="ring-prot"/></svg>
-                <div class="ring-label text-accent">Proteína</div><div class="ring-val" id="macro-prot">—g</div>
-              </div>
-              <div class="macro-ring">
-                <svg class="ring-svg" width="68" height="68" viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="27"/><circle class="ring-fill" cx="34" cy="34" r="27" stroke="#7b5ea7" stroke-dasharray="170" stroke-dashoffset="85" id="ring-carb"/></svg>
-                <div class="ring-label" style="color:var(--accent2)">Hidratos</div><div class="ring-val" id="macro-carb">—g</div>
-              </div>
-              <div class="macro-ring">
-                <svg class="ring-svg" width="68" height="68" viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="27"/><circle class="ring-fill" cx="34" cy="34" r="27" stroke="#ffa502" stroke-dasharray="170" stroke-dashoffset="128" id="ring-gord"/></svg>
-                <div class="ring-label" style="color:var(--warning)">Gordura</div><div class="ring-val" id="macro-gord">—g</div>
-              </div>
-            </div>
-            <div id="macro-tab-descanso" class="macro-ring-container" style="display:none;">
-              <div class="macro-ring">
-                <svg class="ring-svg" width="68" height="68" viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="27"/><circle class="ring-fill" cx="34" cy="34" r="27" stroke="#c8f135" stroke-dasharray="170" stroke-dashoffset="60" id="ring-prot-desc"/></svg>
-                <div class="ring-label text-accent">Proteína</div><div class="ring-val" id="macro-prot-desc">—g</div>
-              </div>
-              <div class="macro-ring">
-                <svg class="ring-svg" width="68" height="68" viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="27"/><circle class="ring-fill" cx="34" cy="34" r="27" stroke="#7b5ea7" stroke-dasharray="170" stroke-dashoffset="100" id="ring-carb-desc"/></svg>
-                <div class="ring-label" style="color:var(--accent2)">Hidratos</div><div class="ring-val" id="macro-carb-desc">—g</div>
-              </div>
-              <div class="macro-ring">
-                <svg class="ring-svg" width="68" height="68" viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="27"/><circle class="ring-fill" cx="34" cy="34" r="27" stroke="#ffa502" stroke-dasharray="170" stroke-dashoffset="140" id="ring-gord-desc"/></svg>
-                <div class="ring-label" style="color:var(--warning)">Gordura</div><div class="ring-val" id="macro-gord-desc">—g</div>
-              </div>
-            </div>
+            <div class="macro-donut-wrap" id="macro-donut"></div>
           </div>
           <div class="card">
             <div class="card-header">
@@ -5111,7 +5082,7 @@ function updateDashboard() {
   const calD = p.caloriasDescanso ? (Number(p.caloriasDescanso)||'—') : '—';
   setText('dash-calorias', calT);
   setText('dash-calorias-desc', calD);
-  setText('dash-passos', p.passos ? Number(p.passos).toLocaleString() : '—');
+  setText('dash-passos', p.passos ? Number(p.passos).toLocaleString('pt-PT') : '—');
   setText('dash-agua', p.agua?p.agua+' L':'—');
   setText('dash-cardio', p.cardio||'—');
   setText('dash-fase', 'Fase: '+(p.fase||'—'));
@@ -5125,6 +5096,7 @@ function updateDashboard() {
   setText('macro-prot-desc', (p.protDesc||'—')+(p.protDesc?'g':''));
   setText('macro-carb-desc', (p.carbDesc||'—')+(p.carbDesc?'g':''));
   setText('macro-gord-desc', (p.gordDesc||'—')+(p.gordDesc?'g':''));
+  renderMacroDonut();
   // Objetivos nos planos alimentares
   setText('pa-obj-prot', p.prot ? p.prot+'g' : '—');
   setText('pa-obj-carb', p.carb ? p.carb+'g' : '—');
@@ -5262,11 +5234,49 @@ function renderSuplDynamic() {
   `).join('');
 }
 
+let _macroType = 'treino';
 function switchMacroTab(type, btn) {
   document.querySelectorAll('.macro-day-tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('macro-tab-treino').style.display = type==='treino' ? 'flex' : 'none';
-  document.getElementById('macro-tab-descanso').style.display = type==='descanso' ? 'flex' : 'none';
+  if (btn) btn.classList.add('active');
+  _macroType = type;
+  renderMacroDonut();
+}
+// Gráfico circular único: as 3 macros em cores diferentes, calorias no centro, legenda com gramas e % das calorias
+function renderMacroDonut() {
+  const el = document.getElementById('macro-donut');
+  if (!el || !appData) return;
+  const p = appData.perfil || {};
+  const d = _macroType === 'descanso';
+  const g = k => parseFloat(p[d ? k + 'Desc' : k]) || 0;
+  const items = [
+    { l: 'Proteína', g: g('prot'), k: 4, c: 'var(--macro-p)' },
+    { l: 'Hidratos', g: g('carb'), k: 4, c: 'var(--macro-c)' },
+    { l: 'Gordura',  g: g('gord'), k: 9, c: 'var(--macro-g)' },
+  ];
+  items.forEach(it => it.kcal = it.g * it.k);
+  const sumKcal = items.reduce((a, it) => a + it.kcal, 0);
+  const calSaved = Number(d ? p.caloriasDescanso : p.calorias) || 0;
+  const cal = calSaved || Math.round(sumKcal);
+  const R = 52, C = 2 * Math.PI * R, gap = sumKcal ? 3 : 0;
+  let off = 0;
+  const segs = sumKcal ? items.map(it => {
+    const len = it.kcal / sumKcal * C;
+    const seg = `<circle cx="64" cy="64" r="${R}" fill="none" stroke="${it.c}" stroke-width="14" stroke-dasharray="${Math.max(len - gap, 0)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 64 64)"/>`;
+    off += len; return seg;
+  }).join('') : '';
+  el.innerHTML = `
+    <div class="macro-donut">
+      <svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="${R}" fill="none" stroke="var(--surface3)" stroke-width="14"/>${segs}</svg>
+      <div class="macro-donut-center"><b>${cal ? cal.toLocaleString('pt-PT') : '—'}</b><span>kcal</span></div>
+    </div>
+    <div class="macro-legend">
+      ${items.map(it => `<div class="macro-leg-row">
+        <span class="macro-leg-dot" style="background:${it.c}"></span>
+        <span class="macro-leg-name">${it.l}</span>
+        <span class="macro-leg-g">${it.g ? Math.round(it.g) + ' g' : '—'}</span>
+        <span class="macro-leg-pct">${sumKcal ? Math.round(it.kcal / sumKcal * 100) + '%' : ''}</span>
+      </div>`).join('')}
+    </div>`;
 }
 
 // Dashboard inline edit (admin only)

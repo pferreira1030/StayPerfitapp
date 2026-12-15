@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612152324">
+<meta name="app-build" content="202612152340">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -147,6 +147,17 @@ window._sbUnlisten = () => { if (_chan) { sb.removeChannel(_chan); _chan = null;
 // ── Administração (criar/apagar contas, redefinir passwords) — função segura no servidor ──
 window._sbAdmin = async (action, body = {}) => {
   const { data, error } = await sb.functions.invoke('admin-api', { body: { action, ...body } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    throw new Error(msg);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data;
+};
+
+window._sbGc = async (action, body = {}) => {
+  const { data, error } = await sb.functions.invoke('gc-admin', { body: { action, ...body } });
   if (error) {
     let msg = error.message;
     try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
@@ -753,6 +764,95 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 @media(max-width:420px){ .macro-donut-wrap{gap:16px} .macro-donut{width:124px;height:124px} .macro-donut-center b{font-size:23px} .macro-leg-row{grid-template-columns:10px 1fr auto 36px;gap:7px;font-size:13px} }
 @media(max-width:900px){ .grid-3.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important} .grid-3.dash-stats>:last-child{grid-column:span 2} }
 .sidebar-logo-img { height:46px; max-width:170px; object-fit:contain; display:block; }
+.ng-conn{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding:16px 18px}
+.ng-conn-l{display:flex;align-items:center;gap:12px}
+.ng-gc{width:34px;height:34px;border-radius:10px;background:#1a1a1a;border:1px solid var(--border-strong,var(--border));display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff}
+.ng-conn-t{font-weight:700;font-size:15px}
+.ng-conn-s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.ng-conn-r{display:flex;gap:8px;flex-wrap:wrap}
+.ng-conn-r .gi{width:15px;height:15px;margin-left:4px}
+.ng-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);margin-bottom:16px;max-width:100%;overflow-x:auto}
+.ng-tabs button{border:0;background:none;color:var(--muted);font:600 14px inherit;font-family:inherit;padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.ng-tabs button.on{background:var(--surface3);color:var(--text)}
+.ng-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.ng-kpi{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.ng-kpi span{font-size:12.5px;color:var(--muted);font-weight:500}
+.ng-kpi b{font-size:28px;font-weight:700;letter-spacing:-.03em}
+.ng-kpi em{font-style:normal;font-size:12px;color:var(--muted)}
+.ng-kpi.bad b{color:var(--danger)}
+.ng-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
+.ng-line:first-of-type{border-top:0}
+.ng-line>div{display:flex;flex-direction:column;min-width:0}
+.ng-line b{font-size:14px}
+.ng-line span{font-size:12.5px;color:var(--muted)}
+.ng-line-r{align-items:flex-end;text-align:right;flex-shrink:0}
+.ng-auto{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.5;color:var(--text)}
+.ng-muted{color:var(--muted);font-size:13px}
+.ng-empty{padding:28px;text-align:center;color:var(--muted)}
+.ng-note{font-size:12.5px;color:var(--muted);margin:10px 2px 18px;line-height:1.5}
+.ng-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ng-search{display:flex;align-items:center;gap:8px;flex:1;min-width:200px;max-width:440px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,var(--border));background:var(--surface)}
+.ng-search .gi{width:17px;height:17px;color:var(--muted)}
+.ng-search input{border:0!important;background:none!important;padding:10px 0!important;flex:1;min-width:0;outline:0}
+.ng-seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:var(--surface2);border:1px solid var(--border)}
+.ng-seg button{border:0;background:none;color:var(--muted);font:600 13px inherit;font-family:inherit;padding:7px 12px;border-radius:9px;cursor:pointer}
+.ng-seg button.on{background:var(--surface3);color:var(--text)}
+.ng-table{padding:4px 0!important;overflow:hidden}
+.ng-tr{display:grid;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--border);font-size:14px}
+.ng-tr:first-child{border-top:0}
+.ng-tr>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ng-tr small{display:block;font-size:12px;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.ng-th{font-size:12.5px;color:var(--muted);font-weight:500;padding-top:12px;padding-bottom:12px}
+.ng-tr.off{opacity:.55}
+.ng-strong{font-weight:600}
+.ng-tag{font-style:normal;font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:1px 7px;margin-left:4px}
+.ng-cols-prod{grid-template-columns:2.2fr 1.4fr .8fr .6fr auto}
+.ng-cols-sub{grid-template-columns:1.6fr 1.3fr .9fr 1fr 1fr auto}
+.ng-cols-pay{grid-template-columns:.9fr 1.6fr 1.5fr .8fr 1.1fr auto}
+.ng-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;overflow:visible!important}
+.ng-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.ng-pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.ng-pill.ok{background:rgba(34,197,94,.12);color:#22c55e}
+.ng-pill.bad{background:rgba(255,77,77,.12);color:#ff5a5a}
+.ng-pill.warn{background:rgba(245,165,36,.12);color:#f5a524}
+.ng-pill.info{background:rgba(96,165,250,.12);color:#60a5fa}
+.ng-pill.mute{background:rgba(255,255,255,.06);color:var(--muted)}
+.ng-bars{display:flex;align-items:flex-end;gap:8px;height:200px;padding-top:8px}
+.ng-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0}
+.ng-bar-v{font-size:11px;color:var(--muted);height:14px}
+.ng-bar-c{flex:1;width:100%;max-width:44px;display:flex;align-items:flex-end;background:var(--surface2);border-radius:8px;overflow:hidden}
+.ng-bar-c span{display:block;width:100%;background:var(--accent);border-radius:8px}
+.ng-bar-l{font-size:11px;color:var(--muted);text-transform:capitalize}
+.ng-linkbox{display:flex;gap:8px}
+.ng-linkbox input{flex:1;min-width:0;font-size:12.5px}
+@media(max-width:900px){
+  .ng-th{display:none}
+  .ng-tr{grid-template-columns:1fr auto!important;gap:4px 12px;padding:14px 16px}
+  .ng-cols-prod>span:nth-child(1),.ng-cols-sub>span:nth-child(1),.ng-cols-pay>span:nth-child(2){grid-column:1/-1}
+  .ng-acts{grid-column:1/-1;justify-content:flex-start;margin-top:6px}
+  .ng-kpi b{font-size:24px}
+  .ng-bars{gap:4px}
+}
+#checkin-card:empty{display:none}
+#checkin-card{margin-bottom:16px}
+.ck-card{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--border)}
+.ck-card.is-pending{cursor:pointer;border-color:color-mix(in srgb,var(--warning) 40%,var(--border));background:linear-gradient(135deg,color-mix(in srgb,var(--warning) 10%,var(--surface)),var(--surface))}
+.ck-card.is-pending:hover{border-color:var(--warning)}
+.ck-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--surface2);flex:none}
+.ck-ico .gi{width:22px;height:22px}
+.ck-card.is-pending .ck-ico{color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)}
+.ck-body{flex:1;min-width:0}
+.ck-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ck-title{font-size:16px;font-weight:700;margin-top:2px}
+.ck-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.ck-side{display:flex;align-items:center;gap:6px;flex:none}
+.ck-chev{width:18px;height:18px;color:var(--muted)}
+.ck-pill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.ck-pill.ck-pend{background:color-mix(in srgb,var(--warning) 16%,transparent);color:var(--warning)}
+.ck-pill.ck-ok{background:color-mix(in srgb,var(--success) 16%,transparent);color:var(--success)}
+.ck-config{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ck-config-sub{font-size:13px;color:var(--muted);margin-top:4px;max-width:520px}
+.ck-config select{min-width:200px;width:auto}
 .chat-btn.profile-btn { border-radius:50%; background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--accent) 40%,transparent),color-mix(in srgb,var(--accent) 10%,transparent)); border-color:color-mix(in srgb,var(--accent) 35%,transparent); }
 .profile-initial { font-size:17px; font-weight:700; line-height:1; color:#fff; letter-spacing:0; }
 .chat-btn.profile-btn.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
@@ -2188,6 +2288,10 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
         <button class="nav-item" id="nav-mg-treino" onclick="mgrGo('treino',this)"><span class="icon"></span> Plano de Treino</button>
         <button class="nav-item" id="nav-mg-pa" onclick="mgrGo('plano-alimentar',this)"><span class="icon"></span> Plano Alimentar</button>
         <div id="nav-config">
+        <div class="nav-label" style="margin-top:14px">Negócio</div>
+        <button class="nav-item" id="nav-negocio" onclick="showPanel('negocio',this)">
+          <span class="icon"></span> Negócio
+        </button>
         <div class="nav-label" style="margin-top:14px">Configuração</div>
         <button class="nav-item" onclick="showPanel('alimentos',this)">
           <span class="icon"></span> Base Alimentos
@@ -2241,7 +2345,7 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
       </div>
       <div class="nav-section client-only">
         <div class="nav-label">Check-ins</div>
-        <button class="nav-item" onclick="showPanel('questionario',this)">
+        <button class="nav-item" id="nav-questionario" onclick="showPanel('questionario',this)">
           <span class="icon"></span> Questionário
         </button>
         <button class="nav-item" onclick="showPanel('progresso',this)">
@@ -2416,6 +2520,7 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
       </div>
 
       <!-- ===== ADMIN BRAND ===== -->
+      <div class="panel" id="panel-negocio"><div id="negocio-view"></div></div>
       <div class="panel" id="panel-admin-brand">
         <div class="section-title">Personalizar Plataforma</div>
         <div class="card mb-16">
@@ -2507,6 +2612,7 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
 
       <!-- ===== DASHBOARD (client view) ===== -->
       <div class="panel active" id="panel-dashboard">
+        <div id="checkin-card"></div>
         <div class="grid-3 mb-16 dash-stats">
           <!-- PESO INICIAL -->
           <div class="stat-card" style="border-color:color-mix(in srgb,var(--accent) 20%,transparent)">
@@ -3498,6 +3604,40 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
   </div>
 </div>
 
+<!-- NEGÓCIO: PRODUTO -->
+<div class="modal-overlay" id="modal-ng-product" onclick="if(event.target===this)closeModal('modal-ng-product')">
+  <div class="modal" style="max-width:440px;">
+    <button class="modal-close" onclick="closeModal('modal-ng-product')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="modal-title" id="ngp-title">Novo produto</div>
+    <input type="hidden" id="ngp-key">
+    <div class="form-row"><div><label>Nome do produto</label><input type="text" id="ngp-name" placeholder="ex: Acompanhamento Online Gold"></div></div>
+    <div class="form-row cols-2">
+      <div><label>Preço (€)</label><input type="number" id="ngp-price" min="1" step="0.01" inputmode="decimal" placeholder="35"></div>
+      <div><label>Tipo de cobrança</label><select id="ngp-int"><option value="1">Mensal</option><option value="2">Bimestral</option><option value="3">Trimestral</option><option value="4">Quadrimestral</option><option value="6">Semestral</option><option value="12">Anual</option></select></div>
+    </div>
+    <div class="form-row" id="ngp-active-row"><label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;"><input type="checkbox" id="ngp-active" style="width:auto"> Produto ativo (desmarca para arquivar)</label></div>
+    <div style="font-size:12px;color:var(--muted);margin:-4px 0 14px;">Cobrança por débito direto SEPA, repetida automaticamente. O acesso à app fica ativo enquanto os pagamentos estiverem em dia.</div>
+    <button class="btn btn-accent" style="width:100%;justify-content:center;" onclick="ngSaveProduct()">Guardar produto</button>
+  </div>
+</div>
+<!-- NEGÓCIO: LINK DE PAGAMENTO -->
+<div class="modal-overlay" id="modal-ng-link" onclick="if(event.target===this)closeModal('modal-ng-link')">
+  <div class="modal" style="max-width:460px;">
+    <button class="modal-close" onclick="closeModal('modal-ng-link')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="modal-title">Link de pagamento</div>
+    <div class="form-row"><div><label>Produto</label><select id="ngl-product"></select></div></div>
+    <div class="form-row"><div><label>Aluno da app</label><select id="ngl-client" onchange="ngPickClient(this)"></select></div></div>
+    <div class="form-row cols-2">
+      <div><label>Email</label><input type="email" id="ngl-email" placeholder="email do aluno"></div>
+      <div><label>Nome</label><input type="text" id="ngl-name" placeholder="nome"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-accent" style="flex:1;justify-content:center;" onclick="ngMakeLink(true)">Enviar por email</button>
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="ngMakeLink(false)">Só criar o link</button>
+    </div>
+    <div id="ngl-result" style="margin-top:14px;"></div>
+  </div>
+</div>
 <!-- GERAR PLANO DE CORRIDA -->
 <div class="modal-overlay" id="modal-corrida-gen" onclick="if(event.target===this)closeModal('modal-corrida-gen')">
   <div class="modal" style="max-width:480px;">
@@ -4138,6 +4278,10 @@ function loadApp() {
       showPanel('dashboard', document.getElementById('nav-dashboard'));
     }
     applyClientPermissions();
+    if (/[?&]checkin=1/.test(location.search) && appData?.permissions?.questionario) {
+      showPanel('questionario', document.getElementById('nav-questionario'));
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {}
+    }
     updatePaymentBadge();
     // Mostrar dica fitness a cada 2 semanas
     setTimeout(() => maybeShowFitnessTip(), 1500);
@@ -4672,7 +4816,18 @@ function renderClientDetailTab(tabId) {
     const colorFor = v => v >= 8 ? 'var(--success)' : v >= 5 ? 'var(--warning)' : 'var(--danger)';
     const score = q => { const v = Object.keys(qNames).map(k => parseFloat(q[k])).filter(x => x > 0); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
     const scores = qs.map(score);
+    const ckDia = (cd.checkinDia === 0 || cd.checkinDia) ? String(cd.checkinDia) : '';
     document.getElementById('cd-questionario').innerHTML = `
+      <div class="card mb-16 ck-config">
+        <div>
+          <div class="card-title">Dia do check-in semanal</div>
+          <div class="ck-config-sub">Nesse dia o aluno recebe uma notificação e vê o check-in por responder no início da app.</div>
+        </div>
+        <select id="cd-checkin-dia" onchange="setCheckinDia(this.value)">
+          <option value="">Sem dia definido</option>
+          ${CK_DIAS.map((d,i)=>`<option value="${i}" ${ckDia===String(i)?'selected':''}>${d}</option>`).join('')}
+        </select>
+      </div>
       <div class="section-title" style="margin-bottom:14px;">Resultados dos Check-ins</div>
       ${qs.length ? qs.map((q,i)=>({q,i})).reverse().map(({q,i})=>{
         const sc = scores[i], prev = i > 0 ? scores[i-1] : null;
@@ -5133,6 +5288,7 @@ function renderWeekGrid() {
   }).join('');
   renderTreinoWeekSelect();
   macroShowToday();
+  renderCheckinCard();
 }
 // Mostra as macros do dia de hoje (treino ou descanso, conforme a divisão semanal)
 function macroShowToday() {
@@ -7105,11 +7261,12 @@ function saveQuestionario() {
     answers[rd.dataset.q]=sel?parseInt(sel.textContent):null;
   });
   const photos = window._qPhotos || [];
-  const entry={data:v('q-data'),...answers,comentarios:v('q-comentarios'),fotos:photos};
+  const entry={data:v('q-data'),...answers,comentarios:v('q-comentarios'),fotos:photos,enviadoEm:new Date().toISOString()};
   if (!appData.questionario) appData.questionario=[];
   appData.questionario.push(entry);
   setClientData(viewingClientId, appData);
   renderQuestionarioHistorico();
+  renderCheckinCard();
   showToast('Check-in submetido!');
   document.querySelectorAll('.q-btn').forEach(b=>b.classList.remove('selected'));
   document.getElementById('q-comentarios').value='';
@@ -7363,6 +7520,7 @@ function updateProgress() {
 // ============================================================
 // Ícones de linha (SVG) para a navegação
 const NAV_ICONS = {
+  wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V18a2 2 0 0 0 2 2h14V8H6.5A2.5 2.5 0 0 1 4 7.5z"/><circle cx="16" cy="14" r="1.3"/>',
   home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
   dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
   food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17.5 21V3c-2.4 1.4-3.5 4-3.5 7.5V14h3.5"/>',
@@ -7388,7 +7546,7 @@ function navIcon(name) {
   return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[name]||''}</svg>`;
 }
 const PANEL_ICONS = {
-  'admin':'users','admin-pts':'team','admin-overview':'chart','mensagens':'chat','admin-perms':'lock','admin-brand':'palette','admin-exercicios':'list',
+  'negocio':'wallet','admin':'users','admin-pts':'team','admin-overview':'chart','mensagens':'chat','admin-perms':'lock','admin-brand':'palette','admin-exercicios':'list',
   'dashboard':'home','diario':'calendar','treino':'dumbbell','plano-alimentar':'food',
   'alimentos':'search','conversora':'swap','receitas':'book','lista-compras':'cart',
   'questionario':'check','progresso':'trend','perfil':'user','corrida':'run',
@@ -7396,8 +7554,8 @@ const PANEL_ICONS = {
 };
 const OWNER_EMAIL = 'pferreira1030@gmail.com';
 const isOwner = () => !!currentUser && currentUser.role === 'admin' && String(currentUser.email || '').toLowerCase() === OWNER_EMAIL;
-const OWNER_ONLY_PANELS = ['admin-pts','admin-perms','admin-brand','admin-exercicios','alimentos','receitas'];
-const ADMIN_ONLY_PANELS = ['admin-pts','admin','admin-overview','mensagens','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
+const OWNER_ONLY_PANELS = ['negocio','admin-pts','admin-perms','admin-brand','admin-exercicios','alimentos','receitas'];
+const ADMIN_ONLY_PANELS = ['negocio','admin-pts','admin','admin-overview','mensagens','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
 let _mobileTabs = [], _moreItems = [];
 
 // Barra inferior fixa com 5 separadores (sem scroll horizontal — evita o gesto
@@ -7417,7 +7575,7 @@ function buildMobileNav() {
       {id:'cd-dashboard', label:'Resumo aluno'}, {id:'cd-progresso', label:'Progresso'}, {id:'cd-questionario', label:'Check-ins'}, {id:'cd-anamnese', label:'Anamnese'}, {id:'cd-diario', label:'Diário'},
       ...(anyClientCorridaEnabled() ? [{id:'corrida', label:'Corrida'}] : []),
       {id:'plano-alimentar', label:'Nutrição'},
-      ...(isOwner() ? [{id:'admin-pts', label:'PTs'}, {id:'admin-exercicios', label:'Exercícios'}, {id:'alimentos', label:'Alimentos'}, {id:'receitas', label:'Receitas'}, {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'}] : []),
+      ...(isOwner() ? [{id:'negocio', label:'Negócio'}, {id:'admin-pts', label:'PTs'}, {id:'admin-exercicios', label:'Exercícios'}, {id:'alimentos', label:'Alimentos'}, {id:'receitas', label:'Receitas'}, {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'}] : []),
     ];
   } else {
     _mobileTabs = [
@@ -7575,7 +7733,7 @@ function showPanel(panelId, navEl) {
   if (navEl) navEl.classList.add('active');
   document.getElementById('profile-btn')?.classList.toggle('active', panelId === 'perfil');
   const titles={
-    'admin':'Alunos','admin-pts':'Personal Trainers','admin-overview':'Visão geral','mensagens':'Mensagens','admin-perms':'Permissões','admin-brand':'Personalizar',
+    'negocio':'Negócio','admin':'Alunos','admin-pts':'Personal Trainers','admin-overview':'Visão geral','mensagens':'Mensagens','admin-perms':'Permissões','admin-brand':'Personalizar',
     'admin-exercicios':'Base de Exercícios',
     'client-detail':'Perfil do Cliente',
     'dashboard':'Dashboard','diario':'Diário','treino':'Plano de Treino','corrida':'Plano de Corrida',
@@ -7591,6 +7749,7 @@ function showPanel(panelId, navEl) {
   if (panelId==='progresso') updateProgress();
   if (panelId==='receitas') renderReceitas();
   if (panelId==='corrida') { _corridaWeek = null; renderCorridaPanel(); }
+  if (panelId==='negocio') negocioLoad(false);
   if (panelId==='lista-compras') generateShoppingList();
   if (panelId==='admin') loadAdminPanel();
   if (panelId==='admin-overview') renderOverview();
@@ -9029,6 +9188,318 @@ function corridaGenerate() {
   renderCdCorrida();
 }
 
+// ============================================================
+// NEGÓCIO (GoCardless) — só o dono. Dados e ações via função gc-admin.
+// ============================================================
+let _neg = { data: null, tab: 'geral', loading: false, err: '', q: '', subFilter: 'ativas', payFilter: 'todos' };
+const NG_STATUS = {
+  active:['Ativa','ok'], paused:['Pausada','warn'], cancelled:['Cancelada','bad'], finished:['Terminada','mute'], customer_approval_denied:['Recusada','bad'], pending_customer_approval:['Por aprovar','warn'],
+  pending_submission:['Agendado','info'], submitted:['Em processamento','info'], confirmed:['Recebido','ok'], paid_out:['Transferido','ok'], failed:['Falhado','bad'], charged_back:['Devolvido','bad'],
+  pending_customer_approval_p:['Por aprovar','warn']
+};
+const ngPill = s => { const [l,c] = NG_STATUS[s] || [s,'mute']; return `<span class="ng-pill ${c}"><i></i>${l}</span>`; };
+const ngEur = c => (Number(c||0)/100).toLocaleString('pt-PT', {style:'currency', currency:'EUR', minimumFractionDigits: (c%100?2:0), maximumFractionDigits:2});
+const ngPeriod = m => ({1:'Mensal',2:'Bimestral',3:'Trimestral',4:'Quadrimestral',6:'Semestral',12:'Anual'})[m] || `A cada ${m} meses`;
+const ngDate = d => d ? new Date(d.length===10 ? d+'T12:00:00' : d).toLocaleDateString('pt-PT', {day:'2-digit', month:'short', year:'numeric'}).replace('.', '') : '—';
+const ngMonths = s => s.unit === 'yearly' ? 12*s.interval : s.unit === 'weekly' ? s.interval/4.345 : s.interval;
+
+async function ngCall(action, body = {}) {
+  if (!window._sbGc) throw new Error('Sem ligação.');
+  return window._sbGc(action, body);
+}
+async function negocioLoad(force) {
+  if (_neg.loading || (_neg.data && !force)) { renderNegocio(); return; }
+  _neg.loading = true; _neg.err = ''; renderNegocio();
+  try { _neg.data = await ngCall('all'); }
+  catch (e) { _neg.err = e.message || 'Erro ao carregar.'; }
+  _neg.loading = false; renderNegocio();
+}
+function negocioTab(t) { _neg.tab = t; _neg.q = ''; renderNegocio(); }
+
+function renderNegocio() {
+  const el = document.getElementById('negocio-view');
+  if (!el) return;
+  const d = _neg.data;
+  const tabs = [['geral','Visão geral'],['produtos','Produtos'],['assinaturas','Assinaturas'],['pagamentos','Pagamentos'],['faturacao','Faturação']];
+  const head = `
+    <div class="card ng-conn">
+      <div class="ng-conn-l"><span class="ng-gc">GC</span><div><div class="ng-conn-t">${d?.creditor ? 'Conta GoCardless ligada' : (_neg.loading ? 'A ligar ao GoCardless…' : 'GoCardless')}</div>
+        <div class="ng-conn-s">${d?.creditor ? escH(d.creditor.name) + (d.creditor.verification === 'successful' ? ' · verificada' : ' · verificação: ' + escH(d.creditor.verification)) : 'Débito direto SEPA'}</div></div></div>
+      <div class="ng-conn-r">
+        <button class="btn btn-ghost btn-sm" onclick="negocioLoad(true)" ${_neg.loading?'disabled':''}>${_neg.loading?'A atualizar…':'Atualizar'}</button>
+        <a class="btn btn-ghost btn-sm" href="https://manage.gocardless.com" target="_blank" rel="noopener">Abrir GoCardless <svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
+    </div>
+    <div class="ng-tabs">${tabs.map(([k,l]) => `<button class="${_neg.tab===k?'on':''}" onclick="negocioTab('${k}')">${l}</button>`).join('')}</div>`;
+  if (_neg.err) { el.innerHTML = head + `<div class="card ng-empty">Não foi possível carregar os dados: ${escH(_neg.err)}</div>`; return; }
+  if (!d) { el.innerHTML = head + `<div class="card ng-empty">A carregar…</div>`; return; }
+  const body = { geral: ngGeral, produtos: ngProdutos, assinaturas: ngAssinaturas, pagamentos: ngPagamentos, faturacao: ngFaturacao }[_neg.tab](d);
+  el.innerHTML = head + body;
+}
+
+function ngStats(d) {
+  const now = new Date(), mes = now.toISOString().slice(0,7);
+  const active = d.subscriptions.filter(s => s.status === 'active');
+  const mrr = active.reduce((a,s) => a + s.amount / ngMonths(s), 0);
+  const paid = d.payments.filter(p => ['confirmed','paid_out'].includes(p.status));
+  const mesRec = paid.filter(p => (p.date||'').startsWith(mes)).reduce((a,p) => a + p.amount, 0);
+  const in30 = new Date(Date.now() + 30*864e5).toISOString().slice(0,10);
+  const pend = d.payments.filter(p => ['pending_submission','submitted'].includes(p.status)).reduce((a,p) => a + p.amount, 0)
+    + active.filter(s => s.next && s.next <= in30 && !d.payments.some(p => p.subscription === s.id && p.date === s.next)).reduce((a,s) => a + s.amount, 0);
+  const since30 = new Date(Date.now() - 30*864e5).toISOString().slice(0,10);
+  const failed = d.payments.filter(p => ['failed','charged_back'].includes(p.status) && (p.date||'') >= since30);
+  return { active, mrr, mesRec, pend, failed, paid };
+}
+
+function ngGeral(d) {
+  const st = ngStats(d);
+  const db = getDBSync();
+  const clients = (db.users||[]).filter(u => u.role === 'client');
+  const activeEmails = new Set(st.active.map(s => s.email));
+  const semDebito = clients.filter(u => !activeEmails.has(String(u.email||'').toLowerCase()));
+  const proximos = st.active.filter(s => s.next).sort((a,b) => a.next.localeCompare(b.next)).slice(0, 6);
+  return `
+    <div class="ng-kpis">
+      <div class="ng-kpi"><span>Receita mensal recorrente</span><b>${ngEur(Math.round(st.mrr))}</b><em>${st.active.length} assinatura${st.active.length===1?'':'s'} ativa${st.active.length===1?'':'s'}</em></div>
+      <div class="ng-kpi"><span>Recebido este mês</span><b>${ngEur(st.mesRec)}</b><em>pagamentos confirmados</em></div>
+      <div class="ng-kpi"><span>A receber (30 dias)</span><b>${ngEur(st.pend)}</b><em>cobranças agendadas</em></div>
+      <div class="ng-kpi ${st.failed.length?'bad':''}"><span>Pagamentos falhados</span><b>${st.failed.length}</b><em>nos últimos 30 dias</em></div>
+    </div>
+    <div class="grid-2 mb-16">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Próximas cobranças</div></div>
+        ${proximos.length ? proximos.map(s => `<div class="ng-line"><div><b>${escH(s.name||s.email||'—')}</b><span>${escH((s.plan && (d.products.find(p=>p.key===s.plan)||{}).name) || s.name)}</span></div><div class="ng-line-r"><b>${ngEur(s.amount)}</b><span>${ngDate(s.next)}</span></div></div>`).join('') : '<div class="ng-muted">Ainda não há assinaturas ativas.</div>'}
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Gestão automática</div><span class="ng-pill ok"><i></i>Ativa</span></div>
+        <ul class="ng-auto">
+          <li>Quando o aluno autoriza o débito, a assinatura é criada e o acesso à app fica ativo.</li>
+          <li>Cada pagamento recebido renova o acesso até à próxima cobrança e envia o recibo ao aluno por email.</li>
+          <li>Se um pagamento falhar, é feita uma nova tentativa automática e o aluno é avisado. Se voltar a falhar, o acesso fica bloqueado até regularizar.</li>
+          <li>Se o aluno cancelar o débito ou a assinatura terminar, recebes um email. O acesso termina sozinho na data de renovação.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card mb-16">
+      <div class="card-header"><div class="card-title">Alunos sem débito ativo (${semDebito.length})</div></div>
+      ${semDebito.length ? semDebito.map(u => `<div class="ng-line"><div><b>${escH(u.name||'—')}</b><span>${escH(u.email||'')}</span></div><div class="ng-line-r"><button class="btn btn-ghost btn-sm" onclick="ngOpenLink('${escH(u.email||'')}','${escH((u.name||'').replace(/'/g,''))}')">Enviar link de pagamento</button></div></div>`).join('') : '<div class="ng-muted">Todos os alunos têm débito direto ativo.</div>'}
+    </div>`;
+}
+
+function ngProdutos(d) {
+  const q = _neg.q.toLowerCase();
+  const list = d.products.filter(p => !q || p.name.toLowerCase().includes(q));
+  const subsOf = k => d.subscriptions.filter(s => s.plan === k && s.status === 'active').length;
+  return `
+    <div class="ng-toolbar">
+      <div class="ng-search"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Pesquisar produto" value="${escH(_neg.q)}" oninput="_neg.q=this.value;ngRefreshList()"></div>
+      <button class="btn btn-accent" onclick="ngOpenProduct()">Novo produto</button>
+    </div>
+    <div class="card ng-table" id="ng-list">
+      <div class="ng-tr ng-th ng-cols-prod"><span>Nome do produto</span><span>Tipo de cobrança</span><span>Preço</span><span>Ativas</span><span></span></div>
+      ${list.length ? list.map(p => `<div class="ng-tr ng-cols-prod ${p.active?'':'off'}">
+        <span class="ng-strong">${escH(p.name)}${p.active?'':' <em class="ng-tag">Arquivado</em>'}</span>
+        <span><span class="ng-pill ${p.interval_months===1?'mute':p.interval_months>=12?'info':'warn'}"><i></i>Cobrança ${ngPeriod(p.interval_months)}</span></span>
+        <span class="ng-strong">${ngEur(p.amount)}</span>
+        <span>${subsOf(p.key)}</span>
+        <span class="ng-acts">
+          <button class="btn btn-ghost btn-sm" onclick="ngOpenLink('','', '${p.key}')">Enviar link</button>
+          <button class="btn btn-ghost btn-sm" onclick="ngOpenProduct('${p.key}')">Editar</button>
+        </span>
+      </div>`).join('') : '<div class="ng-muted" style="padding:16px">Sem produtos.</div>'}
+    </div>
+    <div class="ng-note">Mudar o preço de um produto só se aplica a novas assinaturas. As assinaturas já ativas mantêm o valor com que foram criadas.</div>`;
+}
+function ngRefreshList() {
+  const el = document.getElementById('negocio-view'); if (!el || !_neg.data) return;
+  const html = { produtos: ngProdutos, assinaturas: ngAssinaturas, pagamentos: ngPagamentos }[_neg.tab](_neg.data);
+  const tmp = document.createElement('div'); tmp.innerHTML = html;
+  const nl = tmp.querySelector('#ng-list'), cur = document.getElementById('ng-list');
+  if (nl && cur) cur.replaceWith(nl);
+}
+
+function ngAssinaturas(d) {
+  const q = _neg.q.toLowerCase();
+  const list = d.subscriptions.filter(s => (_neg.subFilter === 'todas' || ['active','paused','pending_customer_approval'].includes(s.status)) && (!q || `${s.name} ${s.email}`.toLowerCase().includes(q)))
+    .sort((a,b) => (b.created||'').localeCompare(a.created||''));
+  return `
+    <div class="ng-toolbar">
+      <div class="ng-search"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Pesquisar aluno" value="${escH(_neg.q)}" oninput="_neg.q=this.value;ngRefreshList()"></div>
+      <div class="ng-seg"><button class="${_neg.subFilter==='ativas'?'on':''}" onclick="_neg.subFilter='ativas';renderNegocio()">Ativas</button><button class="${_neg.subFilter==='todas'?'on':''}" onclick="_neg.subFilter='todas';renderNegocio()">Todas</button></div>
+    </div>
+    <div class="card ng-table" id="ng-list">
+      <div class="ng-tr ng-th ng-cols-sub"><span>Aluno</span><span>Produto</span><span>Valor</span><span>Estado</span><span>Próxima cobrança</span><span></span></div>
+      ${list.length ? list.map(s => `<div class="ng-tr ng-cols-sub">
+        <span><b class="ng-strong">${escH(s.name||'—')}</b><small>${escH(s.email)}</small></span>
+        <span>${escH(((d.products.find(p=>p.key===s.plan)||{}).name || s.name || '').replace(' StayPerfit',''))}</span>
+        <span class="ng-strong">${ngEur(s.amount)}<small>${ngPeriod(Math.round(ngMonths(s))).toLowerCase()}</small></span>
+        <span>${ngPill(s.status)}</span>
+        <span>${s.status==='active' ? ngDate(s.next) : '—'}</span>
+        <span class="ng-acts">
+          ${s.status==='active' ? `<button class="btn btn-ghost btn-sm" onclick="ngAct('sub_pause','${s.id}','Pausar esta assinatura? Não há cobranças enquanto estiver pausada.')">Pausar</button>` : ''}
+          ${s.status==='paused' ? `<button class="btn btn-ghost btn-sm" onclick="ngAct('sub_resume','${s.id}')">Retomar</button>` : ''}
+          ${['active','paused'].includes(s.status) ? `<button class="btn btn-danger btn-sm" onclick="ngAct('sub_cancel','${s.id}','Cancelar esta assinatura? Não pode ser desfeito: o aluno teria de autorizar de novo.')">Cancelar</button>` : ''}
+        </span>
+      </div>`).join('') : `<div class="ng-muted" style="padding:16px">${_neg.subFilter==='ativas' ? 'Sem assinaturas ativas.' : 'Sem assinaturas.'}</div>`}
+    </div>`;
+}
+
+function ngPagamentos(d) {
+  const q = _neg.q.toLowerCase();
+  const f = _neg.payFilter;
+  const list = d.payments.filter(p => (f === 'todos' || (f === 'falhados' ? ['failed','charged_back'].includes(p.status) : f === 'agendados' ? ['pending_submission','submitted','pending_customer_approval'].includes(p.status) : ['confirmed','paid_out'].includes(p.status)))
+    && (!q || `${p.name} ${p.email} ${p.description}`.toLowerCase().includes(q))).sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  return `
+    <div class="ng-toolbar">
+      <div class="ng-search"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Pesquisar pagamento" value="${escH(_neg.q)}" oninput="_neg.q=this.value;ngRefreshList()"></div>
+      <div class="ng-seg">${[['todos','Todos'],['recebidos','Recebidos'],['agendados','Agendados'],['falhados','Falhados']].map(([k,l]) => `<button class="${f===k?'on':''}" onclick="_neg.payFilter='${k}';renderNegocio()">${l}</button>`).join('')}</div>
+    </div>
+    <div class="card ng-table" id="ng-list">
+      <div class="ng-tr ng-th ng-cols-pay"><span>Data</span><span>Aluno</span><span>Descrição</span><span>Valor</span><span>Estado</span><span></span></div>
+      ${list.length ? list.map(p => `<div class="ng-tr ng-cols-pay">
+        <span>${ngDate(p.date)}</span>
+        <span><b class="ng-strong">${escH(p.name||'—')}</b><small>${escH(p.email)}</small></span>
+        <span>${escH(p.description || '—')}</span>
+        <span class="ng-strong">${ngEur(p.amount)}</span>
+        <span>${ngPill(p.status)}</span>
+        <span class="ng-acts">
+          ${p.status==='failed' ? `<button class="btn btn-ghost btn-sm" onclick="ngAct('payment_retry','${p.id}','Tentar cobrar este pagamento outra vez?')">Tentar de novo</button>` : ''}
+          ${p.status==='pending_submission' ? `<button class="btn btn-danger btn-sm" onclick="ngAct('payment_cancel','${p.id}','Cancelar este pagamento agendado?')">Cancelar</button>` : ''}
+        </span>
+      </div>`).join('') : '<div class="ng-muted" style="padding:16px">Sem pagamentos.</div>'}
+    </div>`;
+}
+
+function ngFaturacao(d) {
+  const months = [];
+  const now = new Date();
+  for (let i = 11; i >= 0; i--) { const x = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0')); }
+  const paid = d.payments.filter(p => ['confirmed','paid_out'].includes(p.status));
+  const vals = months.map(m => paid.filter(p => (p.date||'').startsWith(m)).reduce((a,p) => a + p.amount, 0));
+  const max = Math.max(1, ...vals);
+  const ano = String(now.getFullYear());
+  const totAno = paid.filter(p => (p.date||'').startsWith(ano)).reduce((a,p) => a + p.amount, 0);
+  const tot12 = vals.reduce((a,b) => a+b, 0);
+  const lbl = m => new Date(m + '-15').toLocaleDateString('pt-PT', {month:'short'}).replace('.', '');
+  return `
+    <div class="ng-kpis">
+      <div class="ng-kpi"><span>Faturado em ${ano}</span><b>${ngEur(totAno)}</b><em>pagamentos recebidos</em></div>
+      <div class="ng-kpi"><span>Últimos 12 meses</span><b>${ngEur(tot12)}</b><em>${paid.length} pagamento${paid.length===1?'':'s'}</em></div>
+      <div class="ng-kpi"><span>Média mensal</span><b>${ngEur(Math.round(tot12/12))}</b><em>últimos 12 meses</em></div>
+    </div>
+    <div class="card mb-16">
+      <div class="card-header"><div class="card-title">Receita por mês</div><button class="btn btn-ghost btn-sm" onclick="ngExportCSV()">Exportar CSV</button></div>
+      <div class="ng-bars">${months.map((m,i) => `<div class="ng-bar" title="${lbl(m)}: ${ngEur(vals[i])}"><span class="ng-bar-v">${vals[i] ? Math.round(vals[i]/100) : ''}</span><span class="ng-bar-c"><span style="height:${vals[i]/max*100}%"></span></span><span class="ng-bar-l">${lbl(m)}</span></div>`).join('')}</div>
+    </div>
+    <div class="ng-note">Os recibos são enviados automaticamente ao aluno por email quando cada pagamento é confirmado. O CSV tem todos os pagamentos dos últimos 12 meses, para o teu contabilista.</div>`;
+}
+function ngExportCSV() {
+  const d = _neg.data; if (!d) return;
+  const rows = [['Data','Aluno','Email','Descrição','Valor (EUR)','Estado','Referência']].concat(
+    d.payments.slice().sort((a,b) => (a.date||'').localeCompare(b.date||'')).map(p => [p.date, p.name, p.email, p.description, (p.amount/100).toFixed(2).replace('.', ','), (NG_STATUS[p.status]||[p.status])[0], p.id]));
+  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = `pagamentos-stayperfit-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+async function ngAct(action, id, confirmMsg) {
+  if (confirmMsg && !confirm(confirmMsg)) return;
+  try { await ngCall(action, { id }); showToast('Feito.'); await negocioLoad(true); }
+  catch (e) { showToast(e.message || 'Erro', true); }
+}
+
+function ngOpenProduct(key) {
+  const p = key ? (_neg.data?.products || []).find(x => x.key === key) : null;
+  document.getElementById('ngp-title').textContent = p ? 'Editar produto' : 'Novo produto';
+  document.getElementById('ngp-key').value = p ? p.key : '';
+  document.getElementById('ngp-name').value = p ? p.name : '';
+  document.getElementById('ngp-price').value = p ? (p.amount/100) : '';
+  document.getElementById('ngp-int').value = String(p ? p.interval_months : 1);
+  document.getElementById('ngp-active').checked = p ? !!p.active : true;
+  document.getElementById('ngp-active-row').style.display = p ? '' : 'none';
+  openModal('modal-ng-product');
+}
+async function ngSaveProduct() {
+  const product = { key: v('ngp-key') || undefined, name: v('ngp-name').trim(), amount: parseFloat(String(v('ngp-price')).replace(',', '.')), interval_months: parseInt(v('ngp-int')), active: document.getElementById('ngp-active').checked };
+  if (!product.name || !(product.amount > 0)) { showToast('Indica o nome e o preço.', true); return; }
+  try { await ngCall('product_save', { product }); closeModal('modal-ng-product'); showToast('Produto guardado.'); await negocioLoad(true); }
+  catch (e) { showToast(e.message || 'Erro', true); }
+}
+
+function ngOpenLink(email, name, product) {
+  const prods = (_neg.data?.products || []).filter(p => p.active);
+  document.getElementById('ngl-product').innerHTML = prods.map(p => `<option value="${p.key}">${escH(p.name.replace(' StayPerfit',''))} · ${ngEur(p.amount)} ${ngPeriod(p.interval_months).toLowerCase()}</option>`).join('');
+  if (product) document.getElementById('ngl-product').value = product;
+  const clients = (getDBSync().users || []).filter(u => u.role === 'client');
+  document.getElementById('ngl-client').innerHTML = '<option value="">Escolher aluno…</option>' + clients.map(u => `<option value="${escH(u.email)}" data-name="${escH(u.name||'')}">${escH(u.name||u.email)}</option>`).join('');
+  document.getElementById('ngl-client').value = email || '';
+  document.getElementById('ngl-email').value = email || '';
+  document.getElementById('ngl-name').value = name || '';
+  document.getElementById('ngl-result').innerHTML = '';
+  openModal('modal-ng-link');
+}
+function ngPickClient(sel) {
+  const o = sel.selectedOptions[0];
+  document.getElementById('ngl-email').value = sel.value;
+  document.getElementById('ngl-name').value = o?.dataset.name || '';
+}
+async function ngMakeLink(send) {
+  const body = { product: v('ngl-product'), email: v('ngl-email').trim(), name: v('ngl-name').trim(), send };
+  if (!body.email) { showToast('Indica o email.', true); return; }
+  const out = document.getElementById('ngl-result');
+  out.innerHTML = '<div class="ng-muted">A criar…</div>';
+  try {
+    const r = await ngCall('payment_link', body);
+    out.innerHTML = `<div class="ng-linkbox"><input readonly value="${escH(r.url)}" onclick="this.select()"><button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText('${escH(r.url)}');showToast('Link copiado')">Copiar</button></div>
+      <div class="ng-muted" style="margin-top:8px">${r.sent ? 'Link enviado por email ao aluno.' : 'Envia este link ao aluno (WhatsApp, email…).'} Quando autorizar, a assinatura é criada e o acesso ativado sozinhos.</div>`;
+  } catch (e) { out.innerHTML = ''; showToast(e.message || 'Erro', true); }
+}
+
+
+// ---- Check-in semanal (dia escolhido pelo PT) ----
+const CK_DIAS = ['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
+function ckIso(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function setCheckinDia(val) {
+  if (!appData || !viewingClientId) return;
+  if (val === '') delete appData.checkinDia; else appData.checkinDia = Number(val);
+  setClientData(viewingClientId, appData);
+  showToast(val === '' ? 'Dia de check-in removido.' : 'Check-in semanal à ' + CK_DIAS[Number(val)].toLowerCase() + '.');
+}
+function checkinStatus(data) {
+  const dia = data?.checkinDia;
+  if (dia !== 0 && !dia) return null;
+  const now = new Date(); now.setHours(12,0,0,0);
+  const t = (now.getDay() + 6) % 7;
+  const monday = new Date(now); monday.setDate(now.getDate() - t);
+  const due = new Date(monday); due.setDate(monday.getDate() + Number(dia));
+  const weekStart = ckIso(monday);
+  const done = (data.questionario || []).some(q => String(q?.enviadoEm || q?.data || '').slice(0,10) >= weekStart);
+  if (done) { const nx = new Date(due); nx.setDate(due.getDate() + 7); return { state:'done', next:nx }; }
+  if (t >= Number(dia)) return { state:'pending', late: t - Number(dia), due };
+  return { state:'upcoming', next:due };
+}
+function renderCheckinCard() {
+  const el = document.getElementById('checkin-card');
+  if (!el) return;
+  if (!appData || currentUser?.role !== 'client' || !appData.permissions?.questionario) { el.innerHTML = ''; return; }
+  const st = checkinStatus(appData);
+  if (!st) { el.innerHTML = ''; return; }
+  const fmt = d => d.toLocaleDateString('pt-PT', { weekday:'long', day:'numeric', month:'long' });
+  const pill = st.state === 'pending' ? `<span class="ck-pill ck-pend">Por responder</span>` : st.state === 'done' ? `<span class="ck-pill ck-ok">Concluído</span>` : `<span class="ck-pill">Agendado</span>`;
+  const sub = st.state === 'pending' ? (st.late ? `Estava marcado para ${fmt(st.due)}` : 'Hoje é dia de check-in. Demora 2 minutos.') : `Próximo: ${fmt(st.next)}`;
+  el.innerHTML = `
+    <div class="ck-card ${st.state === 'pending' ? 'is-pending' : ''}" ${st.state === 'pending' ? `onclick="showPanel('questionario', document.getElementById('nav-questionario'))" role="button" tabindex="0"` : ''}>
+      <div class="ck-ico"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg></div>
+      <div class="ck-body">
+        <div class="ck-label">Check-ins</div>
+        <div class="ck-title">Check-in semanal</div>
+        <div class="ck-sub">${sub}</div>
+      </div>
+      <div class="ck-side">${pill}${st.state === 'pending' ? `<svg class="gi ck-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>` : ''}</div>
+    </div>`;
+}
 // ---- Visibilidade do separador ----
 function anyClientCorridaEnabled() {
   const db = getDBSync();

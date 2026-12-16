@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612170200">
+<meta name="app-build" content="202612170330">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -1816,6 +1816,9 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .cal-plan-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cal-plan-t b{font-size:15px}
 .cal-plan-t span{font-size:12px;color:var(--muted)}
+.cal-plan-t em{font-style:normal;font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:5px;margin-top:3px}
+.cal-plan-t em svg{width:13px;height:13px;flex:0 0 auto}
+.cal-plan-t em.forte{color:var(--accent);font-weight:800}
 .cal-plan-p{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .cal-plan-p b{font-size:16px;white-space:nowrap}
 .cal-plan-p i{font-style:normal;font-size:10.5px;font-weight:800;background:var(--accent);color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap}
@@ -5746,9 +5749,9 @@ function calLoadPreco() {
 function calPlansHTML() {
   const m = _calPrecos['contador-pro'], a = _calPrecos['contador-pro-anual'];
   const poupa = Math.round((1 - a / (m * 12)) * 100);
-  const card = (k, titulo, preco, sub, badge) => `<button class="cal-plan${_calPlano === k ? ' on' : ''}" onclick="calEscolherPlano('${k}')" aria-pressed="${_calPlano === k}">
-      <span class="cal-plan-r"></span><span class="cal-plan-t"><b>${titulo}</b><span>${sub}</span></span><span class="cal-plan-p"><b>${preco}</b>${badge ? `<i>${badge}</i>` : ''}</span></button>`;
-  return `<div class="cal-plans" id="cal-plans">${card('contador-pro-anual', 'Anual', calEur(a), 'Equivale a ' + calEur(Math.round(a / 12)) + ' por mês', poupa > 0 ? 'Poupa ' + poupa + '%' : '')}${card('contador-pro', 'Mensal', calEur(m), 'Por mês, cancelas quando quiseres', '')}</div>`;
+  const card = (k, titulo, preco, sub, badge, fotos, forte) => `<button class="cal-plan${_calPlano === k ? ' on' : ''}" onclick="calEscolherPlano('${k}')" aria-pressed="${_calPlano === k}">
+      <span class="cal-plan-r"></span><span class="cal-plan-t"><b>${titulo}</b><span>${sub}</span><em class="${forte ? 'forte' : ''}">${_gi(CAL_IC.cam)} ${fotos}</em></span><span class="cal-plan-p"><b>${preco}</b>${badge ? `<i>${badge}</i>` : ''}${forte ? '<i>2x fotos</i>' : ''}</span></button>`;
+  return `<div class="cal-plans" id="cal-plans">${card('contador-pro-anual', 'Anual', calEur(a), 'Equivale a ' + calEur(Math.round(a / 12)) + ' por mês', poupa > 0 ? 'Poupa ' + poupa + '%' : '', '60 fotos com IA por mês', true)}${card('contador-pro', 'Mensal', calEur(m), 'Por mês, cancelas quando quiseres', '', '30 fotos com IA por mês', false)}</div>`;
 }
 function calEscolherPlano(k) { _calPlano = k; const el = document.getElementById('cal-plans'); if (el) el.outerHTML = calPlansHTML(); }
 function calLockHTML(tab) {
@@ -5756,7 +5759,7 @@ function calLockHTML(tab) {
   const t = tab === 'codigo' ? 'Leitor de código de barras' : 'Fotografia com IA';
   return `<div class="cal-lock"><div class="cal-lock-i">${_gi(CAL_IC.lock)}</div><h3>${t}</h3>
     <p>O leitor de código de barras e a análise de refeições por fotografia com IA fazem parte do Contador Pro.</p>
-    <ul class="cal-perks"><li>${_gi(CAL_IC.bar)} Código de barras de produtos portugueses</li><li>${_gi(CAL_IC.cam)} Fotografia da refeição analisada com IA</li><li>${_gi(CAL_IC.spark)} Até 10 fotografias por dia, mais de 50 por mês</li></ul>
+    <ul class="cal-perks"><li>${_gi(CAL_IC.bar)} Código de barras de produtos portugueses</li><li>${_gi(CAL_IC.cam)} Fotografia da refeição analisada com IA</li><li>${_gi(CAL_IC.spark)} Pesquisa e registo de refeições ilimitados</li></ul>
     ${calPlansHTML()}
     <button class="cal-btn-p" id="cal-buy" style="width:100%;max-width:360px" onclick="calComprarPro()">Ativar Contador Pro</button>
     <div class="cal-note" style="text-align:center">Pagamento por débito direto (GoCardless).</div></div>`;

@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612161900">
+<meta name="app-build" content="202612161930">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -4818,13 +4818,13 @@ function renderClientDetailTab(tabId) {
       ${hist.length ? hist.slice(0,15).map((entry,i)=>`
         <div class="card mb-16">
           <div class="card-header">
-            <div><div class="card-title">${entry.dia} — Semana ${entry.semana}</div><div class="stat-sub">${entry.data}</div></div>
+            <div><div class="card-title">${entry.dia} — Semana ${entry.semana}</div><div class="stat-sub">${entry.data}${entry.duracao?' · '+entry.duracao:''}</div></div>
             <button class="btn btn-danger btn-sm" onclick="removeClientDetailTreino(${i})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
-          ${entry.grupos.map(g=>`
-            <div class="exercise-group-title">${g.title}</div>
+          ${(entry.grupos||[]).map(g=>`
+            <div class="exercise-group-title">${g.title||''}</div>
             <div class="exercise-row header"><span>Exercício</span><span>Sets</span><span>Carga</span><span>Reps</span><span>Notas</span></div>
-            ${g.rows.map(r=>`<div class="exercise-row"><span>${r.nome}</span><span>${r.sets}</span><span>${r.carga}kg</span><span>${r.reps}</span><span style="color:var(--muted)">${r.notas}</span></div>`).join('')}
+            ${(g.rows||[]).map(r=>{ const c=histRowCells(r); return `<div class="exercise-row"><span>${escH(r.nome||'')}</span><span>${c.sets}</span><span>${c.carga}</span><span>${c.reps}</span><span style="color:var(--muted)">${escH(r.notas||'')}</span></div>`; }).join('')}
           `).join('')}
         </div>
       `).join('') : '<div style="text-align:center;padding:32px;color:var(--muted);">Sem treinos registados</div>'}
@@ -5064,6 +5064,20 @@ function removeClientDetailDiario(i) {
   renderClientDetailTab('cd-diario');
 }
 
+// Células do histórico de treino (formato novo com séries, ou antigo com sets/carga/reps)
+function histRowCells(r) {
+  const ser = Array.isArray(r.series) ? r.series : [];
+  if (!ser.length) {
+    const v = x => (x === undefined || x === null || x === '') ? '—' : escH(String(x));
+    return { sets: v(r.sets), carga: r.carga ? v(r.carga) + ' kg' : '—', reps: v(r.reps) };
+  }
+  const feitas = ser.filter(x => x.done).length;
+  const kgs = ser.map(x => String(x.kg || '').replace(',', '.')).map(x => x === '' ? '—' : x);
+  const reps = ser.map(x => (x.reps === undefined || x.reps === '') ? '—' : String(x.reps));
+  const uniq = a => a.every(x => x === a[0]);
+  const carga = kgs.every(x => x === '—') ? '—' : (uniq(kgs) ? kgs[0] : kgs.join(' / ')) + ' kg';
+  return { sets: ser.some(x => x.done) ? `${feitas}/${ser.length}` : String(ser.length), carga: escH(carga), reps: escH(uniq(reps) ? reps[0] : reps.join(' / ')) };
+}
 function removeClientDetailTreino(i) {
   if (!appData) return;
   appData.treinoHistory.splice(i,1);

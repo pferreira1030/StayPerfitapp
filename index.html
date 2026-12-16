@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612170000">
+<meta name="app-build" content="202612170030">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -1808,6 +1808,17 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .cal-lock .cal-lock-i{width:56px;height:56px;border-radius:18px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .cal-lock .cal-lock-i .gi{width:26px;height:26px}
 .cal-lock h3{margin:0 0 8px;font-size:18px}
+.cal-plans{display:flex;flex-direction:column;gap:8px;margin:0 auto 14px;max-width:360px}
+.cal-plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);border-radius:16px;padding:13px 14px;cursor:pointer;font-family:inherit}
+.cal-plan.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface2))}
+.cal-plan-r{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex:0 0 auto;box-sizing:border-box}
+.cal-plan.on .cal-plan-r{border:5px solid var(--accent)}
+.cal-plan-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cal-plan-t b{font-size:15px}
+.cal-plan-t span{font-size:12px;color:var(--muted)}
+.cal-plan-p{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.cal-plan-p b{font-size:16px;white-space:nowrap}
+.cal-plan-p i{font-style:normal;font-size:10.5px;font-weight:800;background:var(--accent);color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap}
 .cal-price{display:flex;align-items:baseline;justify-content:center;gap:4px;margin:0 0 14px}
 .cal-price b{font-size:32px;letter-spacing:-.02em}
 .cal-price span{color:var(--muted);font-size:14px}
@@ -5724,27 +5735,37 @@ function calAddRender() {
   h += `<div id="cal-ai">${calAiHTML()}</div>`;
   box.innerHTML = h;
 }
-let _calProPreco = null;
-function calPrecoTxt() { return ((_calProPreco || 799) / 100).toFixed(2).replace('.', ',') + ' €'; }
+const _calPrecos = { 'contador-pro': 799, 'contador-pro-anual': 5999 }; let _calPrecosOk = false, _calPlano = 'contador-pro-anual';
+const calEur = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
 function calLoadPreco() {
-  if (_calProPreco || !window._sbProduct) return;
-  window._sbProduct('contador-pro').then(r => { if (r && r.amount) { _calProPreco = r.amount; document.querySelectorAll('.cal-preco').forEach(el => el.textContent = calPrecoTxt()); } }).catch(() => {});
+  if (_calPrecosOk || !window._sbProduct) return; _calPrecosOk = true;
+  Object.keys(_calPrecos).forEach(k => window._sbProduct(k).then(r => {
+    if (r && r.amount && r.amount !== _calPrecos[k]) { _calPrecos[k] = r.amount; const el = document.getElementById('cal-plans'); if (el) el.outerHTML = calPlansHTML(); }
+  }).catch(() => { _calPrecosOk = false; }));
 }
+function calPlansHTML() {
+  const m = _calPrecos['contador-pro'], a = _calPrecos['contador-pro-anual'];
+  const poupa = Math.round((1 - a / (m * 12)) * 100);
+  const card = (k, titulo, preco, sub, badge) => `<button class="cal-plan${_calPlano === k ? ' on' : ''}" onclick="calEscolherPlano('${k}')" aria-pressed="${_calPlano === k}">
+      <span class="cal-plan-r"></span><span class="cal-plan-t"><b>${titulo}</b><span>${sub}</span></span><span class="cal-plan-p"><b>${preco}</b>${badge ? `<i>${badge}</i>` : ''}</span></button>`;
+  return `<div class="cal-plans" id="cal-plans">${card('contador-pro-anual', 'Anual', calEur(a), 'Equivale a ' + calEur(Math.round(a / 12)) + ' por mês', poupa > 0 ? 'Poupa ' + poupa + '%' : '')}${card('contador-pro', 'Mensal', calEur(m), 'Por mês, cancelas quando quiseres', '')}</div>`;
+}
+function calEscolherPlano(k) { _calPlano = k; const el = document.getElementById('cal-plans'); if (el) el.outerHTML = calPlansHTML(); }
 function calLockHTML(tab) {
   calLoadPreco();
   const t = tab === 'codigo' ? 'Leitor de código de barras' : 'Fotografia com IA';
   return `<div class="cal-lock"><div class="cal-lock-i">${_gi(CAL_IC.lock)}</div><h3>${t}</h3>
     <p>O leitor de código de barras e a análise de refeições por fotografia com IA fazem parte do Contador Pro.</p>
-    <div class="cal-price"><b class="cal-preco">${calPrecoTxt()}</b><span>/mês</span></div>
     <ul class="cal-perks"><li>${_gi(CAL_IC.bar)} Código de barras de produtos portugueses</li><li>${_gi(CAL_IC.cam)} Fotografia da refeição analisada com IA</li><li>${_gi(CAL_IC.spark)} Até 10 fotografias por dia</li></ul>
-    <button class="cal-btn-p" id="cal-buy" style="width:100%;max-width:340px" onclick="calComprarPro()">Ativar Contador Pro</button>
-    <div class="cal-note" style="text-align:center">Pagamento mensal por débito direto (GoCardless). Cancelas quando quiseres.</div></div>`;
+    ${calPlansHTML()}
+    <button class="cal-btn-p" id="cal-buy" style="width:100%;max-width:360px" onclick="calComprarPro()">Ativar Contador Pro</button>
+    <div class="cal-note" style="text-align:center">Pagamento por débito direto (GoCardless).</div></div>`;
 }
 async function calComprarPro() {
   const btn = document.getElementById('cal-buy');
   if (!currentUser || !currentUser.email || !window._sbPay) { showToast('Não foi possível abrir o pagamento.', true); return; }
   if (btn) { btn.disabled = true; btn.textContent = 'A abrir o pagamento…'; }
-  try { flushAllAutoSaves(); window.location.href = await window._sbPay('contador-pro', currentUser.email, true); }
+  try { flushAllAutoSaves(); window.location.href = await window._sbPay(_calPlano, currentUser.email, true); }
   catch (e) { showToast(e.message || 'Não foi possível abrir o pagamento.', true); if (btn) { btn.disabled = false; btn.textContent = 'Ativar Contador Pro'; } }
 }
 // Regresso da página de pagamento do Contador Pro

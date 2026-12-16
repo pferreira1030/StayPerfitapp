@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612161950">
+<meta name="app-build" content="202612162010">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -3177,10 +3177,10 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
             Calculado automaticamente com base nos planos de treino e descanso. Preços estimados com base em supermercados portugueses (Continente, Pingo Doce, Lidl).
           </div>
           <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
-            <div style="font-size:12px;color:var(--muted);font-weight:600;">Dias de treino/semana:</div>
-            <input type="number" id="lc-dias-treino" value="4" min="0" max="7" style="width:52px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 8px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;" oninput="generateShoppingList()">
-            <div style="font-size:12px;color:var(--muted);font-weight:600;">Dias de descanso/semana:</div>
-            <input type="number" id="lc-dias-descanso" value="3" min="0" max="7" style="width:52px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 8px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;" oninput="generateShoppingList()">
+            <div style="font-size:12px;color:var(--muted);font-weight:600;">Dias de treino/semana (automático):</div>
+            <span id="lc-dias-treino" style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 12px;font-size:13px;font-weight:700;">4</span>
+            <div style="font-size:12px;color:var(--muted);font-weight:600;">Dias de descanso/semana (automático):</div>
+            <span id="lc-dias-descanso" style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 12px;font-size:13px;font-weight:700;">3</span>
             <button class="btn btn-ghost btn-sm" onclick="printShoppingList()" style="margin-left:auto;"><i class=i-printer></i> Imprimir</button>
           </div>
           <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="lc-dias-info"></div>
@@ -8912,8 +8912,13 @@ function getLcPreco(nome) {
 
 function generateShoppingList() {
   if (!appData) return;
-  const diasTreino = parseInt(document.getElementById('lc-dias-treino')?.value || 4);
-  const diasDescanso = parseInt(document.getElementById('lc-dias-descanso')?.value || 3);
+  // Dias de treino/descanso automáticos, a partir da semana definida no plano de treino
+  const wk = (appData.weekColors && appData.weekColors.length) ? appData.weekColors : ['treino','treino','treino','descanso','treino','descanso','descanso'];
+  const diasTreino = wk.filter(c => c === 'treino').length;
+  const diasDescanso = wk.length - diasTreino;
+  const tEl = document.getElementById('lc-dias-treino'), dEl = document.getElementById('lc-dias-descanso');
+  if (tEl) tEl.textContent = diasTreino;
+  if (dEl) dEl.textContent = diasDescanso;
   const infoEl = document.getElementById('lc-dias-info');
   if (infoEl) infoEl.textContent = `${diasTreino} dias de treino + ${diasDescanso} dias de descanso`;
 

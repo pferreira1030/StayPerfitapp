@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612161930">
+<meta name="app-build" content="202612161950">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -8763,6 +8763,13 @@ function hideSuplSuggestions() {
 // ============================================================
 // PLAN NOTES (notas editáveis nos planos alimentares)
 // ============================================================
+// Cartão de notas compacto (lista + "Ver todas as notas"), igual ao do plano alimentar
+function compactNotesCard(notes) {
+  const lines = String(notes || '').split(/\n+/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return '';
+  const long = lines.length > 2 || String(notes).length > 160;
+  return `<div class="plan-notes-card ${long ? 'pn-long' : ''}"><div class="plan-notes-header"><span class="plan-notes-label"><i class=i-clipboard></i> Notas do Trainer</span></div><div class="plan-notes-text"><ul class="pn-list">${lines.map(l => `<li>${escH(l)}</li>`).join('')}</ul></div><button type="button" class="pn-more" onclick="const c=this.closest('.plan-notes-card');c.classList.toggle('pn-open');this.textContent=c.classList.contains('pn-open')?'Mostrar menos':'Ver todas as notas'">Ver todas as notas</button></div>`;
+}
 function renderPlanNotes(type) {
   if (!appData) return;
   const isAdmin = currentUser && currentUser.role === 'admin';
@@ -9900,7 +9907,7 @@ function renderCorridaPanel() {
       </div>
       <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div>
     </div>
-    ${c.notas ? `<div class="plan-notes-card"><div class="plan-notes-header"><span class="plan-notes-label"><i class=i-clipboard></i> Notas do Trainer</span></div><div class="plan-notes-text">${escH(c.notas)}</div></div>` : ''}
+    ${c.notas ? compactNotesCard(c.notas) : ''}
     <div class="run-days">
       ${RUN_DAYS.map((dName, d) => `
         <div class="run-day ${byDay[d].length?'':'rest'} ${isCurrent && d===today?'today':''}" id="run-day-${d}">

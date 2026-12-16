@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612162130">
+<meta name="app-build" content="202612162230">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -96,6 +96,20 @@ window._sbFetchClient = async (id) => {
 // ── Anamnese: o aluno só envia (não a consegue ler); o PT e o administrador leem ──
 window._sbAnamneseSend = async (clientId, data) => { await sb.from('anamneses').insert({ client_id: clientId, data }).then(unwrap); };
 window._sbAnamneseGet = async (clientId) => { const row = await sb.from('anamneses').select('data').eq('client_id', clientId).maybeSingle().then(unwrap); return row ? row.data : null; };
+
+// ── Contador de calorias: produtos por código de barras e análise de fotografia (Contador Pro) ──
+window._sbFoodGet = (code) => sb.from('foods_pt').select('*').eq('code', code).maybeSingle().then(unwrap);
+window._sbFoodSave = (row) => sb.from('foods_pt').insert(row).then(unwrap);
+window._sbFoodSearch = (q) => sb.from('foods_pt').select('*').ilike('name', '%' + String(q).replace(/[%_,()]/g, ' ').trim() + '%').limit(15).then(unwrap);
+window._sbFoodAI = async (body) => {
+  const { data, error } = await sb.functions.invoke('food-ai', { body });
+  if (error) {
+    let j = null; try { j = await error.context.json(); } catch (e) {}
+    const err = new Error((j && j.error) || error.message); err.code = j && j.code; throw err;
+  }
+  if (data && data.error) { const err = new Error(data.error); err.code = data.code; throw err; }
+  return data;
+};
 
 // ── Guardar: só envia o que mudou desde a última leitura/gravação ──
 window._sbSaveDB = async (db) => {
@@ -1703,6 +1717,105 @@ body.intro-done #app-screen .panel.active{animation:inUp .6s cubic-bezier(.22,1,
 .an-next{flex:1;justify-content:center;padding:13px!important;font-size:15px!important}
 .an-out{display:block;margin:16px auto 0}
 @media(max-width:600px){#anam-gate .an-grid{grid-template-columns:1fr 1fr}#anam-gate .an-f{grid-column:1/-1}#anam-gate .an-f.half{grid-column:auto}}
+/* ===== Contador de calorias (aluno) ===== */
+.cal-btn svg{color:var(--accent)}
+.cal-sheet{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg,#080808);opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .2s,transform .2s}
+.cal-sheet.open{opacity:1;pointer-events:all;transform:none}
+body.pt-look .cal-sheet{background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),#080808}
+.cal-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;border-bottom:1px solid var(--border)}
+.cal-top .cal-title{flex:1;font-weight:700;font-size:17px;text-align:center}
+.cal-ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+.cal-ib .gi{width:20px;height:20px}
+.cal-body{flex:1;overflow-y:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 28px);max-width:640px;width:100%;margin:0 auto;box-sizing:border-box}
+.cal-date{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cal-date b{font-size:15px}
+.cal-date span{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.cal-date>div{text-align:center}
+.cal-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:12px}
+body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-shadow:var(--glass-hi),var(--glass-sh)}
+.cal-sum{display:flex;align-items:center;gap:18px}
+.cal-ring{position:relative;width:118px;height:118px;flex:0 0 auto}
+.cal-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cal-ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cal-ring-c b{font-size:24px;line-height:1}
+.cal-ring-c span{font-size:11px;color:var(--muted);margin-top:4px}
+.cal-ring-c.over b{color:var(--accent)}
+.cal-macros{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cal-mac-h{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.cal-mac-h span{color:var(--muted)}
+.cal-bar{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+.cal-bar i{display:block;height:100%;border-radius:5px;background:var(--c);max-width:100%}
+.cal-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);border:1px solid var(--border);border-radius:20px;padding:4px 10px;margin-top:12px}
+.cal-chip i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.cal-meal-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cal-meal-h b{font-size:15px}
+.cal-meal-h span{font-size:12.5px;color:var(--muted);margin-left:8px;font-weight:500}
+.cal-add{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text);border-radius:12px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.cal-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);cursor:pointer}
+.cal-item:first-of-type{margin-top:10px}
+.cal-item-n{flex:1;min-width:0}
+.cal-item-n b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-item-n span{font-size:12px;color:var(--muted)}
+.cal-item-k{font-weight:700;font-size:14px;white-space:nowrap}
+.cal-src{display:inline-flex;vertical-align:-2px;margin-right:4px;color:var(--muted)}
+.cal-src .gi{width:13px;height:13px}
+.cal-empty{font-size:13px;color:var(--muted);margin-top:8px}
+/* adicionar */
+.cal-addv{position:absolute;inset:0;display:none;flex-direction:column;background:inherit}
+.cal-addv.open{display:flex}
+.cal-tabs{display:flex;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:4px;margin-bottom:14px}
+.cal-tab{flex:1;border:0;background:transparent;color:var(--muted);border-radius:10px;padding:9px 4px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.cal-tab.on{background:var(--surface3,#1b1b1b);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.cal-pro{font-size:9.5px;font-weight:800;letter-spacing:.04em;background:var(--accent);color:#fff;border-radius:6px;padding:2px 5px}
+.cal-in{width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:14px;color:var(--text);padding:12px 14px;font-size:15px;font-family:inherit}
+.cal-in:focus{outline:none;border-color:color-mix(in srgb,var(--accent) 60%,var(--border))}
+.cal-res{margin-top:10px}
+.cal-res .cal-item:first-of-type{margin-top:0}
+.cal-sec{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px;font-weight:700}
+.cal-more{width:100%;margin-top:12px;border:1px dashed var(--border);background:transparent;color:var(--text);border-radius:14px;padding:12px;font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.cal-scan{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:4/3;border:1px solid var(--border)}
+.cal-scan video{width:100%;height:100%;object-fit:cover;display:block}
+.cal-scan-f{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:2px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.cal-scan-f::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:calLine 1.6s ease-in-out infinite alternate}
+@keyframes calLine{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
+.cal-msg{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 12px}
+.cal-row{display:flex;gap:8px}
+.cal-row .cal-in{flex:1}
+.cal-btn-p{border:0;background:var(--accent);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit}
+.cal-btn-p:disabled{opacity:.5}
+.cal-btn-s{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:14px;padding:12px 16px;font-weight:600;font-size:14.5px;cursor:pointer;font-family:inherit}
+.cal-lock{text-align:center;padding:26px 12px}
+.cal-lock .cal-lock-i{width:56px;height:56px;border-radius:18px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.cal-lock .cal-lock-i .gi{width:26px;height:26px}
+.cal-lock h3{margin:0 0 8px;font-size:18px}
+.cal-lock p{margin:0 auto 18px;color:var(--muted);font-size:14px;line-height:1.5;max-width:340px}
+.cal-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1.5px dashed color-mix(in srgb,var(--accent) 50%,var(--border));border-radius:20px;padding:26px 16px;cursor:pointer;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.cal-photo .gi{width:30px;height:30px;color:var(--accent)}
+.cal-photo b{font-size:15px}
+.cal-photo span{font-size:12.5px;color:var(--muted)}
+.cal-thumb{width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-bottom:12px;display:block}
+.cal-ai-i{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.cal-ai-i input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto}
+.cal-ai-i .cal-g{width:74px;flex:0 0 auto;text-align:right;padding:8px 10px;font-size:14px}
+.cal-conf{font-size:11px;color:var(--muted)}
+.cal-spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:var(--accent);animation:calSpin .8s linear infinite;margin:18px auto 8px}
+@keyframes calSpin{to{transform:rotate(360deg)}}
+.cal-det h3{margin:0;font-size:19px}
+.cal-det .cal-brand{font-size:13px;color:var(--muted);margin-top:3px}
+.cal-qty{display:flex;align-items:center;gap:10px;margin:16px 0 10px}
+.cal-qty .cal-in{flex:1;font-size:20px;font-weight:700;text-align:center}
+.cal-qty span{color:var(--muted);font-size:14px;min-width:24px}
+.cal-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cal-quick button{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer}
+.cal-prev{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.cal-prev div{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 6px;text-align:center}
+.cal-prev b{display:block;font-size:17px}
+.cal-prev span{font-size:11px;color:var(--muted)}
+.cal-lbl{font-size:12.5px;color:var(--muted);margin:0 0 6px;display:block}
+.cal-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cal-actions{display:flex;gap:8px;margin-top:16px}
+.cal-actions .cal-btn-p{flex:1}
+.cal-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.45}
 </style>
 <style id="sp-skin">
 /* ==========================================================================
@@ -2524,6 +2637,9 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
         <label class="mgr-pick" id="mgr-pick" style="display:none"><span>Aluno</span><select id="mgr-select" onchange="mgrSelect(this.value)" aria-label="Aluno em gestão"></select></label>
         <span id="viewing-client-badge" style="display:none;font-size:12px;color:var(--muted);background:var(--surface2);padding:5px 11px;border-radius:8px;border:1px solid var(--border);"></span>
         <span class="save-status" id="save-status" aria-live="polite"></span>
+        <button class="chat-btn cal-btn" id="cal-btn" onclick="calOpen()" aria-label="Contador de calorias" title="Contador de calorias" style="display:none">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.9 0-7-2.8-7-6.6 0-2.9 1.8-4.9 3.4-6.6.3 1.6 1.1 2.7 2.2 3.2C10.8 7.6 12 5 14.6 3c-.2 2.6.8 4.4 2.3 6.1 1.3 1.5 2.1 3.2 2.1 5.3C19 18.2 15.9 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.6 1.2-2.6 2.2-3.7.2 1 .8 1.6 1.6 1.9.4-1 1-1.6 1.6-2.1.4 1 .6 1.7.6 2.6 0 2.4-1.3 4.2-3 4.2z"/></svg>
+        </button>
         <button class="chat-btn" id="chat-btn" onclick="chatToggle()" aria-label="Mensagens" title="Mensagens" style="display:none">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-4.9A8 8 0 1 1 20.5 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>
           <span class="chat-dot" id="chat-dot"></span>
@@ -2663,6 +2779,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
               <div class="perm-item"><div><div class="perm-label">Questionário</div><div class="perm-desc">Submeter check-ins</div></div><label class="toggle"><input type="checkbox" id="perm-questionario" checked><span class="toggle-slider"></span></label></div>
               <div class="perm-item"><div><div class="perm-label">Ver Progresso</div><div class="perm-desc">Ver gráficos e estatísticas</div></div><label class="toggle"><input type="checkbox" id="perm-progresso" checked><span class="toggle-slider"></span></label></div>
               <div class="perm-item"><div><div class="perm-label">Plano de Corrida</div><div class="perm-desc">Mostrar o separador de corrida</div></div><label class="toggle"><input type="checkbox" id="perm-corrida"><span class="toggle-slider"></span></label></div>
+              <div class="perm-item"><div><div class="perm-label">Contador Pro (pago)</div><div class="perm-desc">Código de barras e fotografia com IA no contador de calorias</div></div><label class="toggle"><input type="checkbox" id="perm-contadorPro"><span class="toggle-slider"></span></label></div>
             </div>
           </div>
         </div>
@@ -3855,6 +3972,24 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
   </div>
 </div>
 
+<!-- ===== CONTADOR DE CALORIAS (aluno) ===== -->
+<div class="cal-sheet" id="cal-sheet" role="dialog" aria-modal="true" aria-label="Contador de calorias">
+  <div class="cal-top">
+    <button class="cal-ib" onclick="calClose()" aria-label="Fechar"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="cal-title">Contador de calorias</div>
+    <span style="width:40px"></span>
+  </div>
+  <div class="cal-body" id="cal-body"></div>
+  <div class="cal-addv" id="cal-addv">
+    <div class="cal-top">
+      <button class="cal-ib" onclick="calAddBack()" aria-label="Voltar"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+      <div class="cal-title" id="cal-add-title">Adicionar</div>
+      <span style="width:40px"></span>
+    </div>
+    <div class="cal-body" id="cal-add-body"></div>
+  </div>
+</div>
+
 <script>
 // ============================================================
 // DB — Supabase (cada cliente tem a sua linha; as regras do servidor protegem os dados)
@@ -4055,6 +4190,7 @@ function doLogout() {
   _workoutRenderedFor = null;
   stopRestTimer();
   releaseWakeLock();
+  try { calClose(); _calDate = null; const cb = document.getElementById('cal-btn'); if (cb) cb.style.display = 'none'; } catch (e) {}
   document.body.classList.remove('app-open', 'in-workout', 'pt-look');
   document.getElementById('workout-mini')?.classList.remove('visible');
   currentUser = null; viewingClientId = null; appData = null;
@@ -5386,6 +5522,7 @@ function loadClientPerms(clientId) {
   document.getElementById('perm-questionario').checked=!!p.questionario;
   document.getElementById('perm-progresso').checked=!!p.progresso;
   document.getElementById('perm-corrida').checked=!!p.corrida;
+  document.getElementById('perm-contadorPro').checked=!!p.contadorPro;
 }
 
 function saveClientPerms(silent) {
@@ -5400,10 +5537,483 @@ function saveClientPerms(silent) {
     questionario:document.getElementById('perm-questionario').checked,
     progresso:document.getElementById('perm-progresso').checked,
     corrida:document.getElementById('perm-corrida').checked,
+    contadorPro:document.getElementById('perm-contadorPro').checked,
   };
   setClientData(clientId, cd);
   if (!silent) showToast('Permissões guardadas!');
   updateCorridaVisibility();
+}
+
+// ============================================================
+// CONTADOR DE CALORIAS (aluno) — pesquisa grátis; código de barras e fotografia IA no "Contador Pro"
+// ============================================================
+const CAL_MEALS = [['pa','Pequeno-almoço'],['al','Almoço'],['la','Lanche'],['ja','Jantar'],['sn','Snacks']];
+const CAL_KEEP_DAYS = 90;
+let _calDate = null, _calA = null, _calStream = null, _calScanT = null, _calZX = null, _calSearchT = null;
+const _gi = d => `<svg class="gi" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const CAL_IC = {
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', back: '<path d="m15 6-6 6 6 6"/>', next: '<path d="m9 6 6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  bar: '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/>',
+  cam: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'
+};
+const calN = v => { const n = Number(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : 0; };
+const calR1 = v => Math.round(calN(v) * 10) / 10;
+function calISO(d) { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+function calPro() { return !!(appData && appData.permissions && appData.permissions.contadorPro); }
+function calDayType(iso) { const d = new Date(iso + 'T12:00:00'); const wc = (appData && appData.weekColors) || []; return wc[(d.getDay() + 6) % 7] === 'descanso' ? 'descanso' : 'treino'; }
+function calTargets(iso) {
+  const p = (appData && appData.perfil) || {}, t = calDayType(iso) === 'treino';
+  const pick = (a, b) => t ? calN(p[a]) : (calN(p[b]) || calN(p[a]));
+  const o = { p: pick('prot', 'protDesc'), h: pick('carb', 'carbDesc'), g: pick('gord', 'gordDesc'), kcal: pick('calorias', 'caloriasDescanso'), treino: t };
+  if (!o.kcal && (o.p || o.h || o.g)) o.kcal = Math.round(o.p * 4 + o.h * 4 + o.g * 9);
+  return o;
+}
+function calDay(iso) { const l = appData && appData.calLog; return (l && !Array.isArray(l) && Array.isArray(l[iso])) ? l[iso] : []; }
+function calTot(e) { const f = calN(e.q) / (calN(e.bq) || 1); return { kcal: calN(e.k) * f, p: calN(e.p) * f, h: calN(e.h) * f, g: calN(e.g) * f }; }
+function calSum(list) { return list.reduce((s, e) => { const t = calTot(e); s.kcal += t.kcal; s.p += t.p; s.h += t.h; s.g += t.g; return s; }, { kcal: 0, p: 0, h: 0, g: 0 }); }
+function calSave() {
+  if (!appData.calLog || typeof appData.calLog !== 'object' || Array.isArray(appData.calLog)) appData.calLog = {};
+  const lim = calISO(new Date(Date.now() - CAL_KEEP_DAYS * 864e5));
+  Object.keys(appData.calLog).forEach(k => { const v = appData.calLog[k]; if (!Array.isArray(v) || !v.length || k < lim) delete appData.calLog[k]; });
+  setClientData(currentUser.id, appData);
+}
+function calUnit(u) { return (u === 'un' || u === 'unid') ? 'un' : (u === 'ml' ? 'ml' : 'g'); }
+function calQtyTxt(e) { const u = calUnit(e.u); const q = calR1(e.q); return u === 'un' ? (q + (q === 1 ? ' unidade' : ' unidades')) : (q + ' ' + u); }
+
+// ── Botão na barra de topo (só aluno, só no Plano Alimentar) ──
+function calBtnSync(panelId) {
+  const b = document.getElementById('cal-btn'); if (!b) return;
+  b.style.display = (currentUser && currentUser.role === 'client' && panelId === 'plano-alimentar') ? '' : 'none';
+}
+function calOpen() {
+  if (!appData || !currentUser) return;
+  _calDate = _calDate || calISO(new Date());
+  if (_calDate > calISO(new Date())) _calDate = calISO(new Date());
+  document.getElementById('cal-sheet').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  calRender();
+}
+function calClose() {
+  calAddClose();
+  document.getElementById('cal-sheet').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function calShift(n) {
+  const d = new Date(_calDate + 'T12:00:00'); d.setDate(d.getDate() + n);
+  const iso = calISO(d); if (iso > calISO(new Date())) return;
+  _calDate = iso; calRender();
+}
+function calDateLbl(iso) {
+  const hoje = calISO(new Date()), ontem = calISO(new Date(Date.now() - 864e5));
+  const d = new Date(iso + 'T12:00:00');
+  const longo = d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+  return { t: iso === hoje ? 'Hoje' : iso === ontem ? 'Ontem' : longo.charAt(0).toUpperCase() + longo.slice(1), s: iso === hoje || iso === ontem ? longo : '' };
+}
+function calRender() {
+  const body = document.getElementById('cal-body'); if (!body) return;
+  const iso = _calDate, list = calDay(iso), tot = calSum(list), tg = calTargets(iso);
+  const dl = calDateLbl(iso), isHoje = iso === calISO(new Date());
+  const rest = tg.kcal ? Math.round(tg.kcal - tot.kcal) : null;
+  const pct = tg.kcal ? Math.min(1, tot.kcal / tg.kcal) : 0, C = 2 * Math.PI * 50;
+  const over = rest !== null && rest < 0;
+  const mac = (l, v, alvo, c) => `<div><div class="cal-mac-h"><b>${l}</b><span>${Math.round(v)}${alvo ? ' / ' + Math.round(alvo) : ''} g</span></div><div class="cal-bar" style="--c:${c}"><i style="width:${alvo ? Math.min(100, v / alvo * 100) : 0}%"></i></div></div>`;
+  let h = `<div class="cal-date">
+    <button class="cal-ib" onclick="calShift(-1)" aria-label="Dia anterior">${_gi(CAL_IC.back)}</button>
+    <div><b>${escH(dl.t)}</b>${dl.s ? `<span>${escH(dl.s.charAt(0).toUpperCase() + dl.s.slice(1))}</span>` : ''}</div>
+    <button class="cal-ib" onclick="calShift(1)" aria-label="Dia seguinte" ${isHoje ? 'disabled style="opacity:.35"' : ''}>${_gi(CAL_IC.next)}</button>
+  </div>
+  <div class="cal-card"><div class="cal-sum">
+    <div class="cal-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="11"/>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
+      <div class="cal-ring-c${over ? ' over' : ''}">${rest === null
+        ? `<b>${Math.round(tot.kcal)}</b><span>kcal</span>`
+        : `<b>${Math.abs(rest)}</b><span>${over ? 'kcal acima' : 'kcal restantes'}</span>`}</div></div>
+    <div class="cal-macros">
+      <div class="cal-mac-h" style="margin:0"><b>${Math.round(tot.kcal)} kcal</b><span>${tg.kcal ? 'de ' + Math.round(tg.kcal) : 'sem objetivo'}</span></div>
+      ${mac('Proteína', tot.p, tg.p, 'var(--macro-p)')}${mac('Hidratos', tot.h, tg.h, 'var(--macro-c)')}${mac('Gordura', tot.g, tg.g, 'var(--macro-g)')}
+    </div></div>
+    <span class="cal-chip"><i></i>${tg.treino ? 'Objetivo de dia de treino' : 'Objetivo de dia de descanso'}</span>
+  </div>`;
+  CAL_MEALS.forEach(([m, nome]) => {
+    const its = list.filter(e => e.m === m), st = calSum(its);
+    h += `<div class="cal-card"><div class="cal-meal-h"><div><b>${nome}</b>${its.length ? `<span>${Math.round(st.kcal)} kcal</span>` : ''}</div>
+      <button class="cal-add" onclick="calAddOpen('${m}')">${_gi(CAL_IC.plus)} Adicionar</button></div>`;
+    its.forEach(e => {
+      const t = calTot(e);
+      const ic = e.s === 'barcode' ? CAL_IC.bar : e.s === 'ia' ? CAL_IC.spark : '';
+      h += `<div class="cal-item" onclick="calEdit('${escH(e.id)}')"><div class="cal-item-n"><b>${escH(e.n)}</b><span>${ic ? `<span class="cal-src">${_gi(ic)}</span>` : ''}${escH(calQtyTxt(e))} · P ${Math.round(t.p)} · H ${Math.round(t.h)} · G ${Math.round(t.g)}</span></div><div class="cal-item-k">${Math.round(t.kcal)} kcal</div></div>`;
+    });
+    h += `</div>`;
+  });
+  body.innerHTML = h;
+}
+
+// ── Ecrã de adicionar ──
+function calAddOpen(meal, tab) {
+  _calA = { meal: meal || 'pa', tab: tab || 'pesquisa', item: null, editId: null, novo: null, ai: null };
+  document.getElementById('cal-addv').classList.add('open');
+  calAddRender();
+}
+function calAddClose() {
+  calScanStop();
+  const v = document.getElementById('cal-addv'); if (v) v.classList.remove('open');
+  _calA = null;
+}
+function calAddBack() {
+  if (_calA && (_calA.item || _calA.novo) && !_calA.editId) { _calA.item = null; _calA.novo = null; calAddRender(); return; }
+  calAddClose();
+}
+function calTab(t) { if (!_calA) return; calScanStop(); _calA.tab = t; _calA.item = null; _calA.novo = null; calAddRender(); }
+function calMealSel(id) {
+  return `<select class="cal-in" id="${id}" onchange="if(_calA)_calA.meal=this.value">${CAL_MEALS.map(([m, n]) => `<option value="${m}"${_calA.meal === m ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+}
+function calAddRender() {
+  const box = document.getElementById('cal-add-body'); if (!box || !_calA) return;
+  box.scrollTop = 0;
+  const mealName = (CAL_MEALS.find(x => x[0] === _calA.meal) || [, ''])[1];
+  document.getElementById('cal-add-title').textContent = _calA.editId ? 'Editar alimento' : 'Adicionar a ' + mealName;
+  if (_calA.item) { box.innerHTML = calDetailHTML(); calDetailUpd(); return; }
+  if (_calA.novo) { box.innerHTML = calNovoHTML(); return; }
+  const tab = (t, l, ic, pro) => `<button class="cal-tab${_calA.tab === t ? ' on' : ''}" onclick="calTab('${t}')">${_gi(ic)} ${l}${pro && !calPro() ? ' <span class="cal-pro">PRO</span>' : ''}</button>`;
+  let h = `<div class="cal-tabs">${tab('pesquisa', 'Pesquisar', CAL_IC.search)}${tab('codigo', 'Código', CAL_IC.bar, 1)}${tab('foto', 'Foto IA', CAL_IC.cam, 1)}</div>`;
+  if (_calA.tab === 'pesquisa') {
+    h += `<input class="cal-in" id="cal-q" type="search" placeholder="Procurar alimento ou produto" autocomplete="off" oninput="calSearch()">
+      <div class="cal-res" id="cal-res"></div>`;
+    box.innerHTML = h; calSearch(); setTimeout(() => document.getElementById('cal-q')?.focus(), 60); return;
+  }
+  if (!calPro()) { box.innerHTML = h + calLockHTML(_calA.tab); return; }
+  if (_calA.tab === 'codigo') {
+    h += `<div class="cal-scan"><video id="cal-video" playsinline muted autoplay></video><div class="cal-scan-f"></div></div>
+      <div class="cal-msg" id="cal-scan-msg">A abrir a câmara…</div>
+      <div class="cal-row"><input class="cal-in" id="cal-code" inputmode="numeric" placeholder="Ou escreve o código" maxlength="14" onkeydown="if(event.key==='Enter')calCodeLookup(this.value)">
+      <button class="cal-btn-p" onclick="calCodeLookup(document.getElementById('cal-code').value)">Procurar</button></div>
+      <div class="cal-note">Produtos de supermercados portugueses (Continente, Pingo Doce, Lidl, Mercadona e outros) através da base Open Food Facts. Se um produto não existir, podes criá-lo e fica disponível para todos.</div>`;
+    box.innerHTML = h; calScanStart(); return;
+  }
+  // foto IA
+  h += `<div id="cal-ai">${calAiHTML()}</div>`;
+  box.innerHTML = h;
+}
+function calLockHTML(tab) {
+  const t = tab === 'codigo' ? 'Leitor de código de barras' : 'Fotografia com IA';
+  return `<div class="cal-lock"><div class="cal-lock-i">${_gi(CAL_IC.lock)}</div><h3>${t}</h3>
+    <p>O leitor de código de barras e a análise de refeições por fotografia com IA fazem parte do Contador Pro, uma funcionalidade paga. Pede ao teu treinador para o ativar.</p>
+    <button class="cal-btn-p" onclick="calPedirPro()">Pedir ao treinador</button></div>`;
+}
+function calPedirPro() {
+  calClose();
+  const btn = document.getElementById('chat-btn');
+  if (btn && btn.style.display !== 'none' && typeof chatToggle === 'function') {
+    chatToggle();
+    setTimeout(() => { const i = document.getElementById('chat-input'); if (i && !i.value) { i.value = 'Olá! Gostava de ativar o Contador Pro (código de barras e fotografia com IA).'; i.focus(); } }, 250);
+  } else showToast('Fala com o teu treinador para ativar o Contador Pro.');
+}
+
+// ── Pesquisa (grátis): base de alimentos da app + produtos guardados + Open Food Facts ──
+function calFromAlim(a) {
+  const u = calUnit(a.u), bq = u === 'un' ? 1 : (calN(a.q) || 100);
+  const p = calN(a.p), h = calN(a.h), g = calN(a.g);
+  return { n: a.n, u, bq, k: Math.round(p * 4 + h * 4 + g * 9), p, h, g, s: 'manual', q0: u === 'un' ? 1 : bq };
+}
+function calFromRow(r) { return { n: r.name, brand: r.brand || '', u: 'g', bq: 100, k: calN(r.kcal), p: calN(r.p), h: calN(r.h), g: calN(r.g), s: 'barcode', c: r.code, q0: 100 }; }
+function calFromOff(pr, code) {
+  const nu = (pr && pr.nutriments) || {};
+  let k = nu['energy-kcal_100g']; if (k === undefined && nu['energy_100g'] !== undefined) k = calN(nu['energy_100g']) / 4.184;
+  const nome = String(pr.product_name_pt || pr.product_name || '').trim();
+  const has = k !== undefined || nu.proteins_100g !== undefined || nu.carbohydrates_100g !== undefined;
+  const sq = calN(pr.serving_quantity);
+  return { n: nome, brand: String(pr.brands || '').split(',')[0].trim(), u: 'g', bq: 100, k: calR1(k), p: calR1(nu.proteins_100g), h: calR1(nu.carbohydrates_100g), g: calR1(nu.fat_100g), s: 'barcode', c: code || pr.code, q0: sq > 0 && sq < 2000 ? Math.round(sq) : 100, ok: !!(nome && has) };
+}
+let _calHits = [];
+function calSearch() {
+  const inp = document.getElementById('cal-q'), res = document.getElementById('cal-res'); if (!inp || !res) return;
+  refreshALIMENTOS();
+  const q = foodNorm(inp.value.trim()), words = q.split(/\s+/).filter(Boolean);
+  let loc = (ALIMENTOS || []).filter(a => { const n = foodNorm(a.n); return words.every(w => n.includes(w)); });
+  if (q) loc.sort((a, b) => (foodNorm(a.n).startsWith(q) ? 0 : 1) - (foodNorm(b.n).startsWith(q) ? 0 : 1) || a.n.localeCompare(b.n, 'pt'));
+  else loc = loc.slice().sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+  // recentes (últimos 30 dias) aparecem primeiro quando não há pesquisa
+  const rec = [];
+  if (!q) {
+    const seen = new Set();
+    Object.keys(appData.calLog || {}).sort().reverse().slice(0, 30).forEach(d => (appData.calLog[d] || []).forEach(e => {
+      const key = foodNorm(e.n); if (seen.has(key) || rec.length >= 8) return; seen.add(key);
+      rec.push({ n: e.n, u: e.u, bq: e.bq, k: e.k, p: e.p, h: e.h, g: e.g, s: e.s === 'ia' ? 'manual' : e.s, c: e.c, q0: e.q });
+    }));
+  }
+  _calHits = [];
+  const row = (it, sub) => { _calHits.push(it); const i = _calHits.length - 1; const t = calTot({ ...it, q: it.q0 });
+    return `<div class="cal-item" onclick="calPick(${i})"><div class="cal-item-n"><b>${escH(it.n)}</b><span>${escH(sub || calQtyTxt({ q: it.q0, u: it.u }))}</span></div><div class="cal-item-k">${Math.round(t.kcal)} kcal</div></div>`; };
+  let h = '';
+  if (rec.length) h += `<div class="cal-sec">Recentes</div>` + rec.map(it => row(it)).join('');
+  const la = loc.slice(0, q ? 40 : 25).map(calFromAlim);
+  if (la.length) h += `<div class="cal-sec">Alimentos</div>` + la.map(it => row(it)).join('');
+  h += `<div id="cal-res-db"></div><div id="cal-res-off"></div>`;
+  if (q.length >= 3) h += `<button class="cal-more" id="cal-off-btn" onclick="calOffSearch()">${_gi(CAL_IC.globe)} Procurar em produtos de supermercado</button>`;
+  else if (!la.length && !rec.length) h += `<div class="cal-empty">Escreve pelo menos 3 letras para procurar produtos de supermercado.</div>`;
+  res.innerHTML = h;
+  clearTimeout(_calSearchT);
+  if (q.length >= 3 && window._sbFoodSearch) _calSearchT = setTimeout(async () => {
+    try {
+      const rows = await window._sbFoodSearch(inp.value.trim());
+      const el = document.getElementById('cal-res-db'); if (!el || !rows || !rows.length || document.getElementById('cal-q')?.value !== inp.value) return;
+      el.innerHTML = `<div class="cal-sec">Produtos guardados</div>` + rows.map(r => row(calFromRow(r), (r.brand ? r.brand + ' · ' : '') + '100 g')).join('');
+    } catch (e) {}
+  }, 350);
+}
+async function calOffSearch() {
+  const inp = document.getElementById('cal-q'), el = document.getElementById('cal-res-off'), btn = document.getElementById('cal-off-btn');
+  if (!inp || !el) return;
+  const q = inp.value.trim(); if (q.length < 3) return;
+  if (btn) btn.remove();
+  el.innerHTML = '<div class="cal-spin"></div>';
+  try {
+    const url = 'https://pt.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=24&fields=code,product_name,product_name_pt,brands,nutriments,serving_quantity&search_terms=' + encodeURIComponent(q);
+    const r = await fetch(url); if (!r.ok) throw new Error('http');
+    const j = await r.json();
+    const its = (j.products || []).map(p => ({ ...calFromOff(p), s: 'manual' })).filter(it => it.ok);
+    if (document.getElementById('cal-q')?.value !== inp.value) return;
+    const row = it => { _calHits.push(it); const i = _calHits.length - 1;
+      return `<div class="cal-item" onclick="calPick(${i})"><div class="cal-item-n"><b>${escH(it.n)}</b><span>${escH((it.brand ? it.brand + ' · ' : '') + '100 g')}</span></div><div class="cal-item-k">${Math.round(it.k)} kcal</div></div>`; };
+    el.innerHTML = its.length ? `<div class="cal-sec">Supermercado</div>` + its.map(row).join('') : '<div class="cal-empty">Sem produtos com esse nome. Tenta outro nome ou usa o código de barras.</div>';
+  } catch (e) { el.innerHTML = '<div class="cal-empty">Não foi possível procurar agora. Verifica a ligação à internet.</div>'; }
+}
+function calPick(i) { const it = _calHits[i]; if (!it || !_calA) return; calScanStop(); _calA.item = { ...it }; _calA.q = it.q0; calAddRender(); }
+
+// ── Detalhe: quantidade, macros e adicionar ──
+function calDetailHTML() {
+  const it = _calA.item, u = calUnit(it.u);
+  const quick = u === 'un' ? [1, 2, 3, 4] : [50, 100, 150, 200, 250];
+  return `<div class="cal-det"><h3>${escH(it.n)}</h3>${it.brand ? `<div class="cal-brand">${escH(it.brand)}</div>` : ''}
+    <div class="cal-qty"><input class="cal-in" id="cal-qv" type="number" inputmode="decimal" min="0" step="any" value="${calR1(_calA.q)}" oninput="calDetailUpd()"><span>${u === 'un' ? 'un' : u}</span></div>
+    <div class="cal-quick">${quick.map(v => `<button onclick="document.getElementById('cal-qv').value=${v};calDetailUpd()">${v}${u === 'un' ? '' : ' ' + u}</button>`).join('')}</div>
+    <div class="cal-prev"><div><b id="cal-pk">0</b><span>kcal</span></div><div><b id="cal-pp">0</b><span>Proteína</span></div><div><b id="cal-ph">0</b><span>Hidratos</span></div><div><b id="cal-pg">0</b><span>Gordura</span></div></div>
+    <label class="cal-lbl">Refeição</label>${calMealSel('cal-meal')}
+    <div class="cal-actions">${_calA.editId ? `<button class="cal-btn-s" onclick="calDel()">Remover</button>` : ''}<button class="cal-btn-p" id="cal-ok" onclick="calConfirm()">${_calA.editId ? 'Guardar' : 'Adicionar'}</button></div></div>`;
+}
+function calDetailUpd() {
+  if (!_calA || !_calA.item) return;
+  const q = calN(document.getElementById('cal-qv')?.value); _calA.q = q;
+  const t = calTot({ ..._calA.item, q });
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('cal-pk', Math.round(t.kcal)); set('cal-pp', Math.round(t.p) + ' g'); set('cal-ph', Math.round(t.h) + ' g'); set('cal-pg', Math.round(t.g) + ' g');
+  const ok = document.getElementById('cal-ok'); if (ok) ok.disabled = !(q > 0);
+}
+function calEntry(it, q, meal) {
+  const e = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), m: meal, n: String(it.n).slice(0, 120), q: calR1(q), u: calUnit(it.u), bq: calN(it.bq) || 100, k: calR1(it.k), p: calR1(it.p), h: calR1(it.h), g: calR1(it.g), s: it.s || 'manual' };
+  if (it.c) e.c = it.c;
+  return e;
+}
+function calConfirm() {
+  if (!_calA || !_calA.item) return;
+  const q = calN(document.getElementById('cal-qv')?.value); if (!(q > 0)) return;
+  const meal = document.getElementById('cal-meal')?.value || _calA.meal;
+  if (!appData.calLog || typeof appData.calLog !== 'object' || Array.isArray(appData.calLog)) appData.calLog = {};
+  const day = appData.calLog[_calDate] || (appData.calLog[_calDate] = []);
+  if (_calA.editId) {
+    const e = day.find(x => x.id === _calA.editId); if (e) { e.q = calR1(q); e.m = meal; }
+  } else day.push(calEntry(_calA.item, q, meal));
+  calSave(); calAddClose(); calRender();
+  showToast('Guardado no contador.');
+}
+function calEdit(id) {
+  const e = calDay(_calDate).find(x => x.id === id); if (!e) return;
+  _calA = { meal: e.m, tab: 'pesquisa', item: { ...e }, q: e.q, editId: id };
+  document.getElementById('cal-addv').classList.add('open');
+  calAddRender();
+}
+function calDel() {
+  if (!_calA || !_calA.editId) return;
+  const day = calDay(_calDate), i = day.findIndex(x => x.id === _calA.editId);
+  if (i >= 0) day.splice(i, 1);
+  calSave(); calAddClose(); calRender();
+}
+
+// ── Código de barras (Pro) ──
+async function calScanStart() {
+  const msg = t => { const el = document.getElementById('cal-scan-msg'); if (el) el.textContent = t; };
+  const video = document.getElementById('cal-video'); if (!video) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('A câmara não está disponível neste dispositivo. Escreve o código abaixo.'); return; }
+  try {
+    _calStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) { msg('Sem acesso à câmara. Autoriza a câmara nas definições ou escreve o código abaixo.'); return; }
+  if (!document.getElementById('cal-video')) { calScanStop(); return; }
+  video.srcObject = _calStream;
+  try { await video.play(); } catch (e) {}
+  msg('Aponta a câmara para o código de barras');
+  let detect = null;
+  if ('BarcodeDetector' in window) {
+    try {
+      const sup = await BarcodeDetector.getSupportedFormats();
+      const f = ['ean_13', 'ean_8', 'upc_a', 'upc_e'].filter(x => sup.includes(x));
+      if (f.length) { const bd = new BarcodeDetector({ formats: f }); detect = async () => { const r = await bd.detect(video); return r && r[0] && r[0].rawValue; }; }
+    } catch (e) {}
+  }
+  if (!detect) {
+    try { await calLoadZX(); } catch (e) { msg('Não foi possível iniciar o leitor. Escreve o código abaixo.'); return; }
+    const ZX = window.ZXing, reader = new ZX.MultiFormatReader(), hints = new Map();
+    hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [ZX.BarcodeFormat.EAN_13, ZX.BarcodeFormat.EAN_8, ZX.BarcodeFormat.UPC_A, ZX.BarcodeFormat.UPC_E]);
+    hints.set(ZX.DecodeHintType.TRY_HARDER, true);
+    reader.setHints(hints);
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    detect = async () => {
+      const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !vh) return null;
+      const w = Math.round(vw * 0.8), h = Math.round(vh * 0.5); cv.width = w; cv.height = h;
+      cx.drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, w, h);
+      try { return reader.decodeWithState(new ZX.BinaryBitmap(new ZX.HybridBinarizer(new ZX.HTMLCanvasElementLuminanceSource(cv)))).getText(); } catch (e) { return null; }
+    };
+  }
+  const loop = async () => {
+    if (!_calStream) return;
+    let code = null; try { code = await detect(); } catch (e) {}
+    if (!_calStream) return;
+    if (code && /^\d{8,14}$/.test(code)) { if (navigator.vibrate) navigator.vibrate(60); calCodeLookup(code); return; }
+    _calScanT = setTimeout(loop, 220);
+  };
+  loop();
+}
+function calScanStop() {
+  clearTimeout(_calScanT); _calScanT = null;
+  if (_calStream) { _calStream.getTracks().forEach(t => t.stop()); _calStream = null; }
+  const v = document.getElementById('cal-video'); if (v) v.srcObject = null;
+}
+function calLoadZX() {
+  if (window.ZXing) return Promise.resolve();
+  if (_calZX) return _calZX;
+  _calZX = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'vendor/zxing-0.21.3.min.js'; s.onload = ok; s.onerror = () => { _calZX = null; ko(new Error('zxing')); }; document.head.appendChild(s); });
+  return _calZX;
+}
+async function calCodeLookup(raw) {
+  const code = String(raw || '').replace(/\D/g, '');
+  if (!/^\d{6,14}$/.test(code)) { showToast('Código inválido.', true); return; }
+  calScanStop();
+  const msg = document.getElementById('cal-scan-msg'); if (msg) msg.textContent = 'A procurar o produto ' + code + '…';
+  let row = null;
+  try { row = window._sbFoodGet ? await window._sbFoodGet(code) : null; } catch (e) {}
+  if (!_calA) return;
+  if (row) { _calA.item = calFromRow(row); _calA.q = 100; calAddRender(); return; }
+  let it = null;
+  try {
+    const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=code,product_name,product_name_pt,brands,nutriments,serving_quantity');
+    if (r.ok) { const j = await r.json(); if (j && j.product && (j.status === 1 || j.status === 'success')) it = calFromOff(j.product, code); }
+  } catch (e) {}
+  if (!_calA) return;
+  if (it && it.ok) {
+    if (window._sbFoodSave) window._sbFoodSave({ code, name: it.n.slice(0, 120), brand: it.brand ? it.brand.slice(0, 80) : null, kcal: Math.min(950, it.k), p: Math.min(100, it.p), h: Math.min(100, it.h), g: Math.min(100, it.g), source: 'off' }).catch(() => {});
+    _calA.item = it; _calA.q = it.q0; calAddRender(); return;
+  }
+  _calA.novo = { code, n: it ? it.n : '', brand: it ? it.brand : '' };
+  calAddRender();
+}
+function calNovoHTML() {
+  const nv = _calA.novo;
+  return `<div class="cal-det"><h3>Produto não encontrado</h3><div class="cal-brand">Código ${escH(nv.code)}. Cria o produto com os valores do rótulo (por 100 g). Fica guardado para a próxima vez.</div>
+    <div style="margin-top:16px"><label class="cal-lbl">Nome</label><input class="cal-in" id="cal-nv-n" maxlength="120" value="${escH(nv.n)}" placeholder="Ex.: Iogurte grego natural"></div>
+    <div style="margin-top:10px"><label class="cal-lbl">Marca (opcional)</label><input class="cal-in" id="cal-nv-b" maxlength="80" value="${escH(nv.brand)}"></div>
+    <div class="cal-grid2" style="margin-top:10px">
+      <div><label class="cal-lbl">Energia (kcal)</label><input class="cal-in" id="cal-nv-k" type="number" inputmode="decimal" min="0" max="950" step="any"></div>
+      <div><label class="cal-lbl">Proteína (g)</label><input class="cal-in" id="cal-nv-p" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+      <div><label class="cal-lbl">Hidratos (g)</label><input class="cal-in" id="cal-nv-h" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+      <div><label class="cal-lbl">Gordura (g)</label><input class="cal-in" id="cal-nv-g" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+    </div>
+    <div class="cal-actions"><button class="cal-btn-s" onclick="calTab('codigo')">Ler outro</button><button class="cal-btn-p" onclick="calNovoSave()">Guardar produto</button></div></div>`;
+}
+async function calNovoSave() {
+  const v = id => document.getElementById(id)?.value ?? '';
+  const n = v('cal-nv-n').trim(), b = v('cal-nv-b').trim();
+  const p = calR1(v('cal-nv-p')), h = calR1(v('cal-nv-h')), g = calR1(v('cal-nv-g'));
+  let k = calR1(v('cal-nv-k')); if (!k && (p || h || g)) k = Math.round(p * 4 + h * 4 + g * 9);
+  if (!n) { showToast('Escreve o nome do produto.', true); return; }
+  if (k > 950 || p > 100 || h > 100 || g > 100) { showToast('Confirma os valores: são por 100 g.', true); return; }
+  if (!k) { showToast('Indica as calorias ou os macronutrientes.', true); return; }
+  const row = { code: _calA.novo.code, name: n, brand: b || null, kcal: k, p, h, g, source: 'manual' };
+  try { if (window._sbFoodSave) await window._sbFoodSave(row); } catch (e) { /* já existe ou sem ligação: usa na mesma */ }
+  if (!_calA) return;
+  _calA.novo = null; _calA.item = calFromRow(row); _calA.q = 100; calAddRender();
+}
+
+// ── Fotografia com IA (Pro) ──
+function calAiHTML() {
+  const ai = _calA.ai;
+  if (!ai) return `<label class="cal-photo">${_gi(CAL_IC.cam)}<b>Tirar fotografia da refeição</b><span>A IA identifica os alimentos e estima as quantidades. Podes corrigir antes de adicionar.</span>
+      <input type="file" accept="image/*" capture="environment" hidden onchange="calPhoto(this)"></label>
+    <div style="margin-top:12px"><input class="cal-in" id="cal-hint" maxlength="300" placeholder="Detalhes opcionais (ex.: arroz com 1 colher de azeite)"></div>
+    <div class="cal-note">Para melhores resultados, fotografa o prato de cima, com boa luz. As quantidades são estimativas.</div>`;
+  if (ai.loading) return `${ai.img ? `<img class="cal-thumb" src="${ai.img}" alt="">` : ''}<div class="cal-spin"></div><div class="cal-msg">A analisar a refeição…</div>`;
+  if (ai.err) return `${ai.img ? `<img class="cal-thumb" src="${ai.img}" alt="">` : ''}<div class="cal-empty" style="text-align:center;margin:6px 0 14px">${escH(ai.err)}</div><button class="cal-btn-s" style="width:100%" onclick="_calA.ai=null;calAddRender()">Tentar outra fotografia</button>`;
+  const its = ai.itens || [];
+  return `${ai.img ? `<img class="cal-thumb" src="${ai.img}" alt="">` : ''}
+    ${its.length ? its.map((it, i) => `<div class="cal-ai-i"><input type="checkbox" id="cal-ai-c${i}" checked onchange="calAiUpd()">
+      <div class="cal-item-n"><b>${escH(it.nome)}</b><span id="cal-ai-k${i}"></span> <span class="cal-conf">${it.confianca === 'alta' ? '· confiança alta' : it.confianca === 'baixa' ? '· confiança baixa' : ''}</span></div>
+      <input class="cal-in cal-g" id="cal-ai-g${i}" type="number" inputmode="decimal" min="0" step="any" value="${Math.round(calN(it.gramas))}" oninput="calAiUpd()" aria-label="Gramas"><span style="color:var(--muted);font-size:13px">g</span></div>`).join('')
+      : '<div class="cal-empty">Não foi identificado nenhum alimento.</div>'}
+    ${ai.nota ? `<div class="cal-note">${escH(ai.nota)}</div>` : ''}
+    <label class="cal-lbl" style="margin-top:14px">Refeição</label>${calMealSel('cal-meal')}
+    <div class="cal-actions"><button class="cal-btn-s" onclick="_calA.ai=null;calAddRender()">Nova foto</button><button class="cal-btn-p" id="cal-ai-ok" onclick="calAiAdd()" ${its.length ? '' : 'disabled'}>Adicionar <span id="cal-ai-tot"></span></button></div>
+    ${ai.restantes != null ? `<div class="cal-note">Restam ${ai.restantes} análises hoje.</div>` : ''}`;
+}
+function calAiItem(it) { const gr = calN(it.gramas) || 100; return { n: it.nome, u: 'g', bq: gr, k: calN(it.kcal), p: calN(it.proteina), h: calN(it.hidratos), g: calN(it.gordura), s: 'ia' }; }
+function calAiUpd() {
+  const its = (_calA && _calA.ai && _calA.ai.itens) || []; let tot = 0, n = 0;
+  its.forEach((it, i) => {
+    const q = calN(document.getElementById('cal-ai-g' + i)?.value), t = calTot({ ...calAiItem(it), q });
+    const el = document.getElementById('cal-ai-k' + i); if (el) el.textContent = Math.round(t.kcal) + ' kcal · P ' + Math.round(t.p) + ' · H ' + Math.round(t.h) + ' · G ' + Math.round(t.g);
+    if (document.getElementById('cal-ai-c' + i)?.checked && q > 0) { tot += t.kcal; n++; }
+  });
+  const s = document.getElementById('cal-ai-tot'); if (s) s.textContent = n ? '(' + Math.round(tot) + ' kcal)' : '';
+  const b = document.getElementById('cal-ai-ok'); if (b) b.disabled = !n;
+}
+function calAiRender() { const el = document.getElementById('cal-ai'); if (el) { el.innerHTML = calAiHTML(); calAiUpd(); } }
+function calResize(file) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const max = 1024, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('img')); };
+    img.src = url;
+  });
+}
+async function calPhoto(inp) {
+  const f = inp.files && inp.files[0]; if (!f || !_calA) return;
+  const hint = (document.getElementById('cal-hint')?.value || '').trim().slice(0, 300);
+  let data;
+  try { data = await calResize(f); } catch (e) { showToast('Não foi possível ler a fotografia.', true); return; }
+  _calA.ai = { loading: true, img: data }; calAiRender();
+  try {
+    const r = await window._sbFoodAI({ image: data.split(',')[1], media_type: 'image/jpeg', hint });
+    if (!_calA || !_calA.ai) return;
+    _calA.ai = { img: data, itens: (r && r.itens) || [], nota: (r && r.nota) || '', restantes: r ? r.restantes : null };
+  } catch (e) {
+    if (!_calA || !_calA.ai) return;
+    let err = e.message || 'Erro ao analisar a fotografia.';
+    if (e.code === 'not_configured') err = 'A análise com IA ainda não está disponível. Avisa o teu treinador.';
+    if (e.code === 'pro_required') err = 'Funcionalidade paga: pede ao teu treinador para ativar o Contador Pro.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(err)) err = 'Sem ligação à internet. Tenta outra vez.';
+    _calA.ai = { img: data, err };
+  }
+  calAiRender();
+}
+function calAiAdd() {
+  const ai = _calA && _calA.ai; if (!ai || !ai.itens) return;
+  const meal = document.getElementById('cal-meal')?.value || _calA.meal;
+  if (!appData.calLog || typeof appData.calLog !== 'object' || Array.isArray(appData.calLog)) appData.calLog = {};
+  const day = appData.calLog[_calDate] || (appData.calLog[_calDate] = []);
+  let n = 0;
+  ai.itens.forEach((it, i) => {
+    const q = calN(document.getElementById('cal-ai-g' + i)?.value);
+    if (document.getElementById('cal-ai-c' + i)?.checked && q > 0) { day.push(calEntry(calAiItem(it), q, meal)); n++; }
+  });
+  if (!n) return;
+  calSave(); calAddClose(); calRender();
+  showToast(n === 1 ? '1 alimento adicionado.' : n + ' alimentos adicionados.');
 }
 
 // ============================================================
@@ -8063,6 +8673,7 @@ function showPanel(panelId, navEl) {
     'questionario':'Questionário','progresso':'Progresso','perfil':'Dados Pessoais'
   };
   setText('page-title', titles[panelId]||panelId);
+  calBtnSync(panelId);
   if (panelId==='questionario') buildQuestionnaire();
   if (panelId==='plano-alimentar') { renderPlanNotes('treino'); renderPlanNotes('descanso'); }
   if (panelId==='progresso') updateProgress();

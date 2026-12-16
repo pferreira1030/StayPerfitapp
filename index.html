@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612152359">
+<meta name="app-build" content="202612161900">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -8095,6 +8095,13 @@ const ANAM = [
     { k: 'duracao', l: 'Tempo por sessão', type: 'select', o: ['Até 45 min', '45 a 60 min', '60 a 90 min', 'Mais de 90 min'] },
     { k: 'ativ', l: 'Outras atividades físicas que fazes (corrida, futebol, ...)', type: 'text' },
   ]},
+  { t: 'Exercícios', f: [
+    { k: 'ex_fav', l: 'Exercícios favoritos', type: 'textarea', ph: 'Ex.: agachamento, hip thrust, remada, supino. Escreve "nenhum" se ainda não tens.', req: 1 },
+    { k: 'ex_nao', l: 'Exercícios que não fazes ou não queres no plano (e porquê)', type: 'textarea', ph: 'Ex.: peso morto (dor lombar), burpees (não gosto). Escreve "nenhum" se fazes de tudo.', req: 1 },
+    { k: 'ex_tecnica', l: 'Exercícios em que não tens confiança na técnica', type: 'textarea', ph: 'Ex.: agachamento livre, pull-ups. Escreve "nenhum" se estás à vontade.' },
+    { k: 'ex_foco', l: 'Zonas que queres trabalhar mais', type: 'multi', o: ['Glúteos', 'Pernas', 'Costas', 'Peito', 'Ombros', 'Braços', 'Abdominal', 'Corpo todo'], none: 'Corpo todo' },
+    { k: 'ex_cardio', l: 'Cardio que preferes', type: 'multi', o: ['Passadeira', 'Bicicleta', 'Elíptica', 'Escadas', 'Remo', 'Corrida na rua', 'Caminhada', 'Não gosto de cardio'], none: 'Não gosto de cardio' },
+  ]},
   { t: 'Saúde', f: [
     { k: 'condicoes', l: 'Tens ou já tiveste algum destes problemas?', type: 'multi', o: ['Hipertensão', 'Diabetes', 'Colesterol alto', 'Problema cardíaco', 'Asma / problema respiratório', 'Problema de tiroide', 'Problema nas articulações', 'Problema de coluna', 'Nenhum'], req: 1 },
     { k: 'lesoes', l: 'Lesões, dores ou limitações atuais ou antigas', type: 'textarea', ph: 'Local, quando aconteceu, se ainda dói. Escreve "nenhuma" se não tens.', req: 1 },
@@ -8128,7 +8135,7 @@ function anamField(f) {
   else if (f.type === 'select' || f.type === 'yn') {
     const o = f.type === 'yn' ? ['Não', 'Sim'] : f.o;
     inp = `<input type="hidden" id="${id}"><div class="an-chips" role="radiogroup" data-for="${id}">${o.map(x => `<button type="button" role="radio" aria-checked="false" class="an-chip" onclick="anamPick(this)">${x}</button>`).join('')}</div>`;
-  } else if (f.type === 'multi') inp = `<div class="an-chips" id="${id}" data-multi="1">${f.o.map(x => `<button type="button" role="checkbox" aria-checked="false" class="an-chip" ${x === 'Nenhum' ? 'data-none="1"' : ''} onclick="anamMulti(this)">${x}</button>`).join('')}</div>`;
+  } else if (f.type === 'multi') inp = `<div class="an-chips" id="${id}" data-multi="1">${f.o.map(x => `<button type="button" role="checkbox" aria-checked="false" class="an-chip" ${x === (f.none || 'Nenhum') ? 'data-none="1"' : ''} onclick="anamMulti(this)">${x}</button>`).join('')}</div>`;
   else if (f.type === 'date') inp = `<div class="an-date" id="${id}"><input inputmode="numeric" maxlength="2" placeholder="Dia" data-p="d" oninput="anamDate(this)"><input inputmode="numeric" maxlength="2" placeholder="Mês" data-p="m" oninput="anamDate(this)"><input inputmode="numeric" maxlength="4" placeholder="Ano" data-p="a" oninput="anamDate(this)"></div>`;
   else if (f.type === 'number') inp = `<div class="an-num"><input id="${id}" type="text" inputmode="decimal" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9.,]/g,'')">${AN_UNIT[f.k] ? `<span>${AN_UNIT[f.k]}</span>` : ''}</div>`;
   else inp = `<input id="${id}" type="text" autocomplete="off">`;
@@ -8257,7 +8264,8 @@ async function renderAnamneseTab(cd) {
   if (!none(r.medicacao)) alerts.push('Medicação: ' + r.medicacao);
   if (Array.isArray(r.condicoes) && r.condicoes.length && !r.condicoes.includes('Nenhum')) alerts.push('Condições: ' + r.condicoes.join(', '));
   if (!none(r.alergias)) alerts.push('Alergias / intolerâncias: ' + r.alergias);
-  ['parq1', 'parq2', 'parq3'].forEach(k => { if (r[k] === 'Sim') alerts.push('Questionário de risco (PAR-Q): resposta "Sim" em "' + ANAM[3].f.find(f => f.k === k).l + '"'); });
+  if (!none(r.ex_nao)) alerts.push('Exercícios a evitar: ' + r.ex_nao);
+  ['parq1', 'parq2', 'parq3'].forEach(k => { if (r[k] === 'Sim') alerts.push('Questionário de risco (PAR-Q): resposta "Sim" em "' + ANAM.flatMap(x => x.f).find(f => f.k === k).l + '"'); });
   if (r.parq4 === 'Sim') alerts.push('Grávida ou a amamentar');
   el.innerHTML = `<div class="section-title" style="margin-bottom:6px">Anamnese</div><div style="font-size:13px;color:var(--muted);margin-bottom:14px">Preenchida a ${a.data ? phDateFull(a.data) : '—'}</div>
     ${alerts.length ? `<div class="an-alert"><strong>Pontos de atenção</strong><ul>${alerts.map(x => `<li>${escH(x)}</li>`).join('')}</ul></div>` : '<div class="an-ok">Sem pontos de atenção na saúde.</div>'}

@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612162010">
+<meta name="app-build" content="202612162130">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -2249,6 +2249,81 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
   #toast{bottom:calc(var(--nav-space) + 16px)}
 }
 @media(max-width:900px) and (prefers-reduced-motion:reduce){body.app-open .mobile-nav-item{transition:none}}
+
+/* ==========================================================================
+   VIDRO (glassmorphism) — mesmas cores (preto + vermelho da marca), cartões translúcidos
+   ========================================================================== */
+body.pt-look{--glass:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.022) 55%,rgba(255,255,255,.035));
+  --glass-b:rgba(255,255,255,.10);--glass-hi:inset 0 1px 0 rgba(255,255,255,.10);
+  --glass-sh:0 20px 44px -22px rgba(0,0,0,.75);--glass-in:rgba(255,255,255,.045);--glass-in-b:rgba(255,255,255,.085);--card-radius:24px}
+/* fundo com brilhos da marca para o vidro ter o que desfocar */
+body.pt-look::before{background:
+  radial-gradient(900px 520px at 85% -8%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 62%),
+  radial-gradient(700px 520px at -12% 42%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 62%),
+  radial-gradient(760px 560px at 70% 108%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),
+  radial-gradient(520px 380px at 45% 55%,rgba(255,255,255,.025),transparent 70%),#080808}
+/* cartões */
+body.pt-look :is(.card,.stat-card,.mg-kpi,.client-card,.mg-card,.pt-card,.ph-card,.ph-kpi,.ph-table,.ck-card,.run-card,.plan-notes-card,.ng-kpi,.meal-card,.client-detail-header,.ph-carga,.an-sec){
+  background:var(--glass)!important;border:1px solid var(--glass-b)!important;border-radius:var(--card-radius)!important;
+  box-shadow:var(--glass-hi),var(--glass-sh)!important}
+/* o fundo atrás dos cartões é fixo e suave: sem desfoque nos cartões (mais leve no telemóvel); a grelha de pontos não aparece por baixo */
+body.pt-look .main{isolation:isolate}
+body.pt-look .stat-card:hover,body.pt-look .client-card:hover,body.pt-look .pt-card:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--glass-b))!important}
+body.pt-look .ck-card.is-pending{background:linear-gradient(135deg,color-mix(in srgb,var(--warning) 16%,transparent),rgba(255,255,255,.03))!important;border-color:color-mix(in srgb,var(--warning) 38%,transparent)!important}
+/* superfícies interiores (campos, células, separadores) */
+body.pt-look :is(.pa-mac,.ph-tab,.mg-chip,.tab,.client-detail-tab,.day-pill,.run-day,.wx-n){border-radius:16px}
+body.pt-look :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){background:var(--glass-in)!important;border:1px solid var(--glass-in-b)!important;border-radius:14px}
+body.pt-look :is(input,select,textarea):focus{border-color:color-mix(in srgb,var(--accent) 60%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+body.pt-look select option{background:#111}
+body.pt-look .search-bar{background:var(--glass-in);border-color:var(--glass-in-b)}
+/* botões: pílula com brilho */
+body.pt-look .btn-accent{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent) 55%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px -10px color-mix(in srgb,var(--accent) 80%,transparent)!important;border:0}
+body.pt-look .btn-ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* barras: topo, lateral flutuante, cápsula de baixo */
+body.pt-look .topbar{background:color-mix(in srgb,#080808 55%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.06)}
+@media(min-width:901px){
+  body.pt-look .sidebar{top:12px;left:12px;bottom:12px;height:auto;border-radius:28px;border:1px solid var(--glass-b)!important;
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(12,12,12,.55)!important;
+    box-shadow:var(--glass-hi),0 24px 60px -24px rgba(0,0,0,.8);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5)}
+  body.pt-look .main{margin-left:264px}
+  body.pt-look .nav-item.active::before{left:-6px}
+}
+@media(max-width:900px){
+  body.pt-look.app-open .mobile-nav{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),rgba(14,14,14,.55)!important;border:1px solid rgba(255,255,255,.12)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 16px 40px -10px rgba(0,0,0,.7)!important}
+  body.pt-look.app-open .mobile-nav-item.active{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent) 14%,transparent))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)!important;color:#fff}
+}
+body.pt-look .modal{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(14,14,14,.82)!important;border:1px solid var(--glass-b)!important;
+  box-shadow:var(--glass-hi),0 30px 80px -20px rgba(0,0,0,.85)!important;-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
+body.pt-look .modal-overlay{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.pt-look .chat-drawer{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),rgba(12,12,12,.86);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px)}
+body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-color:var(--glass-b)}
+
+/* ===== Cartão de destaque no início (aluno) ===== */
+.dash-hero{position:relative;overflow:hidden;border-radius:28px;padding:22px 22px 20px;margin-bottom:16px;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--accent) 70%,#fff 8%),transparent 55%),
+    linear-gradient(135deg,color-mix(in srgb,var(--accent) 88%,#000),color-mix(in srgb,var(--accent) 52%,#000));
+  border:1px solid color-mix(in srgb,var(--accent) 55%,rgba(255,255,255,.25));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 24px 50px -22px color-mix(in srgb,var(--accent) 75%,transparent)}
+.dash-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 42%)}
+.dash-hero>*{position:relative;z-index:1}
+.dh-chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+.dh-chip i{width:6px;height:6px;border-radius:50%;background:#fff}
+.dh-title{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:12px 0 4px}
+.dh-sub{font-size:13.5px;color:rgba(255,255,255,.78)}
+.dh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.dh-stat{background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 12px}
+.dh-stat b{display:block;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:901px){.dh-stat b{font-size:20px}}
+.dh-stat span{display:block;font-size:11px;color:rgba(255,255,255,.72);margin-top:2px;line-height:1.25}
+.dh-acts{display:flex;gap:8px;flex-wrap:wrap}
+.dh-btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:9px 16px;font:600 13px inherit;font-family:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff}
+.dh-btn.solid{background:#fff;color:#111;border-color:#fff}
+.dh-btn svg{width:15px;height:15px}
+@media(min-width:901px){.dh-title{font-size:30px}.dash-hero{padding:26px 28px 24px}}
+@media (prefers-reduced-transparency:reduce){body.pt-look .modal{-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 
 </head>
@@ -2686,6 +2761,7 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
 
       <!-- ===== DASHBOARD (client view) ===== -->
       <div class="panel active" id="panel-dashboard">
+        <div id="dash-hero"></div>
         <div id="checkin-card"></div>
         <div class="grid-3 mb-16 dash-stats">
           <!-- PESO INICIAL -->
@@ -5333,8 +5409,44 @@ function saveClientPerms(silent) {
 // ============================================================
 // DASHBOARD
 // ============================================================
+function dashGo(panel) {
+  const nav = [...document.querySelectorAll('.nav-item,.mobile-nav-item')].find(b => (b.getAttribute('onclick') || '').includes("'" + panel + "'"));
+  showPanel(panel, nav || null);
+}
+function renderDashHero() {
+  const el = document.getElementById('dash-hero'); if (!el) return;
+  if (!appData || !currentUser || currentUser.role !== 'client') { el.innerHTML = ''; return; }
+  const p = appData.perfil || {};
+  const nome = String(currentUser.name || p.nome || '').trim().split(/\s+/)[0] || '';
+  const h = new Date().getHours();
+  const saud = h < 6 ? 'Boa noite' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
+  const di = (new Date().getDay() + 6) % 7;
+  const wk = appData.weekColors || ['treino','treino','treino','descanso','treino','descanso','descanso'];
+  const treino = wk[di] === 'treino';
+  const nomeDia = (appData.dayNames && appData.dayNames[di]) || '';
+  // treinos feitos esta semana (segunda a domingo) vs dias de treino planeados
+  const seg = new Date(); seg.setHours(0, 0, 0, 0); seg.setDate(seg.getDate() - di);
+  const segISO = seg.toISOString().slice(0, 10);
+  const feitos = new Set((appData.treinoHistory || []).filter(e => e && e.data && e.data >= segISO).map(e => e.data)).size;
+  const planeados = wk.filter(c => c === 'treino').length;
+  const hoje = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+  const pesos = (appData.diario || []).filter(d => d && d.peso).sort((a, b) => String(a.data).localeCompare(String(b.data)));
+  const pesoAtual = pesos.length ? pesos[pesos.length - 1].peso : (p.peso || '');
+  const kcal = treino ? p.calorias : (p.caloriasDescanso || p.calorias);
+  const stat = (v, l) => `<div class="dh-stat"><b>${escH(String(v || '—'))}</b><span>${l}</span></div>`;
+  el.innerHTML = `<div class="dash-hero">
+    <span class="dh-chip"><i></i>${treino ? 'Dia de treino' : 'Dia de descanso'}${nomeDia && !/^(treino|descanso)$/i.test(nomeDia) ? ' · ' + escH(nomeDia) : ''}</span>
+    <div class="dh-title">${saud}${nome ? ', ' + escH(nome) : ''}</div>
+    <div class="dh-sub">${hoje.charAt(0).toUpperCase() + hoje.slice(1)}</div>
+    <div class="dh-stats">${stat(pesoAtual ? String(pesoAtual).replace('.', ',') + ' kg' : '', 'Peso atual')}${stat(feitos + '/' + planeados, 'Treinos na semana')}${stat(kcal ? Number(kcal).toLocaleString('pt-PT') : '', 'kcal hoje')}</div>
+    <div class="dh-acts">
+      ${treino ? `<button type="button" class="dh-btn solid" onclick="dashGo('treino')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>Ir para o treino</button>` : ''}
+      <button type="button" class="dh-btn ${treino ? '' : 'solid'}" onclick="dashGo('diario')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registar o dia</button>
+    </div></div>`;
+}
 function updateDashboard() {
   if (!appData) return;
+  try { renderDashHero(); } catch (e) { console.warn(e); }
   const p = appData.perfil||{};
   setText('dash-peso', p.peso||'—');
   setText('dash-objetivo', p.objetivo||'—');

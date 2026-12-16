@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612162230">
+<meta name="app-build" content="202612162300">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -96,6 +96,14 @@ window._sbFetchClient = async (id) => {
 // ── Anamnese: o aluno só envia (não a consegue ler); o PT e o administrador leem ──
 window._sbAnamneseSend = async (clientId, data) => { await sb.from('anamneses').insert({ client_id: clientId, data }).then(unwrap); };
 window._sbAnamneseGet = async (clientId) => { const row = await sb.from('anamneses').select('data').eq('client_id', clientId).maybeSingle().then(unwrap); return row ? row.data : null; };
+
+// ── Ficheiros (fotos) no Storage: a base de dados fica leve ──
+window._sbUpload = async (bucket, path, blob) => {
+  const { error } = await sb.storage.from(bucket).upload(path, blob, { contentType: blob.type || 'image/jpeg', cacheControl: '31536000', upsert: false });
+  if (error) throw error; return path;
+};
+window._sbPublicUrl = (bucket, path) => sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+window._sbSignedUrls = async (bucket, paths) => { const { data, error } = await sb.storage.from(bucket).createSignedUrls(paths, 3600); if (error) throw error; return data; };
 
 // ── Contador de calorias: produtos por código de barras e análise de fotografia (Contador Pro) ──
 window._sbFoodGet = (code) => sb.from('foods_pt').select('*').eq('code', code).maybeSingle().then(unwrap);
@@ -1717,6 +1725,17 @@ body.intro-done #app-screen .panel.active{animation:inUp .6s cubic-bezier(.22,1,
 .an-next{flex:1;justify-content:center;padding:13px!important;font-size:15px!important}
 .an-out{display:block;margin:16px auto 0}
 @media(max-width:600px){#anam-gate .an-grid{grid-template-columns:1fr 1fr}#anam-gate .an-f{grid-column:1/-1}#anam-gate .an-f.half{grid-column:auto}}
+/* ===== Desempenho: camadas fechadas não desfocam o ecrã nem são desenhadas ===== */
+.modal-overlay,.sheet-overlay{transition:opacity .2s,visibility 0s linear .2s}
+#fitness-tip-overlay{transition:opacity .3s,visibility 0s linear .3s}
+.modal-overlay.open,.sheet-overlay.open,#fitness-tip-overlay.open{visibility:visible;transition:opacity .2s,visibility 0s}
+.modal-overlay:not(.open),.sheet-overlay:not(.open),#fitness-tip-overlay:not(.open){visibility:hidden;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.modal-overlay:not(.open) *,.sheet-overlay:not(.open) *,#fitness-tip-overlay:not(.open) *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-play-state:paused!important}
+.chat-drawer{transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s}
+.chat-drawer.open{transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.chat-drawer:not(.open){visibility:hidden;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.pt-look .btn-ghost{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.cal-sheet:not(.open){visibility:hidden}
 /* ===== Contador de calorias (aluno) ===== */
 .cal-btn svg{color:var(--accent)}
 .cal-sheet{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg,#080808);opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .2s,transform .2s}
@@ -4974,8 +4993,8 @@ function renderClientDetailTab(tabId) {
           </div>
         </div>
       </div>
-      <div class="card mb-16"><div class="card-header"><div class="card-title">Semana</div></div>
-        <div class="week-grid">${days.map((d,i)=>`<div class="day-pill ${colors[i]||'treino'}"><div class="day-name">${d}</div><div class="day-type">${(colors[i]||'treino')==='treino'?'T':'D'}</div></div>`).join('')}</div>
+      <div class="card mb-16"><div class="card-header"><div class="card-title">Semana</div><span style="font-size:12px;color:var(--muted)">Clica num dia para alternar treino / descanso</span></div>
+        <div class="week-grid">${days.map((d,i)=>`<div class="day-pill ${colors[i]||'treino'}" style="cursor:pointer" title="Alternar treino / descanso" onclick="toggleDayColor(${i},this)"><div class="day-name">${d}</div><div class="day-type">${(colors[i]||'treino')==='treino'?'T':'D'}</div></div>`).join('')}</div>
       </div>
       ${p.notas?`<div class="card"><div class="card-header"><div class="card-title">Notas</div></div><div style="font-size:13px;color:var(--muted);">${p.notas}</div></div>`:''}
     `;
@@ -5149,7 +5168,7 @@ function renderClientDetailTab(tabId) {
               <span style="font-size:12px;font-weight:600;width:34px;text-align:right">${q[k]}/10</span>
             </div>`:'').join('')}
           ${q.comentarios?`<div style="margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:10px;font-size:13px;">${escH(q.comentarios)}</div>`:''}
-          ${q.fotos && q.fotos.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">${q.fotos.map(src=>`<img src="${src}" onclick="openLightbox(this.src)" style="width:84px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer;">`).join('')}</div>` : ''}
+          ${q.fotos && q.fotos.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">${q.fotos.map(src=>`<img ${photoAttr(src)} loading="lazy" onclick="openLightbox(this.src)" style="width:84px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer;">`).join('')}</div>` : ''}
         </div>`;}).join('') : '<div style="text-align:center;padding:32px;color:var(--muted);">Sem check-ins ainda</div>'}
     `;
   }
@@ -6175,7 +6194,8 @@ function toggleDayColor(idx, el) {
   }
   setClientData(viewingClientId, appData);
   renderWeekGrid();
-  showToast('\ud83d\uddd3 Divis\u00e3o semanal atualizada!');
+  if (document.getElementById('cd-dashboard')?.classList.contains('active')) renderClientDetailTab('cd-dashboard');
+  showToast('Divisão semanal atualizada!');
 }
 
 function renderTreinoWeekSelect() {
@@ -7933,7 +7953,7 @@ function compressReceitaImg(file) {
   reader.readAsDataURL(file);
 }
 
-function addReceita() {
+async function addReceita() {
   const nome = document.getElementById('rec-nome').value.trim();
   const categoria = document.getElementById('rec-categoria').value;
   const descricao = document.getElementById('rec-descricao').value.trim();
@@ -7962,6 +7982,11 @@ function addReceita() {
     if (ta && ta.value.trim()) passos.push(ta.value.trim());
   });
 
+  if (_receitaImgData && String(_receitaImgData).startsWith('data:')) {
+    const btn = document.getElementById('rec-save-btn'); if (btn) { btn.disabled = true; btn.textContent = 'A enviar imagem...'; }
+    try { _receitaImgData = await uploadReceitaImg(_receitaImgData); } catch (e) { console.warn('upload receita', e); }
+    if (btn) { btn.disabled = false; btn.textContent = 'Guardar Receita'; }
+  }
   const db = getDBSync();
   if (!db.receitas) db.receitas = [];
 
@@ -8149,7 +8174,7 @@ function saveQuestionario() {
     const sel=rd.querySelector('.q-btn.selected');
     answers[rd.dataset.q]=sel?parseInt(sel.textContent):null;
   });
-  const photos = window._qPhotos || [];
+  const photos = (window._qPhotos || []).filter(Boolean);
   const entry={data:v('q-data'),...answers,comentarios:v('q-comentarios'),fotos:photos,enviadoEm:new Date().toISOString()};
   if (!appData.questionario) appData.questionario=[];
   appData.questionario.push(entry);
@@ -8181,6 +8206,56 @@ function openLightbox(src) {
   document.getElementById('lightbox-img').src = src;
   modal.style.display = 'flex';
 }
+
+// ── Fotos guardadas no Storage ("sb:bucket/caminho"); fotos antigas em base64 continuam a funcionar ──
+function dataUrlToBlob(d) {
+  const i = d.indexOf(','), mime = (d.slice(0, i).match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+  const bin = atob(d.slice(i + 1)), a = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
+  return new Blob([a], { type: mime });
+}
+function _fileName() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.jpg'; }
+async function uploadCheckinPhoto(dataUrl, clientId) {
+  if (!window._sbUpload || !clientId) return dataUrl;
+  const path = clientId + '/' + _fileName();
+  await window._sbUpload('checkins', path, dataUrlToBlob(dataUrl));
+  return 'sb:checkins/' + path;
+}
+async function uploadReceitaImg(dataUrl) {
+  if (!window._sbUpload || !window._sbPublicUrl) return dataUrl;
+  const path = _fileName();
+  await window._sbUpload('receitas', path, dataUrlToBlob(dataUrl));
+  return window._sbPublicUrl('receitas', path);
+}
+const _BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function photoAttr(src) {
+  src = String(src || '');
+  return src.startsWith('sb:') ? `src="${_BLANK_IMG}" data-sb="${escH(src.slice(3))}"` : `src="${escH(src)}"`;
+}
+const _sbImgCache = {}, _sbImgBusy = new Set(); let _sbImgT = null;
+function _sbImgApply() {
+  const now = Date.now();
+  document.querySelectorAll('img[data-sb]').forEach(img => { const c = _sbImgCache[img.dataset.sb]; if (c && c.exp > now) { img.src = c.url; img.removeAttribute('data-sb'); } });
+}
+function hydrateSbImgs() {
+  _sbImgT = null; _sbImgApply();
+  const need = {};
+  document.querySelectorAll('img[data-sb]').forEach(img => {
+    const ref = img.dataset.sb; if (_sbImgBusy.has(ref)) return;
+    const i = ref.indexOf('/'); (need[ref.slice(0, i)] = need[ref.slice(0, i)] || new Set()).add(ref.slice(i + 1));
+  });
+  if (!window._sbSignedUrls) return;
+  Object.entries(need).forEach(async ([b, set]) => {
+    const paths = [...set]; paths.forEach(x => _sbImgBusy.add(b + '/' + x));
+    try {
+      const res = await window._sbSignedUrls(b, paths);
+      (res || []).forEach(r => { if (r && r.signedUrl) _sbImgCache[b + '/' + r.path] = { url: r.signedUrl, exp: Date.now() + 50 * 60e3 }; });
+      _sbImgApply();
+      paths.forEach(x => _sbImgBusy.delete(b + '/' + x));
+    } catch (e) { setTimeout(() => paths.forEach(x => _sbImgBusy.delete(b + '/' + x)), 30000); }
+  });
+}
+new MutationObserver(() => { if (!_sbImgT) _sbImgT = setTimeout(hydrateSbImgs, 40); }).observe(document.documentElement, { childList: true, subtree: true });
 
 // Comprime uma imagem para base64 com dimensão e qualidade reduzidas
 function compressImageToBase64(file, maxDim, quality) {
@@ -8221,8 +8296,10 @@ function handleQPhotos(input) {
   let loaded = 0;
   files.forEach(file => {
     // Comprimir para max 800px e qualidade 0.65 (~30-80KB por foto)
-    compressImageToBase64(file, 800, 0.65).then(compressed => {
-      window._qPhotos.push(compressed);
+    compressImageToBase64(file, 1000, 0.72).then(async compressed => {
+      let ref = compressed;
+      try { ref = await uploadCheckinPhoto(compressed, viewingClientId); } catch (e) { console.warn('upload foto', e); }
+      window._qPhotos.push(ref);
       const img = document.createElement('div');
       img.style.cssText = 'position:relative;';
       img.innerHTML = `<img src="${compressed}" style="width:80px;height:80px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">
@@ -8242,7 +8319,7 @@ function handleQPhotos(input) {
 }
 function removeQPhoto(btn, idx) {
   if (!window._qPhotos) return;
-  window._qPhotos.splice(idx, 1);
+  window._qPhotos[idx] = null;
   btn.closest('div').remove();
 }
 function renderQuestionarioHistorico() {
@@ -8260,7 +8337,7 @@ function renderQuestionarioHistorico() {
         <div style="flex:1;background:var(--surface2);border-radius:4px;height:4px;overflow:hidden;"><div style="width:${q[k]*10}%;background:var(--accent);height:100%;"></div></div>
         <span style="font-size:12px;font-weight:600;">${q[k]}/10</span>
       </div>`:'').join('');
-    const photosHtml = q.fotos && q.fotos.length ? `<div style="margin-top:12px;"><div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;"><i class=i-camera></i> Fotos</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${q.fotos.map(src=>`<img src="${src}" onclick="openLightbox('${src}')" style="width:72px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">`).join('')}</div></div>` : '';
+    const photosHtml = q.fotos && q.fotos.length ? `<div style="margin-top:12px;"><div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;"><i class=i-camera></i> Fotos</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${q.fotos.map(src=>`<img ${photoAttr(src)} loading="lazy" onclick="openLightbox(this.src)" style="width:72px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">`).join('')}</div></div>` : '';
     return `<div class="card mb-16"><div class="card-header"><div class="card-title">${q.data||'—'}</div></div>${ratings}${q.comentarios?`<div style="margin-top:10px;padding:10px;background:var(--surface2);border-radius:8px;font-size:13px;color:var(--muted);">"${q.comentarios}"</div>`:''}${photosHtml}</div>`;
   }).join('');
 }
@@ -8379,7 +8456,7 @@ function renderProgressHub(elId, cd) {
   } else if (tab === 'fotos') {
     const ph = []; (cd.questionario || []).forEach(q => (q.fotos || []).forEach(src => ph.push({ d: q.data, src })));
     ph.reverse();
-    body = ph.length ? `<div class="ph-photos">${ph.map(f => `<figure><img src="${f.src}" alt="Foto de progresso" onclick="openLightbox(this.src)"><figcaption>${phDateFull(f.d)}</figcaption></figure>`).join('')}</div>` : '<div class="ph-empty">Sem fotos nos check-ins.</div>';
+    body = ph.length ? `<div class="ph-photos">${ph.map(f => `<figure><img ${photoAttr(f.src)} loading="lazy" alt="Foto de progresso" onclick="openLightbox(this.src)"><figcaption>${phDateFull(f.d)}</figcaption></figure>`).join('')}</div>` : '<div class="ph-empty">Sem fotos nos check-ins.</div>';
   } else if (tab === 'cargas') {
     const map = {};
     [...(cd.treinoHistory || [])].reverse().forEach(e => (e.grupos || []).forEach(g => (g.rows || []).forEach(r => {

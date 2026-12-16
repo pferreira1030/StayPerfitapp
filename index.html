@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612162330">
+<meta name="app-build" content="202612170000">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -5725,7 +5725,7 @@ function calAddRender() {
   box.innerHTML = h;
 }
 let _calProPreco = null;
-function calPrecoTxt() { return ((_calProPreco || 599) / 100).toFixed(2).replace('.', ',') + ' €'; }
+function calPrecoTxt() { return ((_calProPreco || 799) / 100).toFixed(2).replace('.', ',') + ' €'; }
 function calLoadPreco() {
   if (_calProPreco || !window._sbProduct) return;
   window._sbProduct('contador-pro').then(r => { if (r && r.amount) { _calProPreco = r.amount; document.querySelectorAll('.cal-preco').forEach(el => el.textContent = calPrecoTxt()); } }).catch(() => {});

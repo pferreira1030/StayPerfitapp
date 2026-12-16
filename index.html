@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612152354">
+<meta name="app-build" content="202612152359">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -906,6 +906,25 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
   .meal-table td[data-l="Kcal"]{grid-column:4;grid-row:2;text-align:right;font-weight:600}
   .meal-table td[data-l="Kcal"]::after{content:" kcal";color:var(--muted);font-weight:400}
 }
+/* Notas do trainer: compactas, no estilo da app */
+.plan-notes-card{background:var(--surface)!important;border:1px solid var(--border)!important;border-left:1px solid var(--border)!important;padding:14px 18px!important;margin-bottom:14px}
+.plan-notes-header{margin-bottom:8px}
+.plan-notes-label{color:var(--muted)!important;font-size:11px;letter-spacing:.08em}
+.plan-notes-label i{color:var(--accent)}
+.plan-notes-edit-btn{border-radius:999px;padding:5px 12px}
+.plan-notes-edit-btn:hover{border-color:var(--accent);color:var(--text)}
+.plan-notes-text{font-size:13px;line-height:1.5;white-space:normal;color:var(--text)}
+.pn-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.pn-list li{position:relative;padding-left:14px;color:color-mix(in srgb,var(--text) 88%,transparent)}
+.pn-list li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.plan-notes-card.pn-long:not(.pn-open) .plan-notes-text{max-height:3.2em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.pn-more{display:none;margin-top:6px;background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.plan-notes-card.pn-long .pn-more{display:inline-block}
+.plan-notes-textarea:focus{border-color:var(--accent)}
+.crg-hint{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.crg-hint-t{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.crg-hint-g{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.crg-hint-g b{color:var(--text);font-weight:600}
 .chat-btn.profile-btn { border-radius:50%; background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--accent) 40%,transparent),color-mix(in srgb,var(--accent) 10%,transparent)); border-color:color-mix(in srgb,var(--accent) 35%,transparent); }
 .profile-initial { font-size:17px; font-weight:700; line-height:1; color:#fff; letter-spacing:0; }
 .chat-btn.profile-btn.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
@@ -1747,7 +1766,7 @@ body.app-open .mobile-nav{display:none!important}
 .stat-icon,.stat-card .stat-icon{display:none}
 .exercise-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px}
 .client-avatar,.client-detail-avatar{background:color-mix(in srgb,var(--accent) 18%,var(--surface2));color:var(--accent);border-radius:50%!important}
-.plan-notes-card{border-left:3px solid var(--warning)}
+
 
 /* ---------- Login ---------- */
 #login-screen::before,#login-screen::after{display:none}
@@ -3714,8 +3733,8 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
     <div class="modal-title">Gerar plano de corrida</div>
     <div style="font-size:13px;color:var(--muted);margin:-10px 0 16px;">Cria um plano progressivo com semanas de descarga, treinos de qualidade, longões e afinação antes da prova. Depois podes ajustar tudo.</div>
     <div class="form-row cols-2">
-      <div><label>Objetivo</label><select id="crg-goal"><option value="5">5 km</option><option value="10">10 km</option><option value="21">Meia maratona</option><option value="42">Maratona</option><option value="forma">Manter a forma</option></select></div>
-      <div><label>Nível</label><select id="crg-level"><option value="ini">Iniciante</option><option value="int">Intermédio</option><option value="av">Avançado</option></select></div>
+      <div><label>Objetivo</label><select id="crg-goal" onchange="corridaGenHint()"><option value="5">5 km</option><option value="10">10 km</option><option value="21">Meia maratona</option><option value="42">Maratona</option><option value="forma">Manter a forma</option></select></div>
+      <div><label>Nível</label><select id="crg-level" onchange="corridaGenHint()"><option value="ini">Iniciante</option><option value="int">Intermédio</option><option value="av">Avançado</option></select></div>
     </div>
     <div class="form-row cols-2">
       <div><label>Dias de corrida por semana</label><select id="crg-days"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
@@ -3723,9 +3742,13 @@ html.ios-standalone{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 
     </div>
     <div class="form-row cols-2">
       <div><label>Data de início</label><input type="date" id="crg-start"></div>
-      <div><label>Tempo atual nos 5 km (opcional)</label><input type="text" id="crg-ref" inputmode="numeric" placeholder="ex: 27:30"></div>
+      <div><label>Tempo atual nos 5 km (opcional)</label><input type="text" id="crg-ref" inputmode="numeric" placeholder="ex: 27:30" oninput="corridaGenHint()"></div>
     </div>
-    <div style="font-size:12px;color:var(--muted);margin:-4px 0 14px;">Com o tempo dos 5 km, cada sessão fica com o ritmo alvo e a duração calculados. A prova fica no último domingo do plano.</div>
+    <div class="form-row cols-1" id="crg-target-row">
+      <div><label>Tempo objetivo na prova</label><input type="text" id="crg-target" inputmode="numeric" placeholder="ex: 60:00" oninput="corridaGenHint()"></div>
+    </div>
+    <div id="crg-hint" class="crg-hint"></div>
+    <div style="font-size:12px;color:var(--muted);margin:-4px 0 14px;">Todas as sessões ficam com ritmo alvo e duração. O ritmo vem do tempo nos 5 km; sem ele, é estimado a partir do tempo objetivo ou do nível. A prova fica no último domingo do plano.</div>
     <button class="btn btn-accent" style="width:100%;justify-content:center;" onclick="corridaGenerate()">Gerar plano</button>
   </div>
 </div>
@@ -8727,8 +8750,9 @@ function renderPlanNotes(type) {
   const editBtn = document.getElementById(`pa-notes-edit-btn-${type}`);
   if (viewEl) {
     if (notes) {
-      viewEl.style.cssText = 'color:var(--text);font-style:normal;';
-      viewEl.textContent = notes;
+      viewEl.style.cssText = '';
+      const lines = notes.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      viewEl.innerHTML = `<ul class="pn-list">${lines.map(l => `<li>${escH(l)}</li>`).join('')}</ul>`;
     } else {
       viewEl.style.cssText = 'color:var(--muted);font-style:italic;';
       viewEl.textContent = isAdmin ? 'Clica em Editar para adicionar notas...' : 'Sem notas definidas.';
@@ -8737,6 +8761,18 @@ function renderPlanNotes(type) {
   if (editBtn) editBtn.style.display = isAdmin ? '' : 'none';
   // Hide the whole card if no notes and not admin
   const card = document.getElementById(`pa-notes-card-${type}`);
+  if (card && viewEl) {
+    let more = document.getElementById(`pa-notes-more-${type}`);
+    if (!more) {
+      more = document.createElement('button'); more.type = 'button'; more.id = `pa-notes-more-${type}`; more.className = 'pn-more';
+      more.onclick = () => { card.classList.toggle('pn-open'); more.textContent = card.classList.contains('pn-open') ? 'Mostrar menos' : 'Ver todas as notas'; };
+      viewEl.after(more);
+    }
+    card.classList.remove('pn-open');
+    more.textContent = 'Ver todas as notas';
+    const long = notes && (notes.split(/\n+/).filter(l => l.trim()).length > 2 || notes.length > 160);
+    card.classList.toggle('pn-long', !!long);
+  }
   if (card) card.style.display = (!notes && !isAdmin) ? 'none' : '';
 }
 
@@ -9203,7 +9239,7 @@ function corridaZoneMid(c, tipo) {
 }
 // Previsão de Riegel: T2 = T1 × (D2/D1)^1.06
 function corridaPredict(c, km) { const t = parseRunTime(c && c.ref5k); return t > 600 ? t * Math.pow(km/5, 1.06) : 0; }
-function corridaRacePace(c) { const km = parseFloat(c.provaKm) || 0; return km ? corridaPredict(c, km) / km : 0; }
+function corridaRacePace(c) { const km = parseFloat(c.provaKm) || 0; if (!km) return 0; const t = parseRunTime(c.tempoAlvo); return t >= 600 ? t / km : corridaPredict(c, km) / km; }
 function corridaZonesHTML(c) {
   if (!corridaRef(c)) return '';
   const rows = ['recup','leve','longo','fartlek','tempo','interv'].map(id => {
@@ -9266,8 +9302,32 @@ function openCorridaGen() {
   document.getElementById('crg-days').value = String(c.diasSemana || 4);
   document.getElementById('crg-weeks').value = String(Math.max(c.semanas.length > 1 ? c.semanas.length : 10, 4));
   document.getElementById('crg-start').value = c.inicio || runIso(runMonday(new Date(Date.now() + 6*86400000)));
-  document.getElementById('crg-ref').value = c.ref5k || '';
+  document.getElementById('crg-ref').value = c.refManual === false ? '' : (c.ref5k || '');
+  document.getElementById('crg-target').value = c.tempoAlvo || '';
+  corridaGenHint();
   openModal('modal-corrida-gen');
+}
+// Tempo de 5 km típico por nível, usado quando não há tempo real nem objetivo
+const RUN_LEVEL_5K = { ini: 33*60, int: 27*60, av: 22*60 };
+function corridaGenPaces() {
+  const G = RUN_GOALS[document.getElementById('crg-goal').value] || RUN_GOALS['10'];
+  const level = document.getElementById('crg-level').value;
+  const refIn = parseRunTime(document.getElementById('crg-ref').value.trim());
+  const target = G.km ? parseRunTime(document.getElementById('crg-target').value.trim()) : 0;
+  let ref5 = refIn >= 600 ? refIn : 0, src = 'ref';
+  if (!ref5 && target) { ref5 = target * Math.pow(5 / G.km, 1.06) * 1.03; src = 'alvo'; }   // treina um pouco abaixo do ritmo da prova
+  if (!ref5) { ref5 = RUN_LEVEL_5K[level] || RUN_LEVEL_5K.int; src = 'nivel'; }
+  const racePace = G.km ? (target ? target / G.km : ref5 * Math.pow(G.km / 5, 1.06) / G.km) : 0;
+  return { G, ref5, src, target, racePace };
+}
+function corridaGenHint() {
+  const el = document.getElementById('crg-hint'); if (!el) return;
+  const goal = document.getElementById('crg-goal').value;
+  const row = document.getElementById('crg-target-row'); if (row) row.style.display = goal === 'forma' ? 'none' : '';
+  const { ref5, src, racePace } = corridaGenPaces();
+  const z = t => { const r = RUN_ZONES[t]; return `${fmtPaceSec(ref5/5*r[0])}–${fmtPaceSec(ref5/5*r[1])}`; };
+  el.innerHTML = `<div class="crg-hint-t">Ritmos alvo ${src === 'ref' ? 'pelo tempo nos 5 km' : src === 'alvo' ? 'estimados pelo tempo objetivo' : 'estimados pelo nível'}</div>
+    <div class="crg-hint-g">${racePace ? `<span>Prova <b>${fmtPaceSec(racePace)} /km</b></span>` : ''}<span>Leve <b>${z('leve')}</b></span><span>Longão <b>${z('longo')}</b></span><span>Limiar <b>${z('tempo')}</b></span><span>Intervalado <b>${z('interv')}</b></span></div>`;
 }
 function corridaGenerate() {
   const goalId = document.getElementById('crg-goal').value, G = RUN_GOALS[goalId];
@@ -9277,11 +9337,15 @@ function corridaGenerate() {
   const inicio = document.getElementById('crg-start').value;
   const ref = document.getElementById('crg-ref').value.trim();
   if (ref && parseRunTime(ref) < 600) { showToast('Tempo dos 5 km inválido (ex: 27:30)', true); return; }
+  const tgtIn = document.getElementById('crg-target').value.trim();
+  if (G.km && tgtIn && parseRunTime(tgtIn) < 600) { showToast('Tempo objetivo inválido (ex: 60:00)', true); return; }
+  const GP = corridaGenPaces();
+  const refStr = fmtRunTime(GP.ref5);
   const c = getCorrida();
   const hasSessions = c.semanas.some(s => (s.sessoes||[]).length);
   if (hasSessions && !confirm('Isto substitui as semanas e sessões atuais do plano (os registos do cliente mantêm-se). Continuar?')) return;
 
-  const ctx = { ref5k: ref, provaKm: G.km || '' };
+  const ctx = { ref5k: refStr, provaKm: G.km || '', tempoAlvo: GP.target ? fmtRunTime(GP.target) : '' };
   const lv = RUN_LEVEL[level] || 1;
   const startKm = G.base * lv * (days / 4) ** 0.6;
   const peakKm = startKm * G.peak;
@@ -9355,8 +9419,8 @@ function corridaGenerate() {
     semanas.push({ sessoes: sess });
   }
   Object.assign(c, {
-    semanas, inicio, ref5k: ref, provaKm: G.km || '', nivel: level, diasSemana: days, semanaAtual: 1,
-    objetivo: c.objetivo || (G.km ? `${G.label}${ref ? ' em ' + fmtRunTime(corridaPredict(ctx, G.km)) : ''}` : 'Manter a forma a correr')
+    semanas, inicio, ref5k: refStr, refManual: !!ref, tempoAlvo: ctx.tempoAlvo, provaKm: G.km || '', nivel: level, diasSemana: days, semanaAtual: 1,
+    objetivo: G.km ? `${G.label} em ${fmtRunTime(GP.racePace * G.km)} (${fmtPaceSec(GP.racePace)}/km)` : (c.objetivo || 'Manter a forma a correr')
   });
   _cdCorridaWeek = 0;
   _cdCorridaSave(true);

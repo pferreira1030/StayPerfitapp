@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612171730">
+<meta name="app-build" content="202612171930">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -1822,6 +1822,61 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .cal-plan-p{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .cal-plan-p b{font-size:16px;white-space:nowrap}
 .cal-plan-p i{font-style:normal;font-size:10.5px;font-weight:800;background:var(--accent);color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap}
+/* ── Preços: efeito Von Restorff (o plano recomendado é o único que se destaca) ── */
+.cal-plans{gap:12px;padding-top:10px}
+.cal-plan{position:relative;transition:border-color .2s,background .2s,transform .15s}
+.cal-plan:active{transform:scale(.985)}
+.cal-plan.destaque{border-color:transparent;padding-top:18px;background:linear-gradient(var(--surface2),var(--surface2)) padding-box,linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 25%,transparent) 55%,var(--accent)) border-box;box-shadow:0 14px 34px -16px color-mix(in srgb,var(--accent) 75%,transparent)}
+.cal-plan.destaque.on{background:linear-gradient(color-mix(in srgb,var(--accent) 12%,var(--surface2)),color-mix(in srgb,var(--accent) 12%,var(--surface2))) padding-box,linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 40%,transparent) 55%,var(--accent)) border-box}
+.cal-plan.destaque .cal-plan-p b{font-size:18px}
+.cal-plan-rib{position:absolute;top:-10px;left:14px;display:inline-flex;align-items:center;gap:4px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px 3px 7px;border-radius:999px;box-shadow:0 6px 14px -4px color-mix(in srgb,var(--accent) 80%,transparent)}
+.cal-plan-rib svg{width:11px;height:11px}
+.cal-plan:not(.destaque):not(.on){background:transparent}
+.cal-plan:not(.destaque):not(.on) .cal-plan-t b,.cal-plan:not(.destaque):not(.on) .cal-plan-p b{color:var(--muted)}
+
+/* ── Regra peak-end: momento alto no fim das ações importantes ── */
+.pk-press{position:relative;overflow:hidden}
+.pk-press::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-100%);animation:pkShine .75s cubic-bezier(.22,1,.36,1) forwards;pointer-events:none}
+@keyframes pkShine{to{transform:translateX(100%)}}
+.pk-burst{position:fixed;width:0;height:0;pointer-events:none;z-index:100001}
+.pk-burst i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:0;animation:pkFly 1s cubic-bezier(.16,.84,.3,1) forwards}
+.pk-burst i:nth-child(3n){background:#fff;width:5px;height:5px;left:-2.5px;top:-2.5px}
+.pk-burst i:nth-child(4n){border-radius:2px;width:10px;height:4px}
+@keyframes pkFly{0%{opacity:1;transform:rotate(var(--a)) translateX(4px) scale(1)}55%{opacity:1;transform:rotate(var(--a)) translateX(calc(var(--d) * .85)) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.4)}}
+.pk{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .3s}
+.pk.in{opacity:1}
+.pk.out{opacity:0;transition-duration:.22s}
+.pk-card{position:relative;width:min(340px,100%);background:var(--surface);border:1px solid var(--border);border-radius:26px;padding:30px 22px 20px;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent);transform:translateY(18px) scale(.95);transition:transform .55s cubic-bezier(.2,1.25,.4,1)}
+.pk.in .pk-card{transform:none}
+.pk.out .pk-card{transform:translateY(8px) scale(.98);transition:transform .22s}
+.pk-ring{position:relative;width:88px;height:88px;margin:0 auto 16px}
+.pk-ring::before{content:'';position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 45%,transparent),transparent 68%);opacity:0;animation:pkGlow 1.2s .75s ease-out forwards}
+@keyframes pkGlow{0%{opacity:0;transform:scale(.6)}35%{opacity:1}100%{opacity:.35;transform:scale(1.15)}}
+.pk-ring svg{position:relative;width:100%;height:100%;display:block}
+.pk-ring .f{fill:color-mix(in srgb,var(--accent) 14%,transparent);transform-origin:center;transform:scale(.4);opacity:0;animation:pkPop .5s .1s cubic-bezier(.2,1.4,.4,1) forwards}
+.pk-ring .c{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:252;stroke-dashoffset:252;transform:rotate(-90deg);transform-origin:center;animation:pkDraw .65s .15s cubic-bezier(.65,0,.35,1) forwards}
+.pk-ring .k{fill:none;stroke:var(--text);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:52;stroke-dashoffset:52;animation:pkDraw .35s .72s cubic-bezier(.3,0,.2,1) forwards}
+.pk-ring.beat svg{animation:pkBeat .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pkDraw{to{stroke-dashoffset:0}}
+@keyframes pkPop{to{transform:scale(1);opacity:1}}
+@keyframes pkBeat{0%{transform:scale(1)}40%{transform:scale(1.1)}100%{transform:scale(1)}}
+.pk-t{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;color:var(--text)}
+.pk-p{font-size:14px;line-height:1.45;color:var(--muted);margin:0 0 16px}
+.pk-stats{display:flex;gap:8px;margin:0 0 14px}
+.pk-stats>div{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 6px;opacity:0;transform:translateY(8px);animation:pkUp .45s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(.9s + var(--i,0) * .09s)}
+.pk-stats b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
+.pk-stats span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+@keyframes pkUp{to{opacity:1;transform:none}}
+.pk-prog{text-align:left;margin:0 0 14px;opacity:0;animation:pkUp .45s 1.15s cubic-bezier(.22,1,.36,1) forwards}
+.pk-prog-h{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.pk-prog-h b{color:var(--text)}
+.pk-bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.pk-bar i{display:block;height:100%;width:var(--w);border-radius:inherit;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);animation:pkBar .9s 1.25s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes pkBar{to{transform:scaleX(1)}}
+.pk-fim{font-size:13.5px;font-weight:600;color:var(--text);margin:0 0 16px;opacity:0;animation:pkUp .45s 1.35s cubic-bezier(.22,1,.36,1) forwards}
+.pk-ok{width:100%;border:0;border-radius:14px;padding:13px 16px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;opacity:0;animation:pkUp .45s 1.45s cubic-bezier(.22,1,.36,1) forwards;transition:transform .12s}
+.pk-ok:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.pk-press::after,.pk-burst{display:none}.pk-card,.pk-card *,.pk-ring::before{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 .cal-price{display:flex;align-items:baseline;justify-content:center;gap:4px;margin:0 0 14px}
 .cal-price b{font-size:32px;letter-spacing:-.02em}
 .cal-price span{color:var(--muted);font-size:14px}
@@ -5861,8 +5916,8 @@ function calLoadPreco() {
 function calPlansHTML() {
   const m = _calPrecos['contador-pro'], a = _calPrecos['contador-pro-anual'];
   const poupa = Math.round((1 - a / (m * 12)) * 100);
-  const card = (k, titulo, preco, sub, badge, fotos, forte) => `<button class="cal-plan${_calPlano === k ? ' on' : ''}" onclick="calEscolherPlano('${k}')" aria-pressed="${_calPlano === k}">
-      <span class="cal-plan-r"></span><span class="cal-plan-t"><b>${titulo}</b><span>${sub}</span><em class="${forte ? 'forte' : ''}">${_gi(CAL_IC.cam)} ${fotos}</em></span><span class="cal-plan-p"><b>${preco}</b>${badge ? `<i>${badge}</i>` : ''}${forte ? '<i>2x fotos</i>' : ''}</span></button>`;
+  const card = (k, titulo, preco, sub, badge, fotos, forte) => `<button class="cal-plan${forte ? ' destaque' : ''}${_calPlano === k ? ' on' : ''}" onclick="calEscolherPlano('${k}')" aria-pressed="${_calPlano === k}">
+      ${forte ? `<span class="cal-plan-rib">${_gi('<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')}Recomendado</span>` : ''}<span class="cal-plan-r"></span><span class="cal-plan-t"><b>${titulo}</b><span>${sub}</span><em class="${forte ? 'forte' : ''}">${_gi(CAL_IC.cam)} ${fotos}</em></span><span class="cal-plan-p"><b>${preco}</b>${badge ? `<i>${badge}</i>` : ''}${forte ? '<i>2x fotos</i>' : ''}</span></button>`;
   return `<div class="cal-plans" id="cal-plans">${card('contador-pro-anual', 'Anual', calEur(a), 'Equivale a ' + calEur(Math.round(a / 12)) + ' por mês', poupa > 0 ? 'Poupa ' + poupa + '%' : '', '60 fotos com IA por mês', true)}${card('contador-pro', 'Mensal', calEur(m), 'Por mês, cancelas quando quiseres', '', '30 fotos com IA por mês', false)}</div>`;
 }
 function calEscolherPlano(k) { _calPlano = k; const el = document.getElementById('cal-plans'); if (el) el.outerHTML = calPlansHTML(); }
@@ -5879,14 +5934,14 @@ function calLockHTML(tab) {
 async function calComprarPro() {
   const btn = document.getElementById('cal-buy');
   if (!currentUser || !currentUser.email || !window._sbPay) { showToast('Não foi possível abrir o pagamento.', true); return; }
-  if (btn) { btn.disabled = true; btn.textContent = 'A abrir o pagamento…'; }
-  try { flushAllAutoSaves(); window.location.href = await window._sbPay(_calPlano, currentUser.email, true); }
+  if (btn) { spPress(btn); btn.disabled = true; btn.textContent = 'A abrir o pagamento…'; }
+  try { flushAllAutoSaves(); const url = await window._sbPay(_calPlano, currentUser.email, true); await new Promise(r => setTimeout(r, 450)); window.location.href = url; }
   catch (e) { showToast(e.message || 'Não foi possível abrir o pagamento.', true); if (btn) { btn.disabled = false; btn.textContent = 'Ativar Contador Pro'; } }
 }
 // Regresso da página de pagamento do Contador Pro
 if (/[?&]pro=ok\b/.test(location.search)) {
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-  const _proT = setInterval(() => { if (currentUser && appData) { clearInterval(_proT); showToast('Pagamento autorizado. O Contador Pro fica ativo dentro de momentos.'); } }, 800);
+  const _proT = setInterval(() => { if (currentUser && appData && document.getElementById('login-screen')?.style.display === 'none') { clearInterval(_proT); spPeak({ titulo: 'Contador Pro ativado', texto: 'Pagamento autorizado. O leitor de código de barras e as fotografias com IA ficam disponíveis dentro de momentos.', fim: 'Bons registos. Cada refeição conta.', botao: 'Começar a usar' }); } }, 800);
   setTimeout(() => clearInterval(_proT), 120000);
 }
 
@@ -7314,17 +7369,24 @@ function finishWorkout() {
     appData.treinoHistory.filter(e => e.semana===semanaAtual).map(e => e.dayIndex).filter(d => d!==undefined)
   );
   loggedThisWeek.add(currentTrainingDay);
-  if (trainingDays.every(d => loggedThisWeek.has(d))) {
+  let seriesFeitas = 0, volume = 0;
+  grupos.forEach(g => g.rows.forEach(r => r.series.forEach(x => { if (!x.done) return; seriesFeitas++; const kg = parseFloat(String(x.kg).replace(',', '.')), rp = parseFloat(String(x.reps).replace(',', '.')); if (kg > 0 && rp > 0) volume += kg * rp; })));
+  const feitosSemana = trainingDays.filter(d => loggedThisWeek.has(d)).length;
+  const fimTxt = ['Bom trabalho. Hidrata-te e descansa bem.', 'Mais um treino feito. É assim que se constrói.', 'Feito. O teu eu de amanhã agradece.'][appData.treinoHistory.length % 3];
+  const stats = [{ n: Math.max(1, Math.round(elapsed / 60)), suf: ' min', l: 'Duração' }, { n: seriesFeitas, l: 'Séries feitas' }];
+  if (volume > 0) stats.push({ n: Math.round(volume), suf: ' kg', l: 'Volume' });
+  let peak;
+  if (trainingDays.length && trainingDays.every(d => loggedThisWeek.has(d))) {
     appData.treinoSemanaAtual = semanaAtual + 1;
     setClientData(viewingClientId, appData);
-    showToast(`Semana ${semanaAtual} completa! A começar semana ${appData.treinoSemanaAtual}`);
+    peak = { titulo: `Semana ${semanaAtual} completa`, texto: `Fizeste todos os treinos da semana. A semana ${appData.treinoSemanaAtual} começa agora.`, stats, prog: { l: 'Treinos desta semana', a: trainingDays.length, b: trainingDays.length }, fim: 'Semana fechada. Orgulha-te disto.' };
   } else {
     setClientData(viewingClientId, appData);
-    const falta = trainingDays.length - loggedThisWeek.size;
-    showToast(`Treino guardado! (${duracao}) — Faltam ${falta} treino(s) esta semana`);
+    peak = { titulo: 'Treino concluído', texto: dayLabel, stats, prog: trainingDays.length ? { l: 'Treinos desta semana', a: feitosSemana, b: trainingDays.length } : null, fim: fimTxt };
   }
   clearActiveWorkout();
   returnToRotinas();
+  spPeak(peak);
 }
 
 function returnToRotinas() {
@@ -8339,7 +8401,7 @@ function saveQuestionario() {
   setClientData(viewingClientId, appData);
   renderQuestionarioHistorico();
   renderCheckinCard();
-  showToast('Check-in submetido!');
+  spPeak({ titulo: 'Check-in enviado', texto: 'O teu coach já tem as tuas respostas' + (photos.length ? ' e as fotografias' : '') + ' para ajustar o plano desta semana.', fim: 'Obrigado. É isto que faz a diferença.' });
   document.querySelectorAll('.q-btn').forEach(b=>b.classList.remove('selected'));
   document.getElementById('q-comentarios').value='';
   window._qPhotos = [];
@@ -8965,6 +9027,70 @@ function closeSidebarOnMobile() {
 }
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── Regra peak-end: o fim de uma ação importante tem um momento alto ──
+const _spRM = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function spBurstAt(el, n = 14) {
+  if (!el || _spRM()) return;
+  const r = el.getBoundingClientRect(), b = document.createElement('span');
+  b.className = 'pk-burst'; b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + r.height / 2) + 'px';
+  const raio = Math.max(r.width, r.height) / 2;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('i');
+    d.style.setProperty('--a', (i * 360 / n + (i % 2 ? 9 : -9)) + 'deg');
+    d.style.setProperty('--d', Math.round(raio + 22 + (i % 3) * 16) + 'px');
+    d.style.animationDelay = (i % 3) * 30 + 'ms';
+    b.appendChild(d);
+  }
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1200);
+}
+function spPress(btn) {
+  if (!btn || _spRM()) return;
+  btn.classList.remove('pk-press'); void btn.offsetWidth; btn.classList.add('pk-press');
+  spBurstAt(btn, 12); setTimeout(() => btn.classList.remove('pk-press'), 800);
+}
+function spPeak(o) {
+  document.querySelectorAll('.pk').forEach(x => x.remove());
+  const w = document.createElement('div'); w.className = 'pk';
+  w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', o.titulo || '');
+  const st = (o.stats || []).filter(Boolean);
+  const pr = o.prog && o.prog.b > 0 ? o.prog : null;
+  w.innerHTML = `<div class="pk-card"><div class="pk-ring"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="f" cx="48" cy="48" r="40"/><circle class="c" cx="48" cy="48" r="40"/><path class="k" d="M31 49l11 11 23-24"/></svg></div>
+    <h3 class="pk-t">${escH(o.titulo || '')}</h3>${o.texto ? `<p class="pk-p">${escH(o.texto)}</p>` : ''}
+    ${st.length ? `<div class="pk-stats">${st.map((x, i) => `<div style="--i:${i}"><b${typeof x.n === 'number' ? ` data-n="${x.n}" data-suf="${escH(x.suf || '')}"` : ''}>${typeof x.n === 'number' ? '0' + escH(x.suf || '') : escH(String(x.v))}</b><span>${escH(x.l)}</span></div>`).join('')}</div>` : ''}
+    ${pr ? `<div class="pk-prog"><div class="pk-prog-h"><span>${escH(pr.l)}</span><b>${Math.min(pr.a, pr.b)} de ${pr.b}</b></div><div class="pk-bar"><i style="--w:${Math.min(100, Math.round(pr.a / pr.b * 100))}%"></i></div></div>` : ''}
+    ${o.fim ? `<p class="pk-fim">${escH(o.fim)}</p>` : ''}
+    <button type="button" class="pk-ok">${escH(o.botao || 'Continuar')}</button></div>`;
+  document.body.appendChild(w);
+  const rm = _spRM(), prevFocus = document.activeElement;
+  let fechado = false, auto;
+  const fechar = () => {
+    if (fechado) return; fechado = true; clearTimeout(auto); document.removeEventListener('keydown', esc);
+    w.classList.add('out'); setTimeout(() => w.remove(), 240);
+    try { prevFocus && prevFocus.focus && prevFocus.focus({ preventScroll: true }); } catch (e) {}
+    if (typeof o.onClose === 'function') o.onClose();
+  };
+  const esc = e => { if (e.key === 'Escape') fechar(); };
+  document.addEventListener('keydown', esc);
+  w.addEventListener('click', e => { if (e.target === w) fechar(); });
+  w.querySelector('.pk-ok').addEventListener('click', fechar);
+  requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('in')));
+  const conta = () => w.querySelectorAll('b[data-n]').forEach(b => {
+    const alvo = +b.dataset.n, suf = b.dataset.suf || '', t0 = performance.now(), dur = rm ? 1 : 750;
+    const passo = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(alvo * e).toLocaleString('pt-PT') + suf; if (k < 1) requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  });
+  if (rm) conta();
+  else setTimeout(() => {
+    if (fechado) return;
+    const ring = w.querySelector('.pk-ring'); ring.classList.add('beat'); spBurstAt(ring, 20);
+    try { navigator.vibrate && navigator.vibrate([14, 40, 22]); } catch (e) {}
+    conta();
+  }, 950);
+  setTimeout(() => { try { w.querySelector('.pk-ok').focus({ preventScroll: true }); } catch (e) {} }, rm ? 0 : 1500);
+  auto = setTimeout(fechar, o.tempo || 9000);
+  return fechar;
+}
 
 function showToast(msg, isError=false) {
   const t=document.getElementById('toast');

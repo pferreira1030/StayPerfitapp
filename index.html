@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612171500">
+<meta name="app-build" content="202612171730">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -2526,7 +2526,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.62)}
 .lg-v2 .lg-only svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px;color:var(--accent)}
 .lg-v2 .lg-only b{color:#fff;font-weight:600}
-.lg-v2 .lg-legal{text-align:center;margin-top:16px;font-size:12px}
+.lg-v2 .lg-legal{display:flex;justify-content:center;gap:10px;margin-top:16px;font-size:12px;color:rgba(255,255,255,.3)}
 .lg-v2 .lg-legal a{color:rgba(255,255,255,.42);text-decoration:none}
 .lg-v2 .login-error,.lg-v2 .login-ok{border-radius:16px}
 @media(min-width:700px){.lg-v2 .lg-planet{width:max(130vw,1200px)}}
@@ -2535,6 +2535,27 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 .lg-v2 #lg-remember label{text-transform:none;letter-spacing:0;font-size:13px!important}
 .lg-v2 #login-remember{border-radius:5px}
 @media(prefers-reduced-motion:reduce){.lg-v2 .lg-flare{animation:none}}
+
+/* ===== Transição do login para a app ===== */
+.lg-v2 .lg-panel,.lg-v2 .lg-legal,.lg-v2 #login-logo-text,.lg-v2 .login-sub,.lg-v2 .lg-planet{transition:opacity .4s cubic-bezier(.4,0,1,1),transform .55s cubic-bezier(.4,0,.2,1)}
+.lg-v2.lg-leave .lg-panel{opacity:0;transform:translateY(34px)}
+.lg-v2.lg-leave .lg-legal{opacity:0;transform:translateY(20px)}
+.lg-v2.lg-leave .login-sub{opacity:0;transform:translateY(-6px)}
+.lg-v2.lg-leave #login-logo-text{transform:translateY(-18px) scale(1.08);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.lg-v2.lg-leave .lg-planet{transform:translateX(-50%) translateY(-26px);transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.lg-v2.lg-leave .lg-flare{animation:none;opacity:0;transform:translateX(-50%) scale(9,26);
+  transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .9s .12s ease-out}
+.lg-v2 .lg-planet{z-index:1}.lg-v2 .lg-flare{z-index:2}
+.lg-v2 .lg-horizon::after{content:'';position:absolute;z-index:0;left:50%;top:330px;width:170vw;height:300px;border-radius:50%;pointer-events:none;
+  transform:translate(-50%,-50%) scale(.6,.2);opacity:0;
+  background:radial-gradient(closest-side,rgba(255,240,236,.95),color-mix(in srgb,var(--accent) 70%,transparent) 38%,transparent);
+  transition:opacity .3s ease-out,transform .85s cubic-bezier(.22,1,.36,1)}
+.lg-v2.lg-leave .lg-horizon::after{opacity:1;transform:translate(-50%,-50%) scale(1,1.15)}
+#login-screen.lg-v2.lg-gone{opacity:0;pointer-events:none;transition:opacity .6s cubic-bezier(.4,0,.2,1)}
+#login-screen.lg-v2.lg-gone #login-logo-text{transform:translateY(-30px) scale(1.16)}
+#app-screen.app-enter{animation:appEnter .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes appEnter{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#app-screen.app-enter{animation:none}}
 </style>
 
 </head>
@@ -2615,7 +2636,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
     </div>
     <div class="lg-only" id="lg-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span><b>Acesso só com as credenciais do teu coach.</b> Não há registo nem entrada com Google ou Apple: usa o email e a password que recebeste.</span></div>
     </div>
-    <div class="lg-legal"><a href="https://stayperfit.pt/privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></div>
+    <div class="lg-legal"><a href="https://stayperfit.pt/privacidade" target="_blank" rel="noopener">Política de privacidade</a><span aria-hidden="true">·</span><a href="https://stayperfit.pt/termos" target="_blank" rel="noopener">Termos de serviço</a></div>
   </div>
 </div>
 
@@ -4223,6 +4244,7 @@ async function doLogin() {
       }
     }
     currentUser = user;
+    await loginLeave();
     loadApp();
   } catch(e) {
     const m = String((e && e.message) || '');
@@ -4632,10 +4654,33 @@ function reloadAfterSync() {
   if (corridaPanel && corridaPanel.classList.contains('active') && !logOpen && !typingInCorrida) renderCorridaPanel();
 }
 
+// Transição do login para a app: o formulário desce, o logo sobe, a luz do horizonte expande
+// e a app aparece por baixo enquanto o login se desvanece (sem a animação de entrada longa).
+function loginLeave() {
+  const ls = document.getElementById('login-screen');
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!ls || ls.style.display === 'none' || reduce) return Promise.resolve();
+  const btn = document.getElementById('login-btn'); if (btn) btn.textContent = 'Bem-vindo';
+  ls.classList.add('lg-leave');
+  window._lgTransition = true;
+  return new Promise(r => setTimeout(r, 560));
+}
 function loadApp() {
-  if (window.introPlay) introPlay();
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('app-screen').style.display = 'flex';
+  const ls = document.getElementById('login-screen'), as = document.getElementById('app-screen');
+  if (window._lgTransition) {
+    window._lgTransition = false;
+    document.body.classList.add('intro-done');
+    ls.classList.add('lg-gone');
+    as.classList.remove('app-enter'); void as.offsetWidth; as.classList.add('app-enter');
+    setTimeout(() => {
+      ls.style.display = 'none'; ls.classList.remove('lg-leave', 'lg-gone'); as.classList.remove('app-enter');
+      const b = document.getElementById('login-btn'); if (b) { b.disabled = false; b.textContent = 'Entrar'; }
+    }, 650);
+  } else {
+    if (window.introPlay) introPlay();
+    ls.style.display = 'none';
+  }
+  as.style.display = 'flex';
   document.body.classList.add('app-open');
   applyBrand();
   buildMobileNav();

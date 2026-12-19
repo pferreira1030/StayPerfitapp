@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612192355">
+<meta name="app-build" content="202612200010">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -71,7 +71,7 @@ window._sbUpdatePassword = (password) => sb.auth.updateUser({ password }).then(u
 function makeSnap(db) {
   const cd = {}; Object.keys(db.clientsData || {}).forEach(id => { cd[id] = J(db.clientsData[id]); });
   const rec = {}; (db.receitas || []).forEach(r => { rec[String(r.id)] = J(r); });
-  return { cd, rec, set: { brand: J(db.brand), exercicios: J(db.exercicios), alimentos: J(db.alimentos) } };
+  return { cd, rec, set: { brand: J(db.brand), exercicios: J(db.exercicios), alimentos: J(db.alimentos), ebooks: J(db.ebooks) } };
 }
 window._sbLoadDB = async () => {
   const [profiles, cds, settings, receitas] = await Promise.all([
@@ -138,7 +138,7 @@ window._sbSaveDB = async (db) => {
     }
   }
   if (isAdmin) {
-    for (const key of ['brand', 'exercicios', 'alimentos']) {
+    for (const key of ['brand', 'exercicios', 'alimentos', 'ebooks']) {
       if (db[key] === undefined) continue;
       const s = J(db[key]);
       if (snap.set[key] !== s) jobs.push(sb.from('app_settings').upsert({ key, value: db[key] }, { onConflict: 'key' }).then(unwrap).then(() => { snap.set[key] = s; }));
@@ -1908,6 +1908,95 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .lcs-pr .gi{width:18px;height:18px}
 .lcs-n{margin:8px 0 0}
 
+/* ── Barra inferior: bolha ── */
+.mn-bubble{display:none}
+@media(max-width:900px){
+  body.app-open .mobile-nav-track{position:relative}
+  body.app-open .mn-bubble{display:block;position:absolute;left:0;top:0;bottom:0;border-radius:999px;pointer-events:none;z-index:0;opacity:0;transform-origin:50% 50%;
+    background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:opacity .2s}
+  body.pt-look.app-open .mn-bubble{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent) 14%,transparent));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent),0 0 18px -4px color-mix(in srgb,var(--accent) 60%,transparent)}
+  body.app-open .mobile-nav-item{position:relative;z-index:1}
+  body.mn-has-b.app-open .mobile-nav-item.active{background:transparent!important;box-shadow:none!important}
+}
+/* ── Datas: não sair do cartão (iOS) ── */
+input[type=date]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.form-row>div{min-width:0}
+/* ── Perfil ── */
+#panel-perfil{max-width:720px}
+.pf-cover{position:relative;height:118px;border-radius:24px;overflow:hidden;display:flex;align-items:flex-start;justify-content:space-between;padding:14px 16px;
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 75%,#000) 0%,transparent 55%),radial-gradient(90% 120% at 100% 100%,color-mix(in srgb,var(--accent) 45%,#000) 0%,transparent 60%),#0d0d0d;border:1px solid var(--border)}
+.pf-cover::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px);pointer-events:none}
+.pf-brand{position:relative;z-index:1;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.pf-on{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pf-on i{width:7px;height:7px;border-radius:50%;background:#2fd36b;box-shadow:0 0 8px #2fd36b}
+.pf-id{display:flex;align-items:flex-end;gap:14px;margin:-44px 0 0 16px;position:relative;z-index:1}
+.pf-av{width:92px;height:92px;flex:0 0 auto;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,var(--accent),#ff7a59,var(--accent));box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.pf-av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--surface);border:3px solid var(--bg,#0a0a0a);box-sizing:border-box;font-size:30px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.pf-nm{min-width:0;padding-bottom:6px}
+.pf-nm b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-nm small{font-size:13px;color:var(--muted)}
+.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 14px;border:1px solid var(--border);border-radius:20px;background:var(--surface)}
+.pf-stats>div{text-align:center;padding:14px 6px}
+.pf-stats>div+div{border-left:1px solid var(--border)}
+.pf-stats b{display:block;font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.pf-stats b em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+.pf-stats b.neg{color:#2fd36b} .pf-stats b.pos{color:var(--text)}
+.pf-stats small{font-size:11.5px;color:var(--muted)}
+.pf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pf-chips span{display:inline-flex;align-items:baseline;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);font-size:13px;font-weight:600;color:var(--text)}
+.pf-chips small{font-size:11px;color:var(--muted);font-weight:600}
+.pf-chips span.warn{border-color:color-mix(in srgb,var(--accent) 50%,var(--border));color:var(--accent)}
+.pf-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);margin-bottom:16px}
+.pf-tab{display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;padding:13px 0;color:var(--muted);font:700 13px inherit;font-family:inherit;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color .2s}
+.pf-tab .gi{width:18px;height:18px}
+.pf-tab.active{color:var(--text)}
+.pf-tab em{font-style:normal;font-size:11px;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--accent);color:#fff;padding:0 5px;box-sizing:border-box}
+.pf-tab em:empty{display:none}
+.pf-tabs-ind{position:absolute;left:0;bottom:-1px;height:2px;background:var(--text);border-radius:2px;transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s}
+.pf-sec{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
+.pf-g{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:4px 16px!important;margin-bottom:16px}
+.pf-t{padding:12px 0;border-bottom:1px solid var(--border);min-width:0}
+.pf-t:nth-child(odd):not(.full){padding-right:10px}
+.pf-t.full{grid-column:1/-1}
+.pf-g .pf-t:last-child,.pf-g .pf-t:nth-last-child(2):not(.full):nth-child(odd){border-bottom:0}
+.pf-t small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.pf-t b{font-size:15px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.pf-macs{display:grid;gap:12px;margin-bottom:16px}
+.pf-macs small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.pf-mac{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--text)}
+.pf-mac i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.pf-mac i.p{background:var(--macro-p)} .pf-mac i.c{background:var(--macro-c)} .pf-mac i.g{background:var(--macro-g)}
+.pf-mac b{margin-left:auto;font-size:14px}
+.pf-lock{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.5;padding:4px 2px 16px}
+.pf-lock .gi{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
+.pf-logout{width:100%;margin-top:16px;color:var(--danger)!important;border-color:rgba(255,71,87,.3)!important}
+.eb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}
+.eb{display:flex;flex-direction:column;gap:8px;min-width:0}
+.eb-capa{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:14px;text-decoration:none;color:#fff;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--eb) 100%,#fff 8%) 0%,color-mix(in srgb,var(--eb) 70%,#000) 100%);box-shadow:0 14px 30px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.08)}
+.eb-capa::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.08),transparent)}
+.eb-capa small{position:absolute;top:14px;left:18px;font-size:9.5px;font-weight:800;letter-spacing:.22em;opacity:.8}
+.eb-capa b{font-size:16px;font-weight:800;line-height:1.15;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding-left:4px}
+.eb-capa span{font-size:10.5px;opacity:.75;padding-left:4px}
+.eb-capa:active{transform:scale(.98)}
+.eb-t b{display:block;font-size:13.5px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eb-t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:var(--muted);line-height:1.4}
+.eb-a{display:flex;gap:6px}
+.eb-ab{flex:1;text-align:center;border-radius:12px;padding:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:700;text-decoration:none}
+.eb-x{width:36px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.eb-x .gi{width:16px;height:16px}
+.eb-add{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--border);background:transparent;color:var(--text);border-radius:16px;padding:14px;font:700 14px inherit;font-family:inherit;cursor:pointer;margin-bottom:16px}
+.eb-add .gi{width:18px;height:18px}
+.eb-vazio{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 20px;color:var(--muted);font-size:13px}
+.eb-vazio .gi{width:34px;height:34px;margin-bottom:6px}
+.eb-vazio b{font-size:16px;color:var(--text)}
+.eb-cores{display:flex;gap:10px;margin-bottom:16px}
+.eb-cores button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;background:var(--eb);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.eb-cores button.on{border-color:var(--text)}
+@media (prefers-reduced-motion:reduce){.pf-tabs-ind{transition:none}}
+
 /* ── Folha inferior de registo rápido ── */
 .hs{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s;display:flex;align-items:flex-end;justify-content:center}
 .hs.in{opacity:1}
@@ -2914,6 +3003,9 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
         <button class="nav-item" onclick="showPanel('receitas',this)">
           <span class="icon"></span> Receitas
         </button>
+        <button class="nav-item" onclick="showPanel('ebooks',this)">
+          <span class="icon"></span> E-books
+        </button>
         <button class="nav-item" onclick="showPanel('admin-exercicios',this)">
           <span class="icon"></span> Base Exercícios
         </button>
@@ -3320,7 +3412,15 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 
       <!-- ===== PERFIL ===== -->
       <div class="panel" id="panel-perfil">
-        <div class="section-title">Dados Pessoais</div>
+        <div id="pf-hero"></div>
+        <div class="pf-tabs" role="tablist">
+          <button type="button" class="pf-tab active" id="pf-tb-dados" role="tab" onclick="pfTab('dados')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>Perfil</span></button>
+          <button type="button" class="pf-tab" id="pf-tb-ebooks" role="tab" onclick="pfTab('ebooks')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>E-books</span><em id="pf-eb-n"></em></button>
+          <i class="pf-tabs-ind" aria-hidden="true"></i>
+        </div>
+        <div id="pf-tab-ebooks" style="display:none"></div>
+        <div id="pf-tab-dados">
+        <div id="pf-info"></div>
         <div id="perfil-client-notice" style="display:none;background:rgba(123,94,167,.12);border:1px solid rgba(123,94,167,.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent2);"><i class=i-lock></i> Os teus dados pessoais são geridos pelo teu personal trainer. Contacta-o para qualquer alteração.</div>
         <div class="card" id="perfil-form-card">
           <div id="perfil-admin-badge" class="perfil-admin-badge admin-only" style="display:none;">Modo Admin — Edição Completa</div>
@@ -3410,6 +3510,15 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
           </div>
           <button class="btn btn-accent" onclick="changeMyPassword()">Guardar nova password</button>
         </div>
+        <button class="btn btn-ghost pf-logout" onclick="doLogout()">Terminar Sessão</button>
+        </div><!-- /pf-tab-dados -->
+      </div>
+
+      <!-- ===== E-BOOKS (gestão, só o dono) ===== -->
+      <div class="panel" id="panel-ebooks">
+        <div class="section-title">E-books</div>
+        <div class="hs-nota" style="margin-bottom:16px">Os e-books que publicares aparecem no perfil de todos os alunos, no separador E-books.</div>
+        <div id="eb-admin"></div>
       </div>
 
       <!-- ===== DIÁRIO ===== -->
@@ -8992,14 +9101,14 @@ function navIcon(name) {
 const PANEL_ICONS = {
   'negocio':'wallet','admin':'users','admin-pts':'team','admin-overview':'chart','mensagens':'chat','admin-perms':'lock','admin-brand':'palette','admin-exercicios':'list',
   'dashboard':'home','diario':'calendar','treino':'dumbbell','plano-alimentar':'food',
-  'alimentos':'search','conversora':'swap','receitas':'book','lista-compras':'cart',
+  'alimentos':'search','conversora':'swap','receitas':'book','ebooks':'book','lista-compras':'cart',
   'questionario':'check','progresso':'trend','perfil':'user','corrida':'run',
   'cd-dashboard':'home','cd-anamnese':'list','cd-progresso':'trend','cd-questionario':'check','cd-diario':'calendar','cd-corrida':'run'
 };
 const OWNER_EMAIL = 'pferreira1030@gmail.com';
 const isOwner = () => !!currentUser && currentUser.role === 'admin' && String(currentUser.email || '').toLowerCase() === OWNER_EMAIL;
-const OWNER_ONLY_PANELS = ['negocio','admin-pts','admin-perms','admin-brand','admin-exercicios','alimentos','receitas'];
-const ADMIN_ONLY_PANELS = ['negocio','admin-pts','admin','admin-overview','mensagens','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
+const OWNER_ONLY_PANELS = ['ebooks','negocio','admin-pts','admin-perms','admin-brand','admin-exercicios','alimentos','receitas'];
+const ADMIN_ONLY_PANELS = ['ebooks','negocio','admin-pts','admin','admin-overview','mensagens','admin-perms','admin-brand','admin-exercicios','client-detail','alimentos'];
 let _mobileTabs = [], _moreItems = [];
 
 // Barra inferior fixa com 5 separadores (sem scroll horizontal — evita o gesto
@@ -9019,7 +9128,7 @@ function buildMobileNav() {
       {id:'cd-dashboard', label:'Resumo aluno'}, {id:'cd-progresso', label:'Progresso'}, {id:'cd-questionario', label:'Check-ins'}, {id:'cd-anamnese', label:'Anamnese'}, {id:'cd-diario', label:'Diário'},
       ...(anyClientCorridaEnabled() ? [{id:'corrida', label:'Corrida'}] : []),
       {id:'plano-alimentar', label:'Nutrição'},
-      ...(isOwner() ? [{id:'negocio', label:'Negócio'}, {id:'admin-pts', label:'PTs'}, {id:'admin-exercicios', label:'Exercícios'}, {id:'alimentos', label:'Alimentos'}, {id:'receitas', label:'Receitas'}, {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'}] : []),
+      ...(isOwner() ? [{id:'negocio', label:'Negócio'}, {id:'admin-pts', label:'PTs'}, {id:'admin-exercicios', label:'Exercícios'}, {id:'alimentos', label:'Alimentos'}, {id:'receitas', label:'Receitas'}, {id:'ebooks', label:'E-books'}, {id:'admin-perms', label:'Permissões'}, {id:'admin-brand', label:'Personalizar'}] : []),
     ];
   } else {
     _mobileTabs = [
@@ -9039,7 +9148,8 @@ function buildMobileNav() {
       <span class="mn-icon">${navIcon(t.icon)}</span><span class="mn-label">${t.label}</span>
     </button>`).join('') + `<button class="mobile-nav-item" id="mn-more" aria-label="Mais" onclick="openMoreSheet()">
       <span class="mn-icon">${navIcon('more')}</span><span class="mn-label">Mais</span>
-    </button>`;
+    </button><span class="mn-bubble" id="mn-bubble" aria-hidden="true"></span>`;
+  _mnB = null;
 
   const grid = document.getElementById('more-sheet-grid');
   if (grid) grid.innerHTML = _moreItems.map(it => `<button class="sheet-item" id="ms-${it.id}" onclick="closeMoreSheet();${it.id.startsWith('cd-') ? `mgrGo('${it.id}')` : `showPanel('${it.id}', document.querySelector('.nav-item[onclick*=&quot;\\'${it.id}\\'&quot;]'))`}">
@@ -9065,6 +9175,7 @@ function closeMoreSheet() {
 
 function syncMobileNav(panelId) {
   document.querySelectorAll('.mobile-nav-item, .sheet-item').forEach(b => b.classList.remove('active'));
+  setTimeout(mnBolha, 0);
   const active = document.getElementById(`mn-${panelId}`);
   if (active) active.classList.add('active');
   else if (_moreItems.some(i => i.id === panelId)) {
@@ -9187,7 +9298,7 @@ function showPanel(panelId, navEl) {
     'conversora':'Conversora de Alimentos',
     'receitas':'Receitas',
     'lista-compras':'Lista de Compras',
-    'questionario':'Questionário','progresso':'Progresso','perfil':'Dados Pessoais'
+    'questionario':'Questionário','progresso':'Progresso','perfil':'Perfil','ebooks':'E-books'
   };
   setText('page-title', titles[panelId]||panelId);
   calBtnSync(panelId);
@@ -9217,7 +9328,8 @@ function showPanel(panelId, navEl) {
       initTreinoPanel();
     }
   }
-  if (panelId==='perfil') applyClientPermissions();
+  if (panelId==='ebooks') renderEbooks();
+  if (panelId==='perfil') { applyClientPermissions(); try { renderPerfilPro(); } catch (e) { console.warn(e); } }
   syncMobileNav(panelId);
   closeSidebarOnMobile();
   updateWorkoutIndicator();
@@ -9641,6 +9753,116 @@ function lcMarcar(btn) {
   if (i < 0 && d.itens.every(x => a.includes(x.k))) { const el = document.querySelector('.lcs-prog'); if (el) spBurstAt(el, 14); }
 }
 function lcImprimir() { try { generateShoppingList(); printShoppingList(); } catch (e) { showToast('Não foi possível imprimir.', true); } }
+
+// ── Barra inferior: bolha que desliza entre separadores ──
+let _mnB = null;
+function mnBolha(semAnim) {
+  const tr = document.getElementById('mobile-nav-track'), b = document.getElementById('mn-bubble');
+  if (!tr || !b) return;
+  const a = tr.querySelector('.mobile-nav-item.active');
+  if (!a || !a.offsetWidth) { b.style.opacity = '0'; _mnB = null; document.body.classList.remove('mn-has-b'); return; }
+  const x = a.offsetLeft, w = a.offsetWidth, novo = { x, w };
+  document.body.classList.add('mn-has-b');
+  b.style.width = w + 'px'; b.style.opacity = '1';
+  const fim = `translateX(${x}px)`;
+  const reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!_mnB || semAnim || reduz || !b.animate || _mnB.x === x) { b.style.transform = fim; _mnB = novo; return; }
+  const de = _mnB.x, dist = Math.abs(x - de), meio = (de + x) / 2;
+  const est = 1 + Math.min(.55, dist / w * .22);
+  b.getAnimations().forEach(an => an.cancel());
+  b.animate([
+    { transform: `translateX(${de}px) scale(1,1)` },
+    { transform: `translateX(${meio}px) scale(${est},${(1 / Math.sqrt(est)).toFixed(3)})`, offset: .45 },
+    { transform: `translateX(${x + (x > de ? 4 : -4)}px) scale(.94,1.05)`, offset: .78 },
+    { transform: fim + ' scale(1,1)' }
+  ], { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  b.style.transform = fim; _mnB = novo;
+  a.animate && a.querySelector('.mn-icon')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)', offset: .4 }, { transform: 'scale(1.12)', offset: .75 }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
+}
+window.addEventListener('resize', () => mnBolha(true));
+
+// ── Perfil com ar de rede social: cabeçalho, números e separadores ──
+function _pfIni(n) { return String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?'; }
+function _pfData(iso) { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, ''); }
+function _pfIdade(iso) { if (!iso) return 0; const d = new Date(iso + 'T12:00:00'), h = new Date(); if (isNaN(d)) return 0; let a = h.getFullYear() - d.getFullYear(); if (h.getMonth() < d.getMonth() || (h.getMonth() === d.getMonth() && h.getDate() < d.getDate())) a--; return a > 0 && a < 120 ? a : 0; }
+function _pfPesoAtual() { const e = (appData.diario || []).filter(x => x && _num(x.peso)).sort((a, b) => String(b.data).localeCompare(String(a.data)))[0]; return e ? _num(e.peso) : 0; }
+function renderPerfilPro() {
+  if (!appData) return;
+  const pf = appData.perfil || {}, nome = pf.nome || (currentUser && currentUser.name) || 'Aluno';
+  const p0 = _num(pf.peso), pa = _pfPesoAtual() || p0, dv = p0 && pa ? Math.round((pa - p0) * 10) / 10 : null;
+  const sem = appData.treinoSemanaAtual || 1, brand = (getDBSync().brand || {}).name || 'StayPerfit';
+  const ren = pf.renovacao ? Math.ceil((new Date(pf.renovacao + 'T12:00:00') - new Date()) / 864e5) : null;
+  const chips = [pf.fase && ['Fase', pf.fase], pf.divisao && ['Divisão', pf.divisao]].filter(Boolean);
+  const hero = document.getElementById('pf-hero');
+  if (hero) hero.innerHTML = `<div class="pf-cover"><span class="pf-brand">${escH(brand)}</span>${pf.pagamento === 'em_falta' ? '' : '<span class="pf-on"><i></i>Plano ativo</span>'}</div>
+    <div class="pf-id"><div class="pf-av"><span>${escH(_pfIni(nome))}</span></div>
+      <div class="pf-nm"><b>${escH(nome)}</b><small>${escH([pf.objetivo, _pfIdade(pf.nasc) ? _pfIdade(pf.nasc) + ' anos' : ''].filter(Boolean).join(' · ') || 'Aluno')}</small></div></div>
+    <div class="pf-stats"><div><b>${sem}</b><small>Semana</small></div><div><b>${pa ? _fmtN(pa) : '—'}<em>${pa ? 'kg' : ''}</em></b><small>Peso atual</small></div><div><b class="${dv && dv < 0 ? 'neg' : dv > 0 ? 'pos' : ''}">${dv === null ? '—' : (dv > 0 ? '+' : '') + _fmtN(dv)}<em>${dv === null ? '' : 'kg'}</em></b><small>Desde o início</small></div></div>
+    ${chips.length || ren !== null ? `<div class="pf-chips">${chips.map(c => `<span><small>${c[0]}</small>${escH(c[1])}</span>`).join('')}${ren !== null && !isNaN(ren) ? `<span class="${ren <= 14 ? 'warn' : ''}"><small>Renovação</small>${ren < 0 ? 'Expirou' : ren === 0 ? 'Hoje' : 'em ' + ren + ' dias'}</span>` : ''}</div>` : ''}`;
+  const isCli = currentUser && currentUser.role === 'client';
+  const card = document.getElementById('perfil-form-card'), notice = document.getElementById('perfil-client-notice');
+  if (card) card.style.display = isCli ? 'none' : '';
+  if (notice) notice.style.display = 'none';
+  document.querySelector('#panel-perfil .pf-logout').style.display = isCli ? '' : 'none';
+  const info = document.getElementById('pf-info');
+  if (info) info.innerHTML = isCli ? pfInfoHTML(pf) : '';
+  const n = (getDBSync().ebooks || []).length, ne = document.getElementById('pf-eb-n'); if (ne) ne.textContent = n ? n : '';
+  if (_pfAba === 'ebooks') renderEbooks();
+  requestAnimationFrame(pfInd);
+}
+function pfInfoHTML(pf) {
+  const t = (l, vv, full) => `<div class="pf-t${full ? ' full' : ''}"><small>${l}</small><b>${vv ? escH(String(vv)) : '—'}</b></div>`;
+  const mac = (pr, h, g, k) => (pr || h || g) ? `<div class="pf-mac"><span><i class="p"></i>${Math.round(_num(pr))}g</span><span><i class="c"></i>${Math.round(_num(h))}g</span><span><i class="g"></i>${Math.round(_num(g))}g</span><b>${k ? Math.round(_num(k)).toLocaleString('pt-PT') + ' kcal' : ''}</b></div>` : '<div class="pf-mac"><span>Por definir pelo teu coach</span></div>';
+  return `<div class="pf-sec">Sobre mim</div><div class="card pf-g">${t('Data de nascimento', _pfData(pf.nasc))}${t('Altura', pf.altura ? pf.altura + ' cm' : '')}${t('Peso inicial', pf.peso ? _fmtN(_num(pf.peso)) + ' kg' : '')}${t('Massa gorda', pf.mg ? _fmtN(_num(pf.mg)) + ' %' : '')}${t('Renovação', _pfData(pf.renovacao))}${t('Objetivo', pf.objetivo)}</div>
+    <div class="pf-sec">Metas diárias</div><div class="card pf-g">${t('Água', pf.agua ? _fmtN(_num(pf.agua)) + ' L' : '')}${t('Passos', pf.passos ? Math.round(_num(pf.passos)).toLocaleString('pt-PT') : '')}${t('Cárdio', pf.cardio, 1)}</div>
+    <div class="pf-sec">Macros</div><div class="card pf-macs"><div><small>Dia de treino</small>${mac(pf.prot, pf.carb, pf.gord, pf.calorias)}</div><div><small>Dia de descanso</small>${mac(pf.protDesc, pf.carbDesc, pf.gordDesc, pf.caloriasDescanso)}</div></div>
+    <div class="pf-lock">${_gi('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}<span>Estes dados são definidos pelo teu coach. Para alterar alguma coisa, fala com ele nas mensagens.</span></div>`;
+}
+let _pfAba = 'dados';
+function pfTab(t) {
+  _pfAba = t;
+  ['dados', 'ebooks'].forEach(x => { const el = document.getElementById('pf-tab-' + x), b = document.getElementById('pf-tb-' + x); if (el) el.style.display = x === t ? '' : 'none'; if (b) { b.classList.toggle('active', x === t); b.setAttribute('aria-selected', x === t); } });
+  if (t === 'ebooks') renderEbooks();
+  pfInd();
+}
+function pfInd() { const a = document.querySelector('.pf-tab.active'), i = document.querySelector('.pf-tabs-ind'); if (a && i) { i.style.width = a.offsetWidth + 'px'; i.style.transform = `translateX(${a.offsetLeft}px)`; } }
+window.addEventListener('resize', pfInd);
+const EB_CORES = ['#da0002', '#111111', '#1f4d3a', '#1d3a66', '#6b3fa0', '#b8761f'];
+function renderEbooks() { ['pf-tab-ebooks', 'eb-admin'].forEach(id => { const el = document.getElementById(id); if (el) _ebRender(el); }); }
+function _ebRender(el) {
+  const lst = getDBSync().ebooks || [], dono = typeof isOwner === 'function' && isOwner();
+  const add = dono ? `<button type="button" class="eb-add" onclick="ebAbrir()">${_gi('<path d="M12 5v14M5 12h14"/>')}<span>Adicionar e-book</span></button>` : '';
+  if (!lst.length) { el.innerHTML = `<div class="eb-vazio">${_gi('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>')}<b>Ainda sem e-books</b><span>${dono ? 'Adiciona o primeiro e-book para os teus alunos.' : 'Os e-books do teu coach vão aparecer aqui.'}</span></div>${add}`; return; }
+  el.innerHTML = `<div class="eb-g">${lst.map((e, i) => `<div class="eb">
+      <a class="eb-capa" href="${escH(e.url)}" target="_blank" rel="noopener" style="--eb:${escH(e.cor || EB_CORES[0])}"><small>E-BOOK</small><b>${escH(e.titulo)}</b><span>${escH((getDBSync().brand || {}).name || 'StayPerfit')}</span></a>
+      <div class="eb-t"><b>${escH(e.titulo)}</b>${e.desc ? `<small>${escH(e.desc)}</small>` : ''}</div>
+      <div class="eb-a"><a class="eb-ab" href="${escH(e.url)}" target="_blank" rel="noopener">Abrir</a>${dono ? `<button type="button" class="eb-x" onclick="ebRemover(${i})" aria-label="Remover e-book">${_gi('<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>')}</button>` : ''}</div></div>`).join('')}</div>${add}`;
+}
+let _eb = null;
+function ebAbrir() {
+  _eb = { cor: EB_CORES[0] };
+  hsAbrir(`<div class="hs-t">Novo e-book</div>
+    <label class="hs-lab">Título</label><input class="hs-in" id="eb-ti" maxlength="70" placeholder="ex: Guia de nutrição para iniciantes">
+    <label class="hs-lab">Descrição curta (opcional)</label><input class="hs-in" id="eb-de" maxlength="120" placeholder="ex: 30 receitas rápidas e com muita proteína">
+    <label class="hs-lab">Link do ficheiro</label><input class="hs-in" id="eb-ur" type="url" inputmode="url" placeholder="https://…">
+    <div class="hs-nota">Cola o link do PDF (Google Drive, Dropbox, Canva ou outro). Confirma que o link está partilhado para quem o tiver.</div>
+    <label class="hs-lab">Cor da capa</label><div class="eb-cores">${EB_CORES.map(c => `<button type="button" style="--eb:${c}" class="${c === _eb.cor ? 'on' : ''}" onclick="_eb.cor='${c}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))" aria-label="Cor"></button>`).join('')}</div>
+    <button type="button" class="hs-ok" onclick="ebGuardar()">Publicar para os alunos</button>`);
+}
+function ebGuardar() {
+  const ti = (document.getElementById('eb-ti').value || '').trim(), de = (document.getElementById('eb-de').value || '').trim();
+  let ur = (document.getElementById('eb-ur').value || '').trim();
+  if (!ti) { showToast('Escreve o título do e-book.', true); return; }
+  if (ur && !/^https?:\/\//i.test(ur)) ur = 'https://' + ur;
+  try { const u = new URL(ur); if (!/^https?:$/.test(u.protocol)) throw 0; } catch (e) { showToast('Cola um link válido.', true); return; }
+  const db = getDBSync(); db.ebooks = [{ id: Date.now(), titulo: ti, desc: de, url: ur, cor: _eb.cor }, ...(db.ebooks || [])];
+  saveDB(db); hsFechar(); renderEbooks(); showToast('E-book publicado.');
+}
+function ebRemover(i) {
+  const db = getDBSync(), e = (db.ebooks || [])[i]; if (!e) return;
+  if (!confirm('Remover o e-book "' + e.titulo + '"?')) return;
+  db.ebooks = db.ebooks.filter((_, j) => j !== i); saveDB(db); renderEbooks();
+}
 
 function showToast(msg, isError=false) {
   const t=document.getElementById('toast');

@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200010">
+<meta name="app-build" content="202612200030">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -1912,12 +1912,16 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .mn-bubble{display:none}
 @media(max-width:900px){
   body.app-open .mobile-nav-track{position:relative}
-  body.app-open .mn-bubble{display:block;position:absolute;left:0;top:0;bottom:0;border-radius:999px;pointer-events:none;z-index:0;opacity:0;transform-origin:50% 50%;
-    background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:opacity .2s}
+  body.app-open .mn-bubble{display:block;position:absolute;left:0;top:0;bottom:0;border-radius:999px;pointer-events:none;z-index:0;opacity:0;transform-origin:50% 50%;will-change:transform;
+    background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:opacity .2s,filter .3s,background .3s,box-shadow .3s}
+  body.app-open .mn-bubble.mv{filter:brightness(1.25) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.18),0 8px 22px -6px rgba(0,0,0,.6)!important}
+  body.app-open .mn-bubble.arr{transition:opacity .2s,filter .3s}
+  body.app-open .mobile-nav-item.mn-sob{color:var(--text)!important}
+  body.app-open .mobile-nav-item.active .mn-icon{transition:transform .3s}
   body.pt-look.app-open .mn-bubble{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent) 14%,transparent));
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent),0 0 18px -4px color-mix(in srgb,var(--accent) 60%,transparent)}
   body.app-open .mobile-nav-item{position:relative;z-index:1}
-  body.mn-has-b.app-open .mobile-nav-item.active{background:transparent!important;box-shadow:none!important}
+  html body.mn-has-b.app-open .mobile-nav-item.active,html body.mn-has-b.pt-look.app-open .mobile-nav-item.active{background:transparent!important;box-shadow:none!important}
 }
 /* ── Datas: não sair do cartão (iOS) ── */
 input[type=date]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
@@ -9767,18 +9771,51 @@ function mnBolha(semAnim) {
   const fim = `translateX(${x}px)`;
   const reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!_mnB || semAnim || reduz || !b.animate || _mnB.x === x) { b.style.transform = fim; _mnB = novo; return; }
-  const de = _mnB.x, dist = Math.abs(x - de), meio = (de + x) / 2;
-  const est = 1 + Math.min(.55, dist / w * .22);
+  const de = _mnB.x, L = t => `translateX(${(de + (x - de) * t).toFixed(1)}px)`;
   b.getAnimations().forEach(an => an.cancel());
+  b.classList.add('mv'); clearTimeout(b._mv); b._mv = setTimeout(() => b.classList.remove('mv'), 380);
   b.animate([
-    { transform: `translateX(${de}px) scale(1,1)` },
-    { transform: `translateX(${meio}px) scale(${est},${(1 / Math.sqrt(est)).toFixed(3)})`, offset: .45 },
-    { transform: `translateX(${x + (x > de ? 4 : -4)}px) scale(.94,1.05)`, offset: .78 },
-    { transform: fim + ' scale(1,1)' }
-  ], { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    { transform: L(0) + ' scale(1)' },
+    { transform: L(.3) + ' scale(1.12,1.06)', offset: .3 },
+    { transform: L(.85) + ' scale(1.05,1.03)', offset: .7 },
+    { transform: fim + ' scale(1)' }
+  ], { duration: 460, easing: 'cubic-bezier(.25,.8,.25,1)' });
   b.style.transform = fim; _mnB = novo;
-  a.animate && a.querySelector('.mn-icon')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)', offset: .4 }, { transform: 'scale(1.12)', offset: .75 }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
 }
+// Arrastar o dedo pela barra (como no Instagram): a bolha segue o dedo e escolhe ao largar
+(function () {
+  let st = null, bloq = false;
+  const itens = tr => [...tr.querySelectorAll('.mobile-nav-item')];
+  const perto = (tr, cx) => { let m = null, d = 1e9; itens(tr).forEach(it => { const c = it.offsetLeft + it.offsetWidth / 2, dd = Math.abs(c - cx); if (dd < d) { d = dd; m = it; } }); return m; };
+  document.addEventListener('pointerdown', e => {
+    const tr = e.target.closest && e.target.closest('#mobile-nav-track'); const b = document.getElementById('mn-bubble');
+    if (!tr || !b || !_mnB) return;
+    st = { tr, b, x0: e.clientX, ox: tr.getBoundingClientRect().left, arr: false, id: e.pointerId };
+  }, { passive: true });
+  document.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    if (!st.arr && Math.abs(e.clientX - st.x0) < 8) return;
+    const { tr, b } = st;
+    if (!st.arr) { st.arr = true; b.getAnimations().forEach(a => a.cancel()); b.classList.add('mv', 'arr'); }
+    const w = _mnB.w, max = tr.scrollWidth - w, x = Math.max(0, Math.min(max, e.clientX - st.ox - w / 2));
+    b.style.transform = `translateX(${x}px) scale(1.12,1.06)`;
+    const pt = perto(tr, x + w / 2); itens(tr).forEach(it => it.classList.toggle('mn-sob', it === pt));
+  }, { passive: true });
+  const fim = e => {
+    if (!st || (e && e.pointerId !== st.id)) return;
+    const s0 = st; st = null;
+    if (!s0.arr) return;
+    bloq = true; setTimeout(() => { bloq = false; }, 350);
+    const { tr, b } = s0; itens(tr).forEach(it => it.classList.remove('mn-sob')); b.classList.remove('arr');
+    const m = /translateX\(([-\d.]+)px/.exec(b.style.transform), cx = (m ? +m[1] : 0) + _mnB.w / 2, alvo = perto(tr, cx);
+    _mnB.x = m ? +m[1] : _mnB.x;
+    if (alvo && !alvo.classList.contains('active')) { alvo.onclick && alvo.onclick.call(alvo); }
+    else mnBolha();
+    setTimeout(() => b.classList.remove('mv'), 380);
+  };
+  document.addEventListener('pointerup', fim); document.addEventListener('pointercancel', fim);
+  document.addEventListener('click', e => { if (bloq && e.target.closest && e.target.closest('#mobile-nav-track')) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 window.addEventListener('resize', () => mnBolha(true));
 
 // ── Perfil com ar de rede social: cabeçalho, números e separadores ──

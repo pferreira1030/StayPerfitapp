@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612192100">
+<meta name="app-build" content="202612192130">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -3139,7 +3139,6 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
             <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('passos')"><i class=i-edit></i> Editar</button>
           </div>
         </div>
-        <div id="dash-musc"></div>
         <div class="grid-2 mb-16">
           <div class="card">
             <div class="card-header"><div class="card-title">Macros de hoje</div><div class="macro-today" id="macro-today"></div></div>
@@ -3157,6 +3156,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
             <div class="week-grid" id="week-grid"></div>
           </div>
         </div>
+        <div id="dash-musc"></div>
         <div class="grid-3 mb-16">
           <div class="card"><div class="card-header"><div class="card-title">Cardio</div></div><div style="font-size:20px;font-weight:600;" id="dash-cardio">—</div><div class="text-muted mt-8" style="font-size:12px;">Prescrição semanal</div></div>
           <div class="card"><div class="card-header"><div class="card-title">Água Diária</div></div><div style="font-size:20px;font-weight:600;" id="dash-agua">—</div><div class="progress-wrap mt-8"><div class="progress-bar"><div class="progress-fill fill-purple" style="width:60%"></div></div></div></div>
@@ -6366,8 +6366,7 @@ function renderDashMusc() {
   const esc = Math.max(24, ...lista.map(x => x[1]));
   const pct = v => (v / esc * 100).toFixed(1) + '%';
   el.innerHTML = `<div class="card dm-card"><div class="dm-head"><div class="card-title">Séries semanais por músculo</div><div class="dm-tot"><b>${r.total}</b> séries na semana</div></div>
-    <div class="dm-list">${lista.map(([m, v], i) => `<div class="dm-row${v < 10 ? ' baixo' : ''}" style="--i:${i}"><div class="dm-n">${m}</div><div class="dm-bar"><div class="dm-zone" style="left:${pct(10)};width:calc(${pct(20)} - ${pct(10)})"></div><div class="dm-fill" style="width:${pct(v)}"></div></div><div class="dm-v">${v} <span>${v === 1 ? 'série' : 'séries'}</span></div></div>`).join('')}</div>
-    <div class="dm-leg"><span><i class="z"></i>Zona de referência: 10 a 20 séries</span><span><i class="b"></i>Abaixo de 10</span></div>
+    <div class="dm-list">${lista.map(([m, v], i) => `<div class="dm-row" style="--i:${i}"><div class="dm-n">${m}</div><div class="dm-bar"><div class="dm-fill" style="width:${pct(v)}"></div></div><div class="dm-v">${v} <span>${v === 1 ? 'série' : 'séries'}</span></div></div>`).join('')}</div>
     ${r.semMusc.length ? `<div class="dm-out">Sem músculo identificado: ${r.semMusc.slice(0, 4).map(escH).join(', ')}${r.semMusc.length > 4 ? ' e mais ' + (r.semMusc.length - 4) : ''}.</div>` : ''}</div>`;
 }
 function updateDashboard() {

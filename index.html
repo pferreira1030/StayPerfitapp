@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612192345">
+<meta name="app-build" content="202612192355">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -1885,6 +1885,29 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .dhm-ta{min-height:120px;resize:vertical;line-height:1.5}
 @media (max-width:560px){.dhm{grid-template-columns:1fr}.dhm-t{flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px}.dhm-t small{font-size:13.5px;color:var(--text);flex:0 0 auto}.dhm-t b{text-align:right}.dhm-i:not(.ok) .dhm-t b{font-size:13px}}
 
+.hs-p.lcs{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.lcs-sub{font-size:13px;color:var(--muted);margin:-10px 0 14px}
+.lcs-prog{margin-bottom:12px}
+.lcs-prog span{display:block;font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px}
+.lcs-prog .dhh-bar{margin-bottom:0}
+.lcs-l{display:flex;flex-direction:column;border-top:1px solid var(--border)}
+.lcs-i{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:12px 2px;color:var(--text);font-family:inherit;cursor:pointer}
+.lcs-c{width:24px;height:24px;flex:0 0 auto;border-radius:50%;border:1.5px solid var(--border);display:grid;place-items:center;color:transparent;transition:background .2s,border-color .2s}
+.lcs-c .gi{width:13px;height:13px;stroke-width:3}
+.lcs-i.on .lcs-c{background:var(--accent);border-color:var(--accent);color:#fff}
+.lcs-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lcs-t b{font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcs-t small{font-size:12px;color:var(--muted)}
+.lcs-p{font-size:13.5px;font-weight:700;white-space:nowrap}
+.lcs-i.on .lcs-t b{text-decoration:line-through;color:var(--muted)}
+.lcs-i.on .lcs-p{color:var(--muted)}
+.lcs-f{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 6px;background:var(--surface)}
+.lcs-f small{display:block;font-size:12px;color:var(--muted)}
+.lcs-f b{font-size:22px;font-weight:800;color:var(--text)}
+.lcs-pr{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:14px;padding:11px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.lcs-pr .gi{width:18px;height:18px}
+.lcs-n{margin:8px 0 0}
+
 /* ── Folha inferior de registo rápido ── */
 .hs{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s;display:flex;align-items:flex-end;justify-content:center}
 .hs.in{opacity:1}
@@ -3529,7 +3552,6 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
         <div class="tabs" style="margin-bottom:18px;" id="pa-tabs">
           <button class="tab active" id="pa-tab-treino" onclick="switchPaTab('treino')">Dia de Treino</button>
           <button class="tab" id="pa-tab-descanso" onclick="switchPaTab('descanso')">Dia de Descanso</button>
-          <button class="tab" id="pa-tab-compras" onclick="switchPaTab('compras')">Compras</button>
         </div>
 
         <!-- SUB-PANEL: Treino -->
@@ -3639,7 +3661,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
         </div><!-- /pa-sub-descanso -->
 
         <!-- SUB-PANEL: Compras (lista de compras dentro do plano) -->
-        <div id="pa-sub-compras" style="display:none;">
+        <div id="pa-sub-compras" style="display:none;" aria-hidden="true"><!-- usado só para imprimir -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
           <div class="card-title" style="margin:0">Lista de compras da semana</div>
           <button class="btn btn-ghost btn-sm" onclick="generateShoppingList()"><i class=i-refresh></i> Atualizar</button>
@@ -9170,7 +9192,7 @@ function showPanel(panelId, navEl) {
   setText('page-title', titles[panelId]||panelId);
   calBtnSync(panelId);
   if (panelId==='questionario') buildQuestionnaire();
-  if (panelId==='plano-alimentar') { renderPlanNotes('treino'); renderPlanNotes('descanso'); try { renderMealPlan('treino'); renderMealPlan('descanso'); switchPaTab(_paCompras ? 'compras' : paTipoHoje()); renderPaHoje(); } catch (e) { console.warn(e); } }
+  if (panelId==='plano-alimentar') { renderPlanNotes('treino'); renderPlanNotes('descanso'); try { renderMealPlan('treino'); renderMealPlan('descanso'); switchPaTab(paTipoHoje()); renderPaHoje(); if (_paCompras) setTimeout(paCompras, 250); } catch (e) { console.warn(e); } }
   if (panelId==='progresso') updateProgress();
   if (panelId==='receitas') renderReceitas();
   if (panelId==='corrida') { _corridaWeek = null; renderCorridaPanel(); }
@@ -9520,7 +9542,7 @@ function renderPaHoje() {
     <div class="pah-bar"><i class="p" style="flex:${kp || 1}"></i><i class="c" style="flex:${kh || 1}"></i><i class="g" style="flex:${kg || 1}"></i></div>
     <div class="pah-row"><span>Refeições feitas hoje<em>${t === 'treino' ? 'Dia de treino' : 'Dia de descanso'}</em></span><b>${feitas.length} de ${meals.length} · ${Math.round(kF).toLocaleString('pt-PT')} kcal</b></div>
     <div class="pah-seg">${meals.map(m => `<i class="${f[m] ? (f[m].fora ? 'fora' : 'on') : ''}" title="${escH(m)}"></i>`).join('')}</div>
-    <div class="pah-acts"><button type="button" onclick="paRegras()">${_gi(PA_IC.regras)}<span>Regras</span></button><button type="button" onclick="switchPaTab('compras')">${_gi(PA_IC.compras)}<span>Compras</span></button><button type="button" onclick="paComiFora()">${_gi(PA_IC.fora)}<span>Comi fora</span></button></div></div>`;
+    <div class="pah-acts"><button type="button" onclick="paRegras()">${_gi(PA_IC.regras)}<span>Regras</span></button><button type="button" onclick="paCompras()">${_gi(PA_IC.compras)}<span>Compras</span></button><button type="button" onclick="paComiFora()">${_gi(PA_IC.fora)}<span>Comi fora</span></button></div></div>`;
 }
 function _paRefresh() { const { t } = paPlanoHoje(); try { renderMealPlan(t); } catch (e) {} renderPaHoje(); }
 function _paTudoFeito() { const { meals } = paPlanoHoje(), f = refFeitas(_hojeISO()); return meals.length && meals.every(m => f[m]); }
@@ -9570,6 +9592,55 @@ function paForaGuardar() {
   if (!antes && _paTudoFeito()) spPeak({ titulo: 'Refeições de hoje concluídas', texto: 'Registaste todas as refeições de hoje.', fim: 'Registar sempre, mesmo quando comes fora.' });
   else showToast('Refeição fora registada.');
 }
+
+// ── Lista de compras: abre numa folha ao tocar em "Compras" ──
+function lcDados() {
+  const wk = (appData.weekColors && appData.weekColors.length) ? appData.weekColors : ['treino','treino','treino','descanso','treino','descanso','descanso'];
+  const dT = wk.filter(c => c === 'treino').length, dD = wk.length - dT, mapa = {};
+  const add = (meals, t) => { if (!meals) return; Object.values(meals).forEach(its => (its || []).forEach(it => { const k = String(it.nome || '').trim().toLowerCase(); if (!k) return; if (!mapa[k]) mapa[k] = { nome: it.nome, t: 0, d: 0 }; mapa[k][t] += (+it.quantidade || 0); })); };
+  add(appData.planoTreino && appData.planoTreino.meals, 't'); add(appData.planoDescanso && appData.planoDescanso.meals, 'd');
+  let total = 0;
+  const itens = Object.keys(mapa).map(k => {
+    const m = mapa[k], sem = m.t * dT + m.d * dD, info = getLcPreco(m.nome), n = Math.max(1, Math.ceil(sem / (info.unidadeEmb || 1))), custo = n * info.preco;
+    const b = (typeof ALIMENTOS !== 'undefined' ? ALIMENTOS : []).find(a => a.n.toLowerCase() === k);
+    const un = b ? (b.u === 'ml' ? 'ml' : (b.u === 'unid' || b.u === 'un') ? 'un' : 'g') : 'g';
+    total += custo;
+    return { k, nome: m.nome, sem, un, emb: n + 'x ' + info.emb, custo };
+  }).filter(i => i.sem > 0).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+  return { dT, dD, itens, total };
+}
+function _lcQtd(v, un) { if (un === 'g' && v >= 1000) return _fmtN(v / 1000) + ' kg'; if (un === 'ml' && v >= 1000) return _fmtN(v / 1000) + ' L'; return _fmtN(v) + (un === 'un' ? ' un' : ' ' + un); }
+function _lcChave() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return 'sp-lc-' + _hojeISO(d); }
+function _lcLer() { try { return JSON.parse(localStorage.getItem(_lcChave()) || '[]'); } catch (e) { return []; } }
+function _lcGuardar(a) { try { localStorage.setItem(_lcChave(), JSON.stringify(a)); } catch (e) {} }
+function paCompras() {
+  if (!appData) return;
+  hsAbrir(`<div class="hs-t">Lista de compras</div><div id="hs-corpo"></div>`);
+  const p = document.querySelector('#hs .hs-p'); if (p) p.classList.add('lcs');
+  lcCorpo();
+}
+function lcCorpo() {
+  const b = document.getElementById('hs-corpo'); if (!b) return;
+  const d = lcDados();
+  if (!d.itens.length) { b.innerHTML = '<div class="hs-nota">Ainda não há alimentos no plano. A lista aparece aqui assim que o plano alimentar estiver feito.</div><button type="button" class="hs-ok" onclick="hsFechar()">Fechar</button>'; return; }
+  const feitos = _lcLer(), nF = d.itens.filter(i => feitos.includes(i.k)).length;
+  const ck = _gi('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
+  b.innerHTML = `<div class="lcs-sub">Para a semana: ${d.dT} ${d.dT === 1 ? 'dia' : 'dias'} de treino e ${d.dD} de descanso</div>
+    <div class="lcs-prog"><span>${nF === d.itens.length ? 'Tudo no carrinho' : nF + ' de ' + d.itens.length + ' no carrinho'}</span><div class="dhh-bar"><i style="width:${nF / d.itens.length * 100}%"></i></div></div>
+    <div class="lcs-l">${d.itens.map(i => { const on = feitos.includes(i.k); return `<button type="button" class="lcs-i${on ? ' on' : ''}" data-k="${escH(i.k)}" onclick="lcMarcar(this)" aria-pressed="${on}"><span class="lcs-c">${ck}</span><span class="lcs-t"><b>${escH(i.nome)}</b><small>${_lcQtd(i.sem, i.un)} · ${escH(i.emb)}</small></span><span class="lcs-p">~${i.custo.toFixed(2).replace('.', ',')} €</span></button>`; }).join('')}</div>
+    <div class="lcs-f"><div><small>Total estimado</small><b>~${d.total.toFixed(2).replace('.', ',')} €</b></div><button type="button" class="lcs-pr" onclick="lcImprimir()">${_gi('<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>')}Imprimir</button></div>
+    <div class="hs-nota lcs-n">Preços estimados com base em supermercados portugueses (Continente, Pingo Doce, Lidl). Toca num alimento para o marcar como comprado.</div>`;
+}
+function lcMarcar(btn) {
+  const k = btn.dataset.k, a = _lcLer(), i = a.indexOf(k);
+  if (i >= 0) a.splice(i, 1); else a.push(k);
+  _lcGuardar(a);
+  const sc = document.querySelector('#hs .hs-p'), top = sc ? sc.scrollTop : 0;
+  lcCorpo(); if (sc) sc.scrollTop = top;
+  const d = lcDados();
+  if (i < 0 && d.itens.every(x => a.includes(x.k))) { const el = document.querySelector('.lcs-prog'); if (el) spBurstAt(el, 14); }
+}
+function lcImprimir() { try { generateShoppingList(); printShoppingList(); } catch (e) { showToast('Não foi possível imprimir.', true); } }
 
 function showToast(msg, isError=false) {
   const t=document.getElementById('toast');
@@ -10369,6 +10440,7 @@ function renderPlanNotes(type) {
 }
 
 function switchPaTab(tab) {
+  if (tab === 'compras') { paCompras(); return; }
   ['treino', 'descanso', 'compras'].forEach(t => {
     const sub = document.getElementById('pa-sub-' + t), b = document.getElementById('pa-tab-' + t);
     if (sub) sub.style.display = t === tab ? '' : 'none';

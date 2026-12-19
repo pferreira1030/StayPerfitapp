@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612171930">
+<meta name="app-build" content="202612192100">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -1822,6 +1822,29 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .cal-plan-p{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .cal-plan-p b{font-size:16px;white-space:nowrap}
 .cal-plan-p i{font-style:normal;font-size:10.5px;font-weight:800;background:var(--accent);color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap}
+/* ── Dashboard: séries semanais por músculo ── */
+.dm-card{margin-bottom:16px}
+.dm-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.dm-head .card-title{margin:0}
+.dm-tot{font-size:12px;color:var(--muted);white-space:nowrap}
+.dm-tot b{color:var(--text);font-size:14px}
+.dm-list{display:flex;flex-direction:column;gap:11px}
+.dm-row{display:grid;grid-template-columns:92px 1fr 64px;align-items:center;gap:10px}
+.dm-n{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-bar{position:relative;height:10px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.dm-zone{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--text) 7%,transparent);border-left:1px dashed color-mix(in srgb,var(--text) 22%,transparent);border-right:1px dashed color-mix(in srgb,var(--text) 22%,transparent)}
+.dm-fill{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--accent);transform-origin:0 50%;animation:dmGrow .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * .05s)}
+.dm-row.baixo .dm-fill{opacity:.45}
+@keyframes dmGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.dm-v{text-align:right;font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dm-v span{font-weight:500;color:var(--muted);font-size:11px}
+.dm-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:11.5px;color:var(--muted)}
+.dm-leg i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.dm-leg .z{background:color-mix(in srgb,var(--text) 10%,transparent);border:1px dashed color-mix(in srgb,var(--text) 30%,transparent)}
+.dm-leg .b{background:var(--accent);opacity:.45}
+.dm-out{font-size:11.5px;color:var(--muted);margin-top:10px}
+@media (prefers-reduced-motion:reduce){.dm-fill{animation:none}}
+
 /* ── Preços: efeito Von Restorff (o plano recomendado é o único que se destaca) ── */
 .cal-plans{gap:12px;padding-top:10px}
 .cal-plan{position:relative;transition:border-color .2s,background .2s,transform .15s}
@@ -3116,6 +3139,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
             <button class="stat-card-admin-edit admin-only" onclick="toggleDashEdit('passos')"><i class=i-edit></i> Editar</button>
           </div>
         </div>
+        <div id="dash-musc"></div>
         <div class="grid-2 mb-16">
           <div class="card">
             <div class="card-header"><div class="card-title">Macros de hoje</div><div class="macro-today" id="macro-today"></div></div>
@@ -6286,8 +6310,69 @@ function renderDashHero() {
       <button type="button" class="dh-btn ${treino ? '' : 'solid'}" onclick="dashGo('diario')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registar o dia</button>
     </div></div>`;
 }
+// ── Dashboard: séries semanais por músculo (automático a partir dos exercícios do plano) ──
+const MUSC_ORDEM = ['Peito','Costas','Ombros','Bíceps','Tríceps','Quadríceps','Posteriores','Glúteos','Gémeos','Abdominais','Antebraços'];
+const _mN = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const MUSC_REGRAS = [
+  ['__cardio', /\b(passadeira|esteira|bicicleta|bike|eliptic|remo ergometro|corrida|caminhada|cardio|hiit|saltar a corda|jumping jack|burpee)/],
+  ['Posteriores', /femoral|flexora|leg curl|curl (de )?perna|isquio|stiff|romeno|rdl|nordic|good morning|bom dia/],
+  ['Tríceps', /tricep|frances|testa\b|skull|pushdown|push down|mergulho (entre|no|em) banc|bench dip|pega fechada|close grip|diamante|extensao (de )?cotovelo/],
+  ['Bíceps', /bicep|\bcurl\b(?!.*(perna|leg|femoral|nordic))|rosca(?!.*(femoral|perna|punho|inversa de punho))|martelo|hammer|scott|concentrad|spider/],
+  ['Antebraços', /punho|antebraco|wrist|farmer|grip/],
+  ['Glúteos', /glute|hip thrust|elevacao (pelvica|de anca|da anca)|ponte|bridge|abdu[cç]|abdutora|coice|kickback|frog pump|clamshell/],
+  ['Gémeos', /gemeo|panturrilha|calf|calcanhar|soleo|tibial/],
+  ['Abdominais', /abdom|\babs?\b|crunch|prancha|plank|\bcore\b|obliq|elevacao de pernas|leg raise|roda|ab wheel|russian twist|dead bug|hollow|pallof|canivete|v up|mountain climber|escalador/],
+  ['Ombros', /ombro|deltoide|desenvolvimento|militar|overhead|shoulder press|elevacao (lateral|frontal|lat)|elevacoes laterais|lateral raise|front raise|arnold|face pull|voo invertido|crucifixo invertido|reverse fly|reverse pec|posterior de ombro|upright row|remada alta|landmine press/],
+  ['Quadríceps', /agachamento|squat|leg press|prensa|extensora|leg extension|extensao de (perna|joelho)|afundo|lunge|passada|bulgar|hack|sissy|step ?up|adutor|subida (ao|no|a) (banco|caixa)|pistol|goblet|cadeira extensora|wall sit/],
+  ['Peito', /supino|bench press|chest|peito|peitoral|crucifixo|\bfly(es)?\b|flye|pe(c|ck) ?deck|voador|flex(ao|oes)\b|push ?up|cross ?over|cross over|paralelas|\bdips?\b|svend|aperto/],
+  ['Costas', /remada|\brow\b|puxada|pulldown|pull ?up|chin ?up|elevacoes|barra fixa|dorsal|pullover|peso morto|deadlift|encolhimento|shrug|trapezio|lombar|hiperextens|superman|rack pull|t bar|serrote|meadow/],
+];
+const MUSC_GRUPO = { peito:'Peito', costas:'Costas', ombros:'Ombros', ombro:'Ombros', biceps:'Bíceps', triceps:'Tríceps', pernas:'Quadríceps', perna:'Quadríceps', quadriceps:'Quadríceps', posteriores:'Posteriores', isquiotibiais:'Posteriores', gluteos:'Glúteos', gluteo:'Glúteos', gemeos:'Gémeos', core:'Abdominais', abdominais:'Abdominais', abdominal:'Abdominais', antebracos:'Antebraços', cardio:'__cardio', 'full body':'' };
+function muscDoExercicio(nome, titulo, libGrupo) {
+  const n = _mN(nome);
+  for (const [m, re] of MUSC_REGRAS) if (n && re.test(n)) return m;
+  const g = _mN(libGrupo);
+  if (g && g in MUSC_GRUPO) return MUSC_GRUPO[g] || null;
+  const t = _mN(titulo);
+  if (t) { for (const [m, re] of MUSC_REGRAS) if (re.test(t)) return m; if (t in MUSC_GRUPO) return MUSC_GRUPO[t] || null; }
+  return null;
+}
+function seriesSemanaisPorMusculo(data) {
+  const plano = data && data.treinoPlano; if (!plano) return null;
+  const cores = data.weekColors || [];
+  let lib = {};
+  try { (getDBSync().exercicios || []).forEach(e => { if (e && e.nome) lib[_mN(e.nome)] = e.grupo || ''; }); } catch (e) {}
+  const tot = {}, semMusc = new Set(); let total = 0;
+  Object.keys(plano).forEach(k => {
+    if (cores.length && cores[k] && cores[k] !== 'treino') return;
+    const dia = plano[k]; if (!dia || !Array.isArray(dia.grupos)) return;
+    dia.grupos.forEach(g => (g.rows || []).forEach(r => {
+      if (!r || !String(r.nome || '').trim()) return;
+      let n = Array.isArray(r.series) && r.series.length ? r.series.filter(x => (x && x.type) !== 'W').length : (parseInt(r.sets) || 0);
+      if (!n) return;
+      const m = muscDoExercicio(r.nome, g.title, lib[_mN(r.nome)]);
+      if (m === '__cardio') return;
+      if (!m) { semMusc.add(String(r.nome).trim()); return; }
+      tot[m] = (tot[m] || 0) + n; total += n;
+    }));
+  });
+  return { tot, total, semMusc: [...semMusc] };
+}
+function renderDashMusc() {
+  const el = document.getElementById('dash-musc'); if (!el) return;
+  const r = seriesSemanaisPorMusculo(appData);
+  if (!r || !r.total) { el.innerHTML = ''; return; }
+  const lista = Object.entries(r.tot).sort((a, b) => b[1] - a[1] || MUSC_ORDEM.indexOf(a[0]) - MUSC_ORDEM.indexOf(b[0]));
+  const esc = Math.max(24, ...lista.map(x => x[1]));
+  const pct = v => (v / esc * 100).toFixed(1) + '%';
+  el.innerHTML = `<div class="card dm-card"><div class="dm-head"><div class="card-title">Séries semanais por músculo</div><div class="dm-tot"><b>${r.total}</b> séries na semana</div></div>
+    <div class="dm-list">${lista.map(([m, v], i) => `<div class="dm-row${v < 10 ? ' baixo' : ''}" style="--i:${i}"><div class="dm-n">${m}</div><div class="dm-bar"><div class="dm-zone" style="left:${pct(10)};width:calc(${pct(20)} - ${pct(10)})"></div><div class="dm-fill" style="width:${pct(v)}"></div></div><div class="dm-v">${v} <span>${v === 1 ? 'série' : 'séries'}</span></div></div>`).join('')}</div>
+    <div class="dm-leg"><span><i class="z"></i>Zona de referência: 10 a 20 séries</span><span><i class="b"></i>Abaixo de 10</span></div>
+    ${r.semMusc.length ? `<div class="dm-out">Sem músculo identificado: ${r.semMusc.slice(0, 4).map(escH).join(', ')}${r.semMusc.length > 4 ? ' e mais ' + (r.semMusc.length - 4) : ''}.</div>` : ''}</div>`;
+}
 function updateDashboard() {
   if (!appData) return;
+  try { renderDashMusc(); } catch (e) { console.warn(e); }
   try { renderDashHero(); } catch (e) { console.warn(e); }
   const p = appData.perfil||{};
   setText('dash-peso', p.peso||'—');
@@ -6894,6 +6979,7 @@ function saveTrainingDay(silent) {
   if (!appData.treinoPlano) appData.treinoPlano = {};
   appData.treinoPlano[currentTrainingDay] = {grupos: groups};
   setClientData(viewingClientId, appData);
+  try { renderDashMusc(); } catch (e) {}
   if (!silent) showToast(`Plano "${dayLabel}" guardado!`);
 }
 

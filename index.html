@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200035">
+<meta name="app-build" content="202612200036">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -2543,6 +2543,13 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 .run-hist-type{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
 .run-hist-meta{font-size:13px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
 .run-hist-notes{font-size:12px;color:var(--muted);margin-top:4px;font-style:italic}
+.crl-imp{text-transform:none;letter-spacing:0;font-weight:400;color:var(--text);display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:14px;border:1px dashed var(--border);background:rgba(255,255,255,.03);cursor:pointer;transition:border-color .2s,background .2s}
+.crl-imp:hover{border-color:var(--accent)}
+.crl-imp>.gi{width:22px;height:22px;flex:0 0 auto;color:var(--accent)}
+.crl-imp span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.crl-imp b{font-size:14px}.crl-imp small{font-size:12px;color:var(--muted);line-height:1.35}
+.crl-imp.ok{border-style:solid;border-color:var(--accent);background:rgba(255,255,255,.06)}
+.crl-imp.ok small{color:var(--text)}
 .crl-pace{margin-top:4px;font-size:14px;font-weight:700;color:var(--accent)}
 .crl-feel{display:flex;gap:8px}
 .crl-feel{flex-wrap:wrap}
@@ -4356,6 +4363,9 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
     <div class="modal-title" id="crl-title">Registar corrida</div>
     <div id="crl-sub" style="font-size:13px;color:var(--muted);margin:-10px 0 16px;"></div>
     <input type="hidden" id="crl-sessao">
+    <label class="crl-imp" id="crl-imp"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+      <span><b>Importar ficheiro de corrida</b><small id="crl-imp-sub">GPX ou TCX exportado do Strava, Garmin ou outra app</small></span>
+      <input type="file" accept=".gpx,.tcx,application/gpx+xml,application/xml,text/xml" hidden onchange="corridaImport(this)"></label>
     <div class="form-row cols-2">
       <div><label>Data</label><input type="date" id="crl-data"></div>
       <div><label>Tipo</label><select id="crl-tipo"></select></div>
@@ -11994,7 +12004,7 @@ function renderCorridaPanel() {
         </div>`).join('')}
       ${semDia.length ? `<div class="run-day" id="run-day-x"><div class="run-day-head"><span>Qualquer dia da semana</span></div><div class="run-sessions">${semDia.map(sessionCard).join('')}</div></div>` : ''}
     </div>
-    <button class="btn btn-ghost" style="width:100%;justify-content:center;margin:4px 0 22px;" onclick="openCorridaLog('')">+ Registar corrida extra</button>
+    <div style="display:flex;gap:8px;margin:4px 0 22px;"><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="openCorridaLog('')">+ Registar corrida extra</button><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="openCorridaLog('');setTimeout(()=>document.querySelector('#crl-imp input').click(),80)">Importar do Strava</button></div>
 
     ${total > 1 ? `<div class="section-title">Volume por semana</div><div class="card mb-16">${corridaWeeksChart(c, isCurrent ? semNum : wi.week, 'corridaPickWeek')}</div>` : ''}
     ${corridaRef(c) ? `<div class="section-title">Os teus ritmos</div><div class="card mb-16">${corridaZonesHTML(c)}</div>` : ''}
@@ -12062,7 +12072,7 @@ function corridaHistoryHTML(registos, isAdmin) {
       <div class="run-hist-date">${d}<div class="run-hist-week">Sem. ${r.semana||'—'}</div></div>
       <div style="flex:1;min-width:0;">
         <div class="run-hist-type"><span class="run-dot"></span>${t.label}${r.sensacao?` <span class="run-feel-tag">${RUN_FEELS[r.sensacao-1]}</span>`:''}</div>
-        <div class="run-hist-meta">${fmtKm(r.distancia)} km · ${fmtRunTime(r.tempoSeg)} · ${fmtPace(r.tempoSeg, r.distancia)}</div>
+        <div class="run-hist-meta">${fmtKm(r.distancia)} km · ${fmtRunTime(r.tempoSeg)} · ${fmtPace(r.tempoSeg, r.distancia)}${r.fcMedia ? ' · ' + r.fcMedia + ' bpm' : ''}${r.desnivel ? ' · +' + r.desnivel + ' m' : ''}</div>
         ${r.notas ? `<div class="run-hist-notes">${escH(r.notas)}</div>` : ''}
       </div>
       <button class="set-remove-btn" title="Apagar" onclick="${isAdmin?'cdCorridaRemoveLog':'removeCorridaLog'}('${r.id}')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -12090,6 +12100,8 @@ function openCorridaLog(sessaoId, regId) {
   document.getElementById('crl-tempo').value = reg ? fmtRunTime(reg.tempoSeg) : '';
   document.getElementById('crl-notas').value = reg ? (reg.notas||'') : '';
   _crlFeel = reg ? (reg.sensacao||3) : 3;
+  _crlImp = null; const _isub = document.getElementById('crl-imp-sub'); if (_isub) _isub.textContent = 'GPX ou TCX exportado do Strava, Garmin ou outra app'; document.getElementById('crl-imp')?.classList.remove('ok');
+  const _imw = document.getElementById('crl-imp'); if (_imw) _imw.style.display = reg ? 'none' : '';
   setText('crl-title', reg ? 'Editar corrida' : 'Registar corrida');
   setText('crl-sub', s ? `${s.dia!=null&&s.dia!==''?RUN_DAYS[s.dia]+' · ':''}${runType(s.tipo).label}${s.distancia?' · '+fmtKm(s.distancia)+' km planeados':''}` : 'Corrida fora do plano');
   renderCrlFeel();
@@ -12104,6 +12116,75 @@ function corridaUpdatePacePreview() {
   const km = parseFloat(document.getElementById('crl-dist').value);
   const sec = parseRunTime(document.getElementById('crl-tempo').value);
   setText('crl-pace', 'Ritmo médio: ' + fmtPace(sec, km));
+}
+// ── Importar corrida de ficheiro GPX/TCX (Strava: atividade › ... › Exportar GPX) ──
+let _crlImp = null;
+function corridaParseFile(txt, nome) {
+  const doc = new DOMParser().parseFromString(txt, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('Ficheiro inválido.');
+  const all = (el, tag) => [...el.getElementsByTagNameNS('*', tag)];
+  const one = (el, tag) => all(el, tag)[0];
+  const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+  const R = 6371000, rad = x => x * Math.PI / 180;
+  const hav = (a, b) => { const dLa = rad(b.la - a.la), dLo = rad(b.lo - a.lo); const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.la)) * Math.cos(rad(b.la)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  let pts = [], fmt = '', titulo = '';
+  if (all(doc, 'trkpt').length) {
+    fmt = 'gpx'; titulo = (one(doc, 'name') || {}).textContent || '';
+    pts = all(doc, 'trkpt').map(p => ({ la: num(p.getAttribute('lat')), lo: num(p.getAttribute('lon')), t: one(p, 'time') ? Date.parse(one(p, 'time').textContent) : null, e: one(p, 'ele') ? num(one(p, 'ele').textContent) : null, hr: one(p, 'hr') ? num(one(p, 'hr').textContent) : null }));
+  } else if (all(doc, 'Trackpoint').length) {
+    fmt = 'tcx'; titulo = (one(doc, 'Notes') || {}).textContent || '';
+    pts = all(doc, 'Trackpoint').map(p => { const pos = one(p, 'Position'), hr = one(p, 'HeartRateBpm');
+      return { la: pos ? num((one(pos, 'LatitudeDegrees') || {}).textContent) : null, lo: pos ? num((one(pos, 'LongitudeDegrees') || {}).textContent) : null,
+        t: one(p, 'Time') ? Date.parse(one(p, 'Time').textContent) : null, e: one(p, 'AltitudeMeters') ? num(one(p, 'AltitudeMeters').textContent) : null,
+        hr: hr ? num((one(hr, 'Value') || {}).textContent) : null, d: one(p, 'DistanceMeters') ? num(one(p, 'DistanceMeters').textContent) : null }; });
+  } else throw new Error('Não encontrei nenhum percurso neste ficheiro.');
+  pts = pts.filter(p => p.t != null && isFinite(p.t)).sort((a, b) => a.t - b.t);
+  if (pts.length < 2) throw new Error('O ficheiro não tem pontos com hora suficientes.');
+  // distância: TCX traz a distância acumulada; senão soma pelo GPS
+  let dist = 0, mov = 0, subida = 0, eRef = null;
+  const tcxD = pts.filter(p => p.d != null);
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], dt = (b.t - a.t) / 1000; if (dt <= 0) continue;
+    let dd = 0;
+    if (a.d != null && b.d != null) dd = Math.max(0, b.d - a.d);
+    else if (a.la != null && b.la != null && a.lo != null && b.lo != null) dd = hav(a, b);
+    if (!(tcxD.length > 1)) dist += dd;
+    // tempo em movimento: ignora pausas (parado ou mais de 30 s sem andar)
+    if (dd / dt > 0.6 && dt < 60) mov += dt;
+  }
+  if (tcxD.length > 1) dist = tcxD[tcxD.length - 1].d - tcxD[0].d;
+  pts.forEach(p => { if (p.e == null) return; if (eRef == null) { eRef = p.e; return; } if (p.e - eRef >= 3) { subida += p.e - eRef; eRef = p.e; } else if (p.e < eRef) eRef = p.e; });
+  const total = (pts[pts.length - 1].t - pts[0].t) / 1000;
+  const hrs = pts.map(p => p.hr).filter(v => v > 30 && v < 240);
+  const d0 = new Date(pts[0].t);
+  const z = n => String(n).padStart(2, '0');
+  return { fmt, titulo: titulo.trim(), km: Math.round(dist / 10) / 100, seg: Math.round(mov > total * 0.4 ? mov : total), total: Math.round(total),
+    data: d0.getFullYear() + '-' + z(d0.getMonth() + 1) + '-' + z(d0.getDate()), subida: Math.round(subida) || 0,
+    fc: hrs.length ? Math.round(hrs.reduce((s, v) => s + v, 0) / hrs.length) : 0, nome };
+}
+function corridaImport(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  const sub = document.getElementById('crl-imp-sub'), box = document.getElementById('crl-imp');
+  if (/\.fit$/i.test(f.name)) { showToast('Ficheiros .fit ainda não são suportados. Exporta em GPX.', true); return; }
+  if (f.size > 25e6) { showToast('O ficheiro é demasiado grande.', true); return; }
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const r = corridaParseFile(String(rd.result || ''), f.name);
+      if (!(r.km > 0.05)) throw new Error('Não consegui calcular a distância deste ficheiro.');
+      _crlImp = r;
+      document.getElementById('crl-data').value = r.data;
+      document.getElementById('crl-dist').value = r.km;
+      document.getElementById('crl-tempo').value = fmtRunTime(r.seg);
+      const notas = document.getElementById('crl-notas');
+      if (notas && !notas.value.trim()) notas.value = [r.titulo, r.subida ? 'Desnível +' + r.subida + ' m' : '', r.fc ? 'FC média ' + r.fc + ' bpm' : ''].filter(Boolean).join(' · ');
+      corridaUpdatePacePreview();
+      if (sub) sub.textContent = 'Importado: ' + fmtKm(r.km) + ' km · ' + fmtRunTime(r.seg) + (r.fc ? ' · ' + r.fc + ' bpm' : '') + '. Confirma o tipo e guarda.';
+      if (box) box.classList.add('ok');
+    } catch (e) { _crlImp = null; showToast(e.message || 'Não foi possível ler o ficheiro.', true); }
+  };
+  rd.onerror = () => showToast('Não foi possível ler o ficheiro.', true);
+  rd.readAsText(f);
 }
 function saveCorridaLog() {
   const c = getCorrida();
@@ -12123,6 +12204,7 @@ function saveCorridaLog() {
     sensacao: _crlFeel,
     notas: document.getElementById('crl-notas').value.trim()
   };
+  if (_crlImp && !regId) { if (_crlImp.fc) data.fcMedia = _crlImp.fc; if (_crlImp.subida) data.desnivel = _crlImp.subida; data.fonte = _crlImp.fmt; }
   if (regId) {
     const r = c.registos.find(x => x.id === regId);
     if (r) Object.assign(r, data, {semana: r.semana || data.semana});

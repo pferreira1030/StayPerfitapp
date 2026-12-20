@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200032">
+<meta name="app-build" content="202612200033">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -1803,6 +1803,11 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .cal-in:focus{outline:none;border-color:color-mix(in srgb,var(--accent) 60%,var(--border))}
 .cal-res{margin-top:10px}
 .cal-res .cal-item:first-of-type{margin-top:0}
+.cal-ffc{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cal-ffc::-webkit-scrollbar{display:none}
+.cal-ffc span{flex:0 0 auto;align-self:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 4px 0 2px}
+.cal-ffc button{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.cal-ffc button:active{transform:scale(.96)}
 .cal-sec{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px;font-weight:700}
 .cal-more{width:100%;margin-top:12px;border:1px dashed var(--border);background:transparent;color:var(--text);border-radius:14px;padding:12px;font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .cal-scan{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:4/3;border:1px solid var(--border)}
@@ -6198,6 +6203,7 @@ function calAddRender() {
   let h = `<div class="cal-tabs">${tab('pesquisa', 'Pesquisar', CAL_IC.search)}${tab('codigo', 'Código', CAL_IC.bar, 1)}${tab('foto', 'Foto IA', CAL_IC.cam, 1)}</div>`;
   if (_calA.tab === 'pesquisa') {
     h += `<input class="cal-in" id="cal-q" type="search" placeholder="Procurar alimento ou produto" autocomplete="off" oninput="calSearch()">
+      <div class="cal-ffc" aria-label="Fast food"><span>Fast food</span>${CAL_FF_MARCAS.map(m => `<button type="button" onclick="calFFChip(this.textContent)">${escH(m)}</button>`).join('')}</div>
       <div class="cal-res" id="cal-res"></div>`;
     box.innerHTML = h; calSearch(); setTimeout(() => document.getElementById('cal-q')?.focus(), 60); return;
   }
@@ -6270,6 +6276,56 @@ function calFromOff(pr, code) {
   return { n: nome, brand: String(pr.brands || '').split(',')[0].trim(), u: 'g', bq: 100, k: calR1(k), p: calR1(nu.proteins_100g), h: calR1(nu.carbohydrates_100g), g: calR1(nu.fat_100g), s: 'barcode', c: code || pr.code, q0: sq > 0 && sq < 2000 ? Math.round(sq) : 100, ok: !!(nome && has) };
 }
 let _calHits = [];
+// Fast food: valores aproximados por unidade, com base na informação nutricional publicada pelas cadeias
+const CAL_FF = [
+  ["McDonald's", "Big Mac", 508, 26, 42, 25],
+  ["McDonald's", "Cheeseburger", 300, 15, 31, 12],
+  ["McDonald's", "Hambúrguer", 250, 12, 30, 8],
+  ["McDonald's", "Double Cheeseburger", 445, 26, 32, 23],
+  ["McDonald's", "McRoyal Cheese", 518, 30, 37, 27],
+  ["McDonald's", "McChicken", 420, 17, 41, 20],
+  ["McDonald's", "Filet-O-Fish", 329, 15, 36, 13],
+  ["McDonald's", "Chicken McNuggets (6)", 259, 15, 17, 15],
+  ["McDonald's", "Chicken McNuggets (9)", 389, 23, 25, 22],
+  ["McDonald's", "Batatas fritas pequenas", 231, 3, 29, 11],
+  ["McDonald's", "Batatas fritas médias", 337, 4, 42, 16],
+  ["McDonald's", "Batatas fritas grandes", 444, 5, 56, 21],
+  ["McDonald's", "McFlurry Oreo", 340, 8, 52, 11],
+  ["McDonald's", "Sundae de caramelo", 330, 6, 57, 9],
+  ['Burger King', "Whopper", 635, 28, 50, 35],
+  ['Burger King', "Whopper Junior", 335, 15, 29, 18],
+  ['Burger King', "Cheeseburger", 300, 15, 28, 14],
+  ['Burger King', "Long Chicken", 600, 22, 52, 33],
+  ['Burger King', "Chicken Nuggets (6)", 270, 14, 15, 17],
+  ['Burger King', "Batatas fritas médias", 320, 4, 41, 15],
+  ['Burger King', "Onion rings médias", 380, 5, 42, 21],
+  ['KFC', "Pedaço de frango original", 250, 22, 8, 15],
+  ['KFC', "Tiras de frango crocantes (3)", 340, 27, 18, 18],
+  ['KFC', "Zinger burger", 450, 25, 42, 20],
+  ['KFC', "Batatas fritas regulares", 250, 3, 32, 12],
+  ['KFC', "Salada coleslaw", 150, 1, 12, 11],
+  ['Telepizza', "Fatia de pizza média Barbacoa", 210, 10, 24, 8],
+  ['Telepizza', "Fatia de pizza média Pepperoni", 205, 9, 22, 9],
+  ['Telepizza', "Fatia de pizza média 4 queijos", 220, 11, 22, 10],
+  ["Domino's", "Fatia de pizza média Pepperoni", 190, 8, 21, 8],
+  ["Domino's", "Fatia de pizza média Margherita", 170, 7, 21, 6],
+  ['Pizza Hut', "Fatia de pizza média Pepperoni", 200, 9, 22, 8],
+  ['Subway', "Sub 15 cm Frango Teriyaki", 330, 25, 47, 5],
+  ['Subway', "Sub 15 cm Atum", 470, 20, 40, 25],
+  ['Subway', "Sub 15 cm B.M.T.", 410, 19, 42, 17],
+  ['Subway', "Cookie", 220, 2, 30, 10],
+  ['Taco Bell', "Taco crocante", 170, 8, 13, 9],
+  ['Taco Bell', "Burrito de carne", 390, 16, 46, 15],
+  ['Tasca / café', "Bifana no pão", 400, 25, 40, 15],
+  ['Tasca / café', "Prego no pão", 430, 28, 40, 17],
+  ['Tasca / café', "Francesinha (sem batatas)", 1100, 60, 70, 60],
+  ['Tasca / café', "Cachorro quente", 320, 12, 28, 18],
+  ['Tasca / café', "Kebab no pão pita", 650, 35, 60, 30],
+  ['Tasca / café', "Tosta mista", 330, 17, 30, 15]
+];
+const CAL_FF_MARCAS = [...new Set(CAL_FF.map(x => x[0]))];
+function calFromFF(x) { return { n: x[1], brand: x[0], u: 'un', bq: 1, k: x[2], p: x[3], h: x[4], g: x[5], s: 'manual', q0: 1, ff: 1 }; }
+function calFFChip(m) { const i = document.getElementById('cal-q'); if (!i) return; i.value = m; calSearch(); i.focus(); }
 function calSearch() {
   const inp = document.getElementById('cal-q'), res = document.getElementById('cal-res'); if (!inp || !res) return;
   refreshALIMENTOS();
@@ -6291,6 +6347,8 @@ function calSearch() {
     return `<div class="cal-item" onclick="calPick(${i})"><div class="cal-item-n"><b>${escH(it.n)}</b><span>${escH(sub || calQtyTxt({ q: it.q0, u: it.u }))}</span></div><div class="cal-item-k">${Math.round(t.kcal)} kcal</div></div>`; };
   let h = '';
   if (rec.length) h += `<div class="cal-sec">Recentes</div>` + rec.map(it => row(it)).join('');
+  const ff = q ? CAL_FF.filter(x => { const n = foodNorm(x[0] + ' ' + x[1]); return words.every(w => n.includes(w)); }) : [];
+  if (ff.length) h += `<div class="cal-sec">Fast food</div>` + ff.map(x => row(calFromFF(x), x[0] + ' · 1 unidade')).join('') + `<div class="cal-note">Valores aproximados, segundo a informação nutricional das cadeias.</div>`;
   const la = loc.slice(0, q ? 40 : 25).map(calFromAlim);
   if (la.length) h += `<div class="cal-sec">Alimentos</div>` + la.map(it => row(it)).join('');
   h += `<div id="cal-res-db"></div><div id="cal-res-off"></div>`;

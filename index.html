@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200033">
+<meta name="app-build" content="202612200034">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -6316,6 +6316,20 @@ const CAL_FF = [
   ['Subway', "Cookie", 220, 2, 30, 10],
   ['Taco Bell', "Taco crocante", 170, 8, 13, 9],
   ['Taco Bell', "Burrito de carne", 390, 16, 46, 15],
+  ["Five Guys", "Hamburger", 840, 39, 39, 43],
+  ["Five Guys", "Cheeseburger", 980, 47, 40, 55],
+  ["Five Guys", "Bacon Cheeseburger", 1060, 51, 40, 62],
+  ["Five Guys", "Little Hamburger", 540, 23, 39, 26],
+  ["Five Guys", "Little Cheeseburger", 610, 27, 40, 32],
+  ["Five Guys", "Hot dog", 545, 18, 40, 35],
+  ["Five Guys", "Batatas fritas little", 528, 8, 72, 23],
+  ["Five Guys", "Batatas fritas regular", 953, 15, 131, 41],
+  ["H3", "Prato Clássico (com arroz e batatas)", 1170, 49, 99, 60],
+  ["H3", "Prato Clássico (só arroz, sem batatas)", 770, 45, 51, 40],
+  ["H3", "Prato com queijo (com arroz e batatas)", 1250, 54, 100, 66],
+  ["H3", "Prato com ovo (com arroz e batatas)", 1260, 55, 99, 67],
+  ["H3", "Hambúrguer no pão", 720, 44, 45, 40],
+  ["H3", "Batatas fritas (dose)", 400, 4, 48, 20],
   ['Tasca / café', "Bifana no pão", 400, 25, 40, 15],
   ['Tasca / café', "Prego no pão", 430, 28, 40, 17],
   ['Tasca / café', "Francesinha (sem batatas)", 1100, 60, 70, 60],
@@ -6353,7 +6367,7 @@ function calSearch() {
   if (la.length) h += `<div class="cal-sec">Alimentos</div>` + la.map(it => row(it)).join('');
   h += `<div id="cal-res-db"></div><div id="cal-res-off"></div>`;
   if (q.length >= 3) h += `<button class="cal-more" id="cal-off-btn" onclick="calOffSearch()">${_gi(CAL_IC.globe)} Procurar em produtos de supermercado</button>`;
-  else if (!la.length && !rec.length) h += `<div class="cal-empty">Escreve pelo menos 3 letras para procurar produtos de supermercado.</div>`;
+  else if (!la.length && !rec.length && !ff.length) h += `<div class="cal-empty">Escreve pelo menos 3 letras para procurar produtos de supermercado.</div>`;
   res.innerHTML = h;
   clearTimeout(_calSearchT);
   if (q.length >= 3 && window._sbFoodSearch) _calSearchT = setTimeout(async () => {

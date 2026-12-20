@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200034">
+<meta name="app-build" content="202612200035">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -2195,6 +2195,14 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .cal-spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:var(--accent);animation:calSpin .8s linear infinite;margin:18px auto 8px}
 @keyframes calSpin{to{transform:rotate(360deg)}}
 .cal-det h3{margin:0;font-size:19px}
+.cal-menu{margin:14px 0 14px}
+.cal-mseg+.cal-lbl{margin-top:14px}
+.cal-mseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--border)}
+.cal-mseg button{flex:1;padding:10px 6px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.cal-mseg button.on{background:var(--accent);color:#000}
+.cal-mbev{display:flex;flex-wrap:wrap;gap:6px}
+.cal-mbev button{padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.cal-mbev button.on{border-color:var(--accent);color:var(--accent);background:rgba(255,255,255,.08)}
 .cal-det .cal-brand{font-size:13px;color:var(--muted);margin-top:3px}
 .cal-qty{display:flex;align-items:center;gap:10px;margin:16px 0 10px}
 .cal-qty .cal-in{flex:1;font-size:20px;font-weight:700;text-align:center}
@@ -6298,11 +6306,13 @@ const CAL_FF = [
   ['Burger King', "Long Chicken", 600, 22, 52, 33],
   ['Burger King', "Chicken Nuggets (6)", 270, 14, 15, 17],
   ['Burger King', "Batatas fritas médias", 320, 4, 41, 15],
+  ['Burger King', "Batatas fritas grandes", 420, 5, 54, 20],
   ['Burger King', "Onion rings médias", 380, 5, 42, 21],
   ['KFC', "Pedaço de frango original", 250, 22, 8, 15],
   ['KFC', "Tiras de frango crocantes (3)", 340, 27, 18, 18],
   ['KFC', "Zinger burger", 450, 25, 42, 20],
   ['KFC', "Batatas fritas regulares", 250, 3, 32, 12],
+  ['KFC', "Batatas fritas grandes", 390, 5, 50, 19],
   ['KFC', "Salada coleslaw", 150, 1, 12, 11],
   ['Telepizza', "Fatia de pizza média Barbacoa", 210, 10, 24, 8],
   ['Telepizza', "Fatia de pizza média Pepperoni", 205, 9, 22, 9],
@@ -6339,6 +6349,47 @@ const CAL_FF = [
 ];
 const CAL_FF_MARCAS = [...new Set(CAL_FF.map(x => x[0]))];
 function calFromFF(x) { return { n: x[1], brand: x[0], u: 'un', bq: 1, k: x[2], p: x[3], h: x[4], g: x[5], s: 'manual', q0: 1, ff: 1 }; }
+// Menus: produto principal + acompanhamento + bebida (valores somados numa só entrada)
+const CAL_MENU = {
+  "McDonald's": { medio: ['Batatas fritas médias', 400], grande: ['Batatas fritas grandes', 500] },
+  'Burger King': { medio: ['Batatas fritas médias', 400], grande: ['Batatas fritas grandes', 500] },
+  'KFC': { medio: ['Batatas fritas regulares', 400], grande: ['Batatas fritas grandes', 500] },
+  'Subway': { medio: ['Cookie', 400] }
+};
+// por 100 ml: kcal, proteína, hidratos, gordura
+const CAL_BEB = [['coca', 'Coca-Cola', 42, 0, 10.6, 0], ['zero', 'Coca-Cola Zero', 0.2, 0, 0, 0], ['icetea', 'Ice Tea', 19, 0, 4.6, 0], ['sumo', 'Sumo de laranja', 45, 0.7, 10, 0.2], ['agua', 'Água', 0, 0, 0, 0]];
+function calMenuCfg(it) {
+  if (!it || !it.ff || !CAL_MENU[it.brand]) return null;
+  if (/batatas|mcflurry|sundae|coleslaw|cookie|onion|pedaço/i.test(it.n)) return null;
+  return CAL_MENU[it.brand];
+}
+function calMenuItem() {
+  const base = _calA.base, m = _calA.menu || {}, cfg = calMenuCfg(base);
+  if (!cfg || !m.t || !cfg[m.t]) return { ...base };
+  const [sideN, ml] = cfg[m.t];
+  const side = CAL_FF.find(x => x[0] === base.brand && x[1] === sideN);
+  const bev = CAL_BEB.find(x => x[0] === m.b) || CAL_BEB[0], f = ml / 100;
+  const sum = (i, j) => Math.round((calN(base[i]) + (side ? side[j] : 0) + bev[j] * f) * 10) / 10;
+  const tam = m.t === 'grande' ? 'grande' : (Object.keys(cfg).length > 1 ? 'médio' : '');
+  return { ...base, n: 'Menu ' + base.n + (tam ? ' (' + tam + ')' : ''), k: Math.round(sum('k', 2)), p: sum('p', 3), h: sum('h', 4), g: sum('g', 5),
+    brand: base.brand + ' · ' + base.n + (side ? ' + ' + side[1] : '') + ' + ' + bev[1] + ' ' + String(ml / 1000).replace('.', ',') + ' L' };
+}
+function calMenuHTML() {
+  const cfg = calMenuCfg(_calA.base); if (!cfg) return '';
+  const m = _calA.menu || (_calA.menu = { t: '', b: 'coca' });
+  const opt = (t, l) => `<button type="button" class="${m.t === t ? 'on' : ''}" onclick="calMenuSet('t','${t}')">${l}</button>`;
+  const tams = Object.keys(cfg);
+  return `<div class="cal-menu"><label class="cal-lbl">Pedido</label>
+    <div class="cal-mseg">${opt('', 'Só o produto')}${tams.length > 1 ? opt('medio', 'Menu médio') + opt('grande', 'Menu grande') : opt('medio', 'Menu')}</div>
+    ${m.t ? `<label class="cal-lbl">Bebida</label><div class="cal-mbev">${CAL_BEB.map(x => `<button type="button" class="${m.b === x[0] ? 'on' : ''}" onclick="calMenuSet('b','${x[0]}')">${x[1]}</button>`).join('')}</div>` : ''}</div>`;
+}
+function calMenuSet(k, v) {
+  if (!_calA || !_calA.base) return;
+  const sel = document.getElementById('cal-meal'); if (sel) _calA.meal = sel.value;
+  const qv = document.getElementById('cal-qv'); if (qv) _calA.q = calN(qv.value) || 1;
+  _calA.menu = Object.assign(_calA.menu || { t: '', b: 'coca' }, { [k]: v });
+  _calA.item = calMenuItem(); calAddRender();
+}
 function calFFChip(m) { const i = document.getElementById('cal-q'); if (!i) return; i.value = m; calSearch(); i.focus(); }
 function calSearch() {
   const inp = document.getElementById('cal-q'), res = document.getElementById('cal-res'); if (!inp || !res) return;
@@ -6395,13 +6446,14 @@ async function calOffSearch() {
     el.innerHTML = its.length ? `<div class="cal-sec">Supermercado</div>` + its.map(row).join('') : '<div class="cal-empty">Sem produtos com esse nome. Tenta outro nome ou usa o código de barras.</div>';
   } catch (e) { el.innerHTML = '<div class="cal-empty">Não foi possível procurar agora. Verifica a ligação à internet.</div>'; }
 }
-function calPick(i) { const it = _calHits[i]; if (!it || !_calA) return; calScanStop(); _calA.item = { ...it }; _calA.q = it.q0; calAddRender(); }
+function calPick(i) { const it = _calHits[i]; if (!it || !_calA) return; calScanStop(); _calA.item = { ...it }; _calA.base = it.ff ? { ...it } : null; _calA.menu = null; _calA.q = it.q0; calAddRender(); }
 
 // ── Detalhe: quantidade, macros e adicionar ──
 function calDetailHTML() {
   const it = _calA.item, u = calUnit(it.u);
   const quick = u === 'un' ? [1, 2, 3, 4] : [50, 100, 150, 200, 250];
   return `<div class="cal-det"><h3>${escH(it.n)}</h3>${it.brand ? `<div class="cal-brand">${escH(it.brand)}</div>` : ''}
+    ${_calA.base && !_calA.editId ? calMenuHTML() : ''}
     <div class="cal-qty"><input class="cal-in" id="cal-qv" type="number" inputmode="decimal" min="0" step="any" value="${calR1(_calA.q)}" oninput="calDetailUpd()"><span>${u === 'un' ? 'un' : u}</span></div>
     <div class="cal-quick">${quick.map(v => `<button onclick="document.getElementById('cal-qv').value=${v};calDetailUpd()">${v}${u === 'un' ? '' : ' ' + u}</button>`).join('')}</div>
     <div class="cal-prev"><div><b id="cal-pk">0</b><span>kcal</span></div><div><b id="cal-pp">0</b><span>Proteína</span></div><div><b id="cal-ph">0</b><span>Hidratos</span></div><div><b id="cal-pg">0</b><span>Gordura</span></div></div>

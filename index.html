@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200031">
+<meta name="app-build" content="202612200032">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -2165,6 +2165,24 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .cal-photo b{font-size:15px}
 .cal-photo span{font-size:12.5px;color:var(--muted)}
 .cal-thumb{width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-bottom:12px;display:block}
+.cal-scanw{position:relative;overflow:hidden;border-radius:18px;margin-bottom:14px;background:#000;isolation:isolate}
+.cal-scanw img{display:block;width:100%;height:260px;object-fit:cover;filter:saturate(.85) brightness(.78)}
+.cal-sg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,40,40,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(255,40,40,.13) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(circle at 50% 50%,#000 40%,transparent 85%);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 40%,transparent 85%);opacity:.7}
+.cal-sl{position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(180deg,transparent,rgba(255,30,30,.28) 80%,rgba(255,60,60,.9) 98%,transparent);border-bottom:2px solid #ff3b3b;box-shadow:0 6px 18px rgba(255,0,0,.55);animation:calScan 2.2s cubic-bezier(.45,0,.55,1) infinite alternate;will-change:transform}
+@keyframes calScan{from{transform:translateY(-70px)}to{transform:translateY(260px)}}
+.cal-sc{position:absolute;width:26px;height:26px;border:3px solid #fff;opacity:.92;animation:calCorner 1.6s ease-in-out infinite}
+.cal-sc.tl{top:12px;left:12px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.cal-sc.tr{top:12px;right:12px;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.cal-sc.bl{bottom:12px;left:12px;border-right:0;border-top:0;border-bottom-left-radius:10px}
+.cal-sc.br{bottom:12px;right:12px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+@keyframes calCorner{50%{transform:scale(.86);opacity:.6}}
+.cal-sd{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 0 rgba(255,59,59,.7);opacity:0;animation:calDot 2.1s ease-out infinite}
+@keyframes calDot{0%{opacity:0;transform:scale(.4);box-shadow:0 0 0 0 rgba(255,59,59,.7)}15%{opacity:1;transform:scale(1)}70%{opacity:1;box-shadow:0 0 0 14px rgba(255,59,59,0)}100%{opacity:0;box-shadow:0 0 0 14px rgba(255,59,59,0)}}
+.cal-stx{position:relative;height:22px;text-align:center;font-size:14px;font-weight:600;color:var(--text,#fff)}
+.cal-stx span{position:absolute;inset:0;opacity:0;animation:calTx 6s infinite}
+.cal-stx span:nth-child(2){animation-delay:2s}.cal-stx span:nth-child(3){animation-delay:4s}
+@keyframes calTx{0%{opacity:0;transform:translateY(6px)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.cal-sl{animation:none;transform:translateY(95px)}.cal-sc,.cal-sd{animation:none}.cal-sd{opacity:1}.cal-stx span{animation:none}.cal-stx span:first-child{opacity:1}}
 .cal-ai-i{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
 .cal-ai-i input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto}
 .cal-ai-i .cal-g{width:74px;flex:0 0 auto;text-align:right;padding:8px 10px;font-size:14px}
@@ -6466,7 +6484,13 @@ function calAiHTML() {
       <input type="file" accept="image/*" capture="environment" hidden onchange="calPhoto(this)"></label>
     <div style="margin-top:12px"><input class="cal-in" id="cal-hint" maxlength="300" placeholder="Detalhes opcionais (ex.: arroz com 1 colher de azeite)"></div>
     <div class="cal-note">Para melhores resultados, fotografa o prato de cima, com boa luz. As quantidades são estimativas.</div>`;
-  if (ai.loading) return `${ai.img ? `<img class="cal-thumb" src="${ai.img}" alt="">` : ''}<div class="cal-spin"></div><div class="cal-msg">A analisar a refeição…</div>`;
+  if (ai.loading) return ai.img ? `<div class="cal-scanw" role="status" aria-label="A analisar a refeição">
+      <img src="${ai.img}" alt=""><i class="cal-sg"></i><i class="cal-sl"></i>
+      <b class="cal-sc tl"></b><b class="cal-sc tr"></b><b class="cal-sc bl"></b><b class="cal-sc br"></b>
+      <span class="cal-sd" style="left:28%;top:34%"></span><span class="cal-sd" style="left:64%;top:46%;animation-delay:.7s"></span><span class="cal-sd" style="left:42%;top:70%;animation-delay:1.4s"></span>
+    </div>
+    <div class="cal-stx" aria-hidden="true"><span>A identificar os alimentos…</span><span>A estimar as quantidades…</span><span>A calcular calorias e macros…</span></div>`
+    : `<div class="cal-spin"></div><div class="cal-msg">A analisar a refeição…</div>`;
   if (ai.err) return `${ai.img ? `<img class="cal-thumb" src="${ai.img}" alt="">` : ''}<div class="cal-empty" style="text-align:center;margin:6px 0 14px">${escH(ai.err)}</div><button class="cal-btn-s" style="width:100%" onclick="_calA.ai=null;calAddRender()">Tentar outra fotografia</button>`;
   const its = ai.itens || [];
   return `${ai.img ? `<img class="cal-thumb" src="${ai.img}" alt="">` : ''}

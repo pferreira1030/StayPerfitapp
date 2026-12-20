@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200030">
+<meta name="app-build" content="202612200031">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -120,6 +120,13 @@ window._sbFoodAI = async (body) => {
   return data;
 };
 
+// Permissões do aluno tal como estão no servidor (quem manda é o treinador)
+window._sbMyPerms = async (id) => {
+  const r = await sb.from('client_data').select('permissions:data->permissions').eq('client_id', id).maybeSingle();
+  if (r.error) throw r.error;
+  return (r.data && r.data.permissions) || null;
+};
+
 // ── Guardar: só envia o que mudou desde a última leitura/gravação ──
 window._sbSaveDB = async (db) => {
   const session = (await sb.auth.getSession()).data.session;
@@ -132,6 +139,11 @@ window._sbSaveDB = async (db) => {
     const s = J(data);
     if (snap.cd[id] === s) continue;
     if (snap.cd[id] !== undefined) {
+      if (!isAdmin) {
+        // o aluno nunca altera as suas permissões: usa sempre as do servidor
+        // (senão uma cópia antiga no telemóvel desligava o que o treinador ativou)
+        try { const sp = await window._sbMyPerms(id); if (sp) { data.permissions = sp; } } catch (e) {}
+      }
       jobs.push(sb.from('client_data').update({ data }).eq('client_id', id).then(unwrap).then(() => { snap.cd[id] = s; }));
     } else if (isAdmin) {
       jobs.push(sb.from('client_data').upsert({ client_id: id, data }, { onConflict: 'client_id' }).then(unwrap).then(() => { snap.cd[id] = s; }));
@@ -6033,6 +6045,22 @@ const calN = v => { const n = Number(String(v ?? '').replace(',', '.')); return 
 const calR1 = v => Math.round(calN(v) * 10) / 10;
 function calISO(d) { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
 function calPro() { return !!(appData && appData.permissions && appData.permissions.contadorPro); }
+// Pergunta ao servidor se o treinador ativou o Contador Pro (a cópia do telemóvel pode estar desatualizada)
+let _calPermT = 0;
+async function calSyncPerms(force) {
+  if (!currentUser || currentUser.role !== 'client' || !appData || !window._sbMyPerms) return;
+  if (!force && Date.now() - _calPermT < 15000) return;
+  _calPermT = Date.now();
+  try {
+    const sp = await window._sbMyPerms(currentUser.id);
+    if (!sp) return;
+    const was = calPro();
+    appData.permissions = Object.assign({}, appData.permissions || {}, sp);
+    try { const db = getDBSync(); if (db.clientsData && db.clientsData[currentUser.id]) { db.clientsData[currentUser.id].permissions = appData.permissions; localStorage.setItem(DB_KEY, JSON.stringify(db)); } } catch (e) {}
+    if (calPro() !== was && document.getElementById('cal-add-title') && typeof calAddRender === 'function') calAddRender();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') calSyncPerms(); });
 function calDayType(iso) { const d = new Date(iso + 'T12:00:00'); const wc = (appData && appData.weekColors) || []; return wc[(d.getDay() + 6) % 7] === 'descanso' ? 'descanso' : 'treino'; }
 function calTargets(iso) {
   const p = (appData && appData.perfil) || {}, t = calDayType(iso) === 'treino';
@@ -6123,6 +6151,7 @@ function calRender() {
 
 // ── Ecrã de adicionar ──
 function calAddOpen(meal, tab) {
+  calSyncPerms(true);
   _calA = { meal: meal || 'pa', tab: tab || 'pesquisa', item: null, editId: null, novo: null, ai: null };
   document.getElementById('cal-addv').classList.add('open');
   calAddRender();
@@ -6136,7 +6165,7 @@ function calAddBack() {
   if (_calA && (_calA.item || _calA.novo) && !_calA.editId) { _calA.item = null; _calA.novo = null; calAddRender(); return; }
   calAddClose();
 }
-function calTab(t) { if (!_calA) return; calScanStop(); _calA.tab = t; _calA.item = null; _calA.novo = null; calAddRender(); }
+function calTab(t) { if (!_calA) return; if (!calPro()) calSyncPerms(true); calScanStop(); _calA.tab = t; _calA.item = null; _calA.novo = null; calAddRender(); }
 function calMealSel(id) {
   return `<select class="cal-in" id="${id}" onchange="if(_calA)_calA.meal=this.value">${CAL_MEALS.map(([m, n]) => `<option value="${m}"${_calA.meal === m ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
 }

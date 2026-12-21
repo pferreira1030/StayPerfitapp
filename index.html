@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200036">
+<meta name="app-build" content="202612200037">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -2512,6 +2512,9 @@ i[class^="i-"]{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.
 .i-eye{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E")}
 .btn i[class^="i-"]{width:1.1em;height:1.1em}
 /* ---------- Plano de corrida ---------- */
+.sp-switch{display:flex;gap:4px;padding:4px;margin:0 0 16px;border-radius:14px;background:var(--surface2,rgba(255,255,255,.05));border:1px solid var(--border);max-width:360px}
+.sp-switch button{flex:1;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
+.sp-switch button.on{background:var(--accent);color:#000}
 .run-goal{display:flex;flex-direction:column;gap:2px;padding:14px 16px;margin-bottom:14px;border-radius:16px;
   background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
 .run-goal-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
@@ -3274,7 +3277,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
               <div class="perm-item"><div><div class="perm-label">Plano de Treino</div><div class="perm-desc">Editar exercícios e séries</div></div><label class="toggle"><input type="checkbox" id="perm-treino"><span class="toggle-slider"></span></label></div>
               <div class="perm-item"><div><div class="perm-label">Questionário</div><div class="perm-desc">Submeter check-ins</div></div><label class="toggle"><input type="checkbox" id="perm-questionario" checked><span class="toggle-slider"></span></label></div>
               <div class="perm-item"><div><div class="perm-label">Ver Progresso</div><div class="perm-desc">Ver gráficos e estatísticas</div></div><label class="toggle"><input type="checkbox" id="perm-progresso" checked><span class="toggle-slider"></span></label></div>
-              <div class="perm-item"><div><div class="perm-label">Plano de Corrida</div><div class="perm-desc">Mostrar o separador de corrida</div></div><label class="toggle"><input type="checkbox" id="perm-corrida"><span class="toggle-slider"></span></label></div>
+              <div class="perm-item"><div><div class="perm-label">Plano de Corrida</div><div class="perm-desc">Mostrar o separador de corrida</div></div><label class="toggle"><input type="checkbox" id="perm-corrida"><span class="toggle-slider"></span></label></div><div class="perm-item"><div><div class="perm-label">Plano de Natação</div><div class="perm-desc">Mostrar o plano de natação (no separador de corrida)</div></div><label class="toggle"><input type="checkbox" id="perm-natacao"><span class="toggle-slider"></span></label></div>
               <div class="perm-item"><div><div class="perm-label">Contador Pro (pago)</div><div class="perm-desc">Oferecer sem pagamento. O aluno também pode subscrever na app.</div></div><label class="toggle"><input type="checkbox" id="perm-contadorPro"><span class="toggle-slider"></span></label></div>
             </div>
           </div>
@@ -4371,14 +4374,14 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
       <div><label>Tipo</label><select id="crl-tipo"></select></div>
     </div>
     <div class="form-row cols-2">
-      <div><label>Distância (km)</label><input type="number" id="crl-dist" step="0.01" min="0" inputmode="decimal" placeholder="ex: 8.2" oninput="corridaUpdatePacePreview()"></div>
-      <div><label>Tempo (ex: 45:30)</label><input type="text" id="crl-tempo" inputmode="numeric" placeholder="ex: 45:30" oninput="corridaUpdatePacePreview()"></div>
+      <div><label id="crl-dist-lbl">Distância (km)</label><input type="number" id="crl-dist" step="0.01" min="0" inputmode="decimal" placeholder="ex: 8.2" oninput="corridaUpdatePacePreview()"></div>
+      <div><label>Tempo (mm:ss)</label><input type="text" id="crl-tempo" inputmode="numeric" placeholder="ex: 45:30" oninput="corridaUpdatePacePreview()"></div>
     </div>
     <div class="crl-pace" id="crl-pace">Ritmo médio: —</div>
     <label style="margin-top:12px;">Como te sentiste?</label>
     <div class="crl-feel" id="crl-feel"></div>
     <div class="form-row" style="margin-top:12px;"><div><label>Notas (opcional)</label><textarea id="crl-notas" placeholder="Ex: vento forte, dor ligeira no gémeo..." style="min-height:64px;"></textarea></div></div>
-    <button class="btn btn-accent" style="width:100%;justify-content:center;margin-top:4px;" onclick="saveCorridaLog()">Guardar corrida</button>
+    <button class="btn btn-accent" style="width:100%;justify-content:center;margin-top:4px;" onclick="saveCorridaLog()" id="crl-save">Guardar corrida</button>
   </div>
 </div>
 
@@ -4414,6 +4417,32 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
       <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="ngMakeLink(false)">Só criar o link</button>
     </div>
     <div id="ngl-result" style="margin-top:14px;"></div>
+  </div>
+</div>
+<!-- GERAR PLANO DE NATAÇÃO -->
+<div class="modal-overlay" id="modal-natacao-gen" onclick="if(event.target===this)closeModal('modal-natacao-gen')">
+  <div class="modal" style="max-width:480px;">
+    <button class="modal-close" onclick="closeModal('modal-natacao-gen')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="modal-title">Gerar plano de natação</div>
+    <div style="font-size:13px;color:var(--muted);margin:-10px 0 16px;">Cria um plano progressivo com técnica, séries, limiar e contínuos longos, semanas de descarga e afinação antes da prova. Depois podes ajustar tudo.</div>
+    <div class="form-row cols-2">
+      <div><label>Objetivo</label><select id="nag-goal" onchange="natacaoGenHint()"><option value="750">Sprint (750 m)</option><option value="1500">1500 m / Olímpico</option><option value="1900">Meio Ironman (1,9 km)</option><option value="3800">Ironman (3,8 km)</option><option value="forma">Manter a forma</option></select></div>
+      <div><label>Nível</label><select id="nag-level" onchange="natacaoGenHint()"><option value="ini">Iniciante</option><option value="int">Intermédio</option><option value="av">Avançado</option></select></div>
+    </div>
+    <div class="form-row cols-2">
+      <div><label>Treinos por semana</label><select id="nag-days"><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label>Número de semanas</label><input type="number" id="nag-weeks" min="3" max="30" inputmode="numeric"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div><label>Data de início</label><input type="date" id="nag-start"></div>
+      <div><label>Tempo atual nos 400 m (opcional)</label><input type="text" id="nag-ref" inputmode="numeric" placeholder="ex: 8:00" oninput="natacaoGenHint()"></div>
+    </div>
+    <div class="form-row cols-1" id="nag-target-row">
+      <div><label>Tempo objetivo na prova</label><input type="text" id="nag-target" inputmode="numeric" placeholder="ex: 30:00" oninput="natacaoGenHint()"></div>
+    </div>
+    <div id="nag-hint" class="crg-hint"></div>
+    <div style="font-size:12px;color:var(--muted);margin:-4px 0 14px;">Todas as sessões ficam com metros, ritmo por 100 m e descrição da série. O ritmo vem do tempo nos 400 m; sem ele, é estimado pelo tempo objetivo ou pelo nível.</div>
+    <button class="btn btn-accent" style="width:100%;justify-content:center;" onclick="natacaoGenerate()">Gerar plano</button>
   </div>
 </div>
 <!-- GERAR PLANO DE CORRIDA -->
@@ -6044,6 +6073,7 @@ function loadClientPerms(clientId) {
   document.getElementById('perm-questionario').checked=!!p.questionario;
   document.getElementById('perm-progresso').checked=!!p.progresso;
   document.getElementById('perm-corrida').checked=!!p.corrida;
+  document.getElementById('perm-natacao').checked=!!p.natacao;
   document.getElementById('perm-contadorPro').checked=!!p.contadorPro;
 }
 
@@ -6059,6 +6089,7 @@ function saveClientPerms(silent) {
     questionario:document.getElementById('perm-questionario').checked,
     progresso:document.getElementById('perm-progresso').checked,
     corrida:document.getElementById('perm-corrida').checked,
+    natacao:document.getElementById('perm-natacao').checked,
     contadorPro:document.getElementById('perm-contadorPro').checked,
   };
   setClientData(clientId, cd);
@@ -9148,18 +9179,20 @@ function phTable(pts, unit, label) {
   if (!pts.length) return '';
   return `<div class="ph-table"><div class="ph-th"><span>${label}</span><span>Data</span></div>${pts.slice().reverse().map(p => `<div class="ph-tr"><span>${p.v}${unit}</span><span>${phDateFull(p.d)}</span></div>`).join('')}</div>`;
 }
-const PH_TABS = [['resumo', 'Resumo'], ['peso', 'Peso (kg)'], ['sono', 'Sono (h)'], ['passos', 'Passos'], ['fotos', 'Fotos'], ['cargas', 'Registo de cargas'], ['corrida', 'Corrida']];
+const PH_TABS = [['resumo', 'Resumo'], ['peso', 'Peso (kg)'], ['sono', 'Sono (h)'], ['passos', 'Passos'], ['fotos', 'Fotos'], ['cargas', 'Registo de cargas'], ['corrida', 'Corrida'], ['natacao', 'Natação']];
 function renderProgressHub(elId, cd) {
   const el = document.getElementById(elId); if (!el) return;
   PH[elId] = PH[elId] || { tab: 'peso' };
   PH[elId].cd = cd;
   const tab = PH[elId].tab;
-  const hasRun = !!(cd.corrida && ((cd.corrida.registos||[]).length || (cd.corrida.semanas||[]).length));
-  if (tab === 'corrida' && !hasRun) PH[elId].tab = 'resumo';
-  const tabs = `<div class="ph-tabs">${PH_TABS.filter(([k]) => k !== 'corrida' || hasRun).map(([k, l]) => `<button class="ph-tab ${tab === k ? 'on' : ''}" onclick="phTab('${elId}','${k}')">${l}</button>`).join('')}</div>`;
+  const hasSp = k => !!(cd[k] && ((cd[k].registos||[]).length || (cd[k].semanas||[]).some(w => (w.sessoes||[]).length)));
+  const hasRun = hasSp('corrida'), hasSwim = hasSp('natacao');
+  if ((tab === 'corrida' && !hasRun) || (tab === 'natacao' && !hasSwim)) PH[elId].tab = 'resumo';
+  const tabs = `<div class="ph-tabs">${PH_TABS.filter(([k]) => (k !== 'corrida' || hasRun) && (k !== 'natacao' || hasSwim)).map(([k, l]) => `<button class="ph-tab ${tab === k ? 'on' : ''}" onclick="phTab('${elId}','${k}')">${l}</button>`).join('')}</div>`;
   let body = '';
-  if (PH[elId].tab === 'corrida') {
-    body = phCorrida(cd.corrida);
+  if (PH[elId].tab === 'corrida' || PH[elId].tab === 'natacao') {
+    const _prev = _sport; _sport = PH[elId].tab;
+    try { body = phCorrida(cd[_sport]); } finally { _sport = _prev; }
   } else if (tab === 'sono') {
     const rowsS = (cd.diario || []).map(e => ({ d: e.data, h: phNum(e.sono), q: phNum(e.eficacia) })).filter(r => r.d && ((r.h !== null && r.h > 0) || r.q !== null)).sort((a, b) => a.d.localeCompare(b.d));
     const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
@@ -9217,7 +9250,8 @@ function phCorrida(c) {
   const totSec = regs.reduce((a,r) => a + r.tempoSeg, 0);
   const now = new Date(), d28 = runIso(new Date(now - 28*864e5)), d56 = runIso(new Date(now - 56*864e5));
   const win = (a, b) => regs.filter(r => r.data >= a && (!b || r.data < b));
-  const pace = arr => { const km = arr.reduce((x,r)=>x+parseFloat(r.distancia),0); return km ? arr.reduce((x,r)=>x+r.tempoSeg,0)/km : 0; };
+  const S = SP();
+  const pace = arr => { const km = arr.reduce((x,r)=>x+parseFloat(r.distancia),0); return km ? arr.reduce((x,r)=>x+r.tempoSeg,0)*S.div/km : 0; };
   const pNow = pace(win(d28)), pPrev = pace(win(d56, d28));
   const diff = pNow && pPrev ? Math.round(pPrev - pNow) : null;
   const wi = semanas.length ? corridaWeekInfo({ ...c, semanas }) : null;
@@ -9227,20 +9261,20 @@ function phCorrida(c) {
   const adh = planned ? Math.min(100, Math.round(doneSess / planned * 100)) : null;
   const rec = corridaRecords({ registos: c.registos || [] });
   const kpis = `<div class="ph-kpis">
-    ${k('Distância total', f1(totKm) + ' km', regs.length + (regs.length === 1 ? ' corrida' : ' corridas'))}
-    ${k('Tempo a correr', fmtRunTime(totSec), 'soma de todas as corridas')}
-    ${k('Ritmo médio (28 dias)', pNow ? fmtPaceSec(pNow) + ' /km' : '—', diff === null ? 'sem dados do mês anterior' : diff > 0 ? `${diff} s/km mais rápido que antes` : diff < 0 ? `${-diff} s/km mais lento que antes` : 'igual ao mês anterior')}
+    ${k('Distância total', fmtDist(totKm), regs.length + ' ' + (regs.length === 1 ? S.reg : S.regs))}
+    ${k(_sport === 'natacao' ? 'Tempo a nadar' : 'Tempo a correr', fmtRunTime(totSec), 'soma de todos os registos')}
+    ${k('Ritmo médio (28 dias)', pNow ? fmtPaceSec(pNow) + ' ' + S.PU : '—', diff === null ? 'sem dados do mês anterior' : diff > 0 ? `${diff} s${S.PU} mais rápido que antes` : diff < 0 ? `${-diff} s${S.PU} mais lento que antes` : 'igual ao mês anterior')}
     ${k('Cumprimento do plano', adh === null ? '—' : adh + '%', planned ? `${doneSess} de ${planned} sessões até à semana ${upTo}` : 'sem sessões previstas até agora')}
-    ${k('Corrida mais longa', rec.longest ? fmtKm(rec.longest.distancia) + ' km' : '—', rec.longest ? phDateFull(rec.longest.data) : 'sem registos')}
-    ${k('Melhor ritmo (3 km ou mais)', rec.fast ? fmtPace(rec.fast.tempoSeg, rec.fast.distancia) : '—', rec.fast ? fmtKm(rec.fast.distancia) + ' km em ' + phDateFull(rec.fast.data) : 'sem registos')}
+    ${k(S.longest, rec.longest ? fmtDist(rec.longest.distancia) : '—', rec.longest ? phDateFull(rec.longest.data) : 'sem registos')}
+    ${k('Melhor ritmo (' + S.fastLbl + ')', rec.fast ? fmtPace(rec.fast.tempoSeg, rec.fast.distancia) : '—', rec.fast ? fmtDist(rec.fast.distancia) + ' em ' + phDateFull(rec.fast.data) : 'sem registos')}
   </div>`;
-  const pacePts = regs.map(r => ({ d: r.data, v: Math.round(r.tempoSeg / parseFloat(r.distancia) / 60 * 100) / 100, sub: fmtPace(r.tempoSeg, r.distancia) + ' · ' + fmtKm(r.distancia) + ' km' }));
+  const pacePts = regs.map(r => ({ d: r.data, v: Math.round(r.tempoSeg * S.div / parseFloat(r.distancia) / 60 * 100) / 100, sub: fmtPace(r.tempoSeg, r.distancia) + ' · ' + fmtDist(r.distancia) }));
   const distPts = regs.map(r => ({ d: r.data, v: parseFloat(r.distancia), sub: fmtRunTime(r.tempoSeg) + ' · ' + fmtPace(r.tempoSeg, r.distancia) }));
   return kpis + `
     ${semanas.length > 1 ? `<div class="ph-card"><div class="card-title" style="margin-bottom:10px">Volume por semana: planeado e feito</div>${corridaWeeksChart({ ...c, semanas, registos: c.registos || [] }, upTo || 1, null)}</div>` : ''}
-    <div class="ph-card"><div class="card-title" style="margin-bottom:4px">Ritmo por corrida</div><div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Em minutos por km: quanto mais baixo, mais rápido.</div>${lineChartHTML(pacePts, ' min/km')}</div>
-    <div class="ph-card"><div class="card-title" style="margin-bottom:8px">Distância por corrida</div>${lineChartHTML(distPts, ' km')}</div>
-    ${regs.length ? `<div class="ph-card"><div class="card-title" style="margin-bottom:10px">Registos</div><div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Distância</th><th>Tempo</th><th>Ritmo</th><th>Sensação</th></tr></thead><tbody>${regs.slice().reverse().map(r => `<tr><td>${phDateFull(r.data)}</td><td>${fmtKm(r.distancia)} km</td><td>${fmtRunTime(r.tempoSeg)}</td><td>${fmtPace(r.tempoSeg, r.distancia)}</td><td>${r.sensacao ? RUN_FEELS[r.sensacao-1] : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
+    <div class="ph-card"><div class="card-title" style="margin-bottom:4px">Ritmo por ${_sport === 'natacao' ? 'treino' : 'corrida'}</div><div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Em minutos por ${_sport === 'natacao' ? '100 m' : 'km'}: quanto mais baixo, mais rápido.</div>${lineChartHTML(pacePts, ' min' + S.PU)}</div>
+    <div class="ph-card"><div class="card-title" style="margin-bottom:8px">Distância por ${_sport === 'natacao' ? 'treino' : 'corrida'}</div>${lineChartHTML(distPts, ' ' + S.U)}</div>
+    ${regs.length ? `<div class="ph-card"><div class="card-title" style="margin-bottom:10px">Registos</div><div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Distância</th><th>Tempo</th><th>Ritmo</th><th>Sensação</th></tr></thead><tbody>${regs.slice().reverse().map(r => `<tr><td>${phDateFull(r.data)}</td><td>${fmtDist(r.distancia)}</td><td>${fmtRunTime(r.tempoSeg)}</td><td>${fmtPace(r.tempoSeg, r.distancia)}</td><td>${r.sensacao ? RUN_FEELS[r.sensacao-1] : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 }
 function phTab(elId, t) { PH[elId].tab = t; renderProgressHub(elId, PH[elId].cd); }
 function phCarga(elId, nome) {
@@ -9329,7 +9363,7 @@ function buildMobileNav() {
       {id:'questionario', icon:'check', label:'Check-in'},
     ];
     _moreItems = [
-      ...(corridaEnabled() ? [{id:'corrida', label:'Corrida'}] : []),
+      ...(sportsEnabled() ? [{id:'corrida', label: (appData && appData.permissions && appData.permissions.natacao) ? ((appData.permissions.corrida) ? 'Corrida e Natação' : 'Natação') : 'Corrida'}] : []),
       {id:'diario', label:'Diário'}, {id:'progresso', label:'Progresso'},
       {id:'receitas', label:'Receitas'},
       {id:'conversora', label:'Conversora'},
@@ -9468,7 +9502,7 @@ function showPanel(panelId, navEl) {
     panelId = 'admin-overview';
     navEl = document.getElementById('nav-overview');
   }
-  if (panelId === 'corrida' && currentUser && currentUser.role !== 'admin' && !corridaEnabled()) {
+  if (panelId === 'corrida' && currentUser && currentUser.role !== 'admin' && !sportsEnabled()) {
     panelId = 'dashboard';
     navEl = document.getElementById('nav-dashboard');
   }
@@ -9491,6 +9525,7 @@ function showPanel(panelId, navEl) {
     'lista-compras':'Lista de Compras',
     'questionario':'Questionário','progresso':'Progresso','perfil':'Perfil','ebooks':'E-books'
   };
+  if (panelId === 'corrida' && currentUser && currentUser.role !== 'admin' && appData) { const _pm = appData.permissions || {}; titles.corrida = _pm.natacao && !_pm.corrida ? 'Plano de Natação' : _pm.natacao ? 'Corrida e Natação' : 'Plano de Corrida'; }
   setText('page-title', titles[panelId]||panelId);
   calBtnSync(panelId);
   if (panelId==='questionario') buildQuestionnaire();
@@ -11275,6 +11310,41 @@ const RUN_TYPES = [
   {id:'prova',     label:'Prova',          color:'#e8213f'},
   {id:'outro',     label:'Outro',          color:'#8d8d96'},
 ];
+const SWIM_TYPES = [
+  {id:'tecnica',   label:'Técnica',            color:'#64d2ff'},
+  {id:'aerobio',   label:'Aeróbio leve',       color:'#30d158'},
+  {id:'recup',     label:'Recuperação',        color:'#64a8ff'},
+  {id:'series',    label:'Séries',             color:'#ff453a'},
+  {id:'limiar',    label:'Limiar',             color:'#ff9f0a'},
+  {id:'velocidade',label:'Velocidade',         color:'#bf5af2'},
+  {id:'longo',     label:'Contínuo longo',     color:'#ffd60a'},
+  {id:'prova',     label:'Prova',              color:'#e8213f'},
+  {id:'outro',     label:'Outro',              color:'#8d8d96'},
+];
+// Desporto ativo no separador (corrida ou natação). A natação guarda distâncias em metros e ritmos por 100 m.
+let _sport = 'corrida';
+const SPORTS = {
+  corrida: { key:'corrida', nome:'Corrida', plano:'Plano de corrida', U:'km', PU:'/km', div:1, refKey:'ref5k', refDist:5, refMin:600, refLbl:'Tempo nos 5 km', refPh:'ex: 27:30',
+    fastMin:3, fastLbl:'3 km ou mais', defPace:6.5, defTipo:'leve', reg:'corrida', regs:'corridas', guardado:'Corrida guardada', longest:'Corrida mais longa', extra:'+ Registar corrida extra',
+    distLbl:'Distância (km)', distStep:'0.1', distPh:'8', ritmoPh:'5:30', descPh:"ex: 10' aquecimento + 6×800m a 4:30 (rec. 2') + 10' calma",
+    objPh:'ex: 10 km abaixo de 50 min', notasPh:'ex: Aquece 10 min antes de cada sessão. Hidrata bem nos longões.',
+    zoneIds:['recup','leve','longo','fartlek','tempo','interv'], preds:[[5,'5 km'],[10,'10 km'],[21.0975,'Meia maratona'],[42.195,'Maratona']] },
+  natacao: { key:'natacao', nome:'Natação', plano:'Plano de natação', U:'m', PU:'/100 m', div:100, refKey:'ref400', refDist:400, refMin:150, refLbl:'Tempo nos 400 m', refPh:'ex: 8:00',
+    fastMin:400, fastLbl:'400 m ou mais', defPace:2.3, defTipo:'aerobio', reg:'treino de natação', regs:'treinos', guardado:'Treino de natação guardado', longest:'Treino mais longo', extra:'+ Registar treino extra',
+    distLbl:'Distância (m)', distStep:'50', distPh:'2000', ritmoPh:'2:00', descPh:"ex: 400 m aquecimento + 8×100 m a 1:50 (desc. 20'') + 200 m solto",
+    objPh:'ex: 1500 m abaixo de 30 min', notasPh:'ex: Usa pull-buoy nas séries de braços. Respira a cada 3 braçadas no aquecimento.',
+    zoneIds:['recup','tecnica','aerobio','longo','limiar','series','velocidade'], preds:[[400,'400 m'],[750,'750 m'],[1500,'1500 m'],[1900,'1,9 km'],[3800,'3,8 km']] }
+};
+function SP() { return SPORTS[_sport] || SPORTS.corrida; }
+function sportTypes() { return _sport === 'natacao' ? SWIM_TYPES : RUN_TYPES; }
+function fmtDistN(v) { const n = parseFloat(v); if (isNaN(n)) return '—'; return _sport === 'natacao' ? Math.round(n).toLocaleString('pt-PT') : fmtKm(n); }
+function fmtDist(v) { return fmtDistN(v) + ' ' + SP().U; }
+function sportsEnabled(data) { data = data || appData; const p = data && data.permissions; return !!(p && (p.corrida || p.natacao)); }
+function sportSwitchHTML(fn, show) {
+  if (!show) return '';
+  return `<div class="sp-switch" role="tablist">${['corrida','natacao'].map(k => `<button role="tab" class="${_sport === k ? 'on' : ''}" aria-selected="${_sport === k}" onclick="${fn}('${k}')">${SPORTS[k].nome}</button>`).join('')}</div>`;
+}
+function setSport(k, rerender) { if (!SPORTS[k] || _sport === k) return; _sport = k; _corridaWeek = null; _cdCorridaWeek = 0; if (rerender) rerender(); }
 const RUN_DAYS = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
 const RUN_DAYS_SHORT = ['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
 const RUN_FEELS = ['Muito mal','Mal','Normal','Bem','Ótimo'];
@@ -11283,18 +11353,19 @@ let _corridaWeek = null, _cdCorridaWeek = 0, _crlFeel = 3;
 function escH(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function runType(id) { return RUN_TYPES.find(t => t.id === id) || RUN_TYPES[RUN_TYPES.length-1]; }
+function runType(id) { const T = sportTypes(); return T.find(t => t.id === id) || T[T.length-1]; }
 function getCorrida(data) {
   data = data || appData;
   if (!data) return null;
-  if (!data.corrida) data.corrida = { objetivo:'', notas:'', semanaAtual:1, semanas:[{sessoes:[]}], registos:[] };
-  const c = data.corrida;
+  const K = SP().key;
+  if (!data[K]) data[K] = { objetivo:'', notas:'', semanaAtual:1, semanas:[{sessoes:[]}], registos:[] };
+  const c = data[K];
   if (!Array.isArray(c.semanas) || !c.semanas.length) c.semanas = [{sessoes:[]}];
   if (!Array.isArray(c.registos)) c.registos = [];
   if (!c.semanaAtual) c.semanaAtual = 1;
   return c;
 }
-function corridaEnabled(data) { data = data || appData; return !!(data && data.permissions && data.permissions.corrida); }
+function corridaEnabled(data) { data = data || appData; return !!(data && data.permissions && data.permissions[SP().key]); }
 function corridaUid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 // "45:30" → 2730s ; "1:02:10" → 3730s ; "45" → 2700s
 function parseRunTime(str) {
@@ -11312,8 +11383,8 @@ function fmtRunTime(sec) {
 }
 function fmtPace(sec, km) {
   if (!sec || !km) return '—';
-  const p = sec / km;
-  return `${Math.floor(p/60)}:${String(Math.round(p%60)).padStart(2,'0')} /km`;
+  const p = Math.round(sec * SP().div / km);
+  return `${Math.floor(p/60)}:${String(p%60).padStart(2,'0')} ${SP().PU}`;
 }
 function fmtKm(v) { const n = parseFloat(v); return isNaN(n) ? '—' : (Math.round(n*100)/100).toString().replace('.', ','); }
 
@@ -11337,33 +11408,38 @@ function corridaWeekDates(c, i) {
 }
 
 // ---- Zonas de ritmo a partir do tempo de referência nos 5 km ----
+const SWIM_ZONES = {
+  recup: [1.22, 1.32], tecnica: [1.15, 1.25], aerobio: [1.10, 1.18], longo: [1.08, 1.14],
+  limiar: [1.01, 1.05], series: [0.97, 1.01], velocidade: [0.90, 0.95]
+};
+function sportZones() { return _sport === 'natacao' ? SWIM_ZONES : RUN_ZONES; }
 const RUN_ZONES = {
   recup:  [1.30, 1.40], leve: [1.20, 1.30], longo: [1.18, 1.28], fartlek: [1.05, 1.15],
   tempo:  [1.05, 1.09], interv: [0.97, 1.01]
 };
-function corridaRef(c) { const s = parseRunTime(c && c.ref5k); return s > 600 ? s / 5 : 0; }
+function corridaRef(c) { const S = SP(), s = parseRunTime(c && c[S.refKey]); return s >= S.refMin ? s / (S.refDist / S.div) : 0; }
 function fmtPaceSec(p) { p = Math.round(p); return `${Math.floor(p/60)}:${String(p%60).padStart(2,'0')}`; }
 function corridaZone(c, tipo) {
   const p = corridaRef(c); if (!p) return '';
   if (tipo === 'prova') return corridaRacePace(c) ? fmtPaceSec(corridaRacePace(c)) : '';
-  const z = RUN_ZONES[tipo]; if (!z) return '';
+  const z = sportZones()[tipo]; if (!z) return '';
   return `${fmtPaceSec(p*z[0])}–${fmtPaceSec(p*z[1])}`;
 }
 function corridaZoneMid(c, tipo) {
   const p = corridaRef(c); if (!p) return 0;
   if (tipo === 'prova') return corridaRacePace(c);
-  const z = RUN_ZONES[tipo]; return z ? p * (z[0]+z[1]) / 2 : 0;
+  const z = sportZones()[tipo]; return z ? p * (z[0]+z[1]) / 2 : 0;
 }
 // Previsão de Riegel: T2 = T1 × (D2/D1)^1.06
-function corridaPredict(c, km) { const t = parseRunTime(c && c.ref5k); return t > 600 ? t * Math.pow(km/5, 1.06) : 0; }
-function corridaRacePace(c) { const km = parseFloat(c.provaKm) || 0; if (!km) return 0; const t = parseRunTime(c.tempoAlvo); return t >= 600 ? t / km : corridaPredict(c, km) / km; }
+function corridaPredict(c, km) { const S = SP(), t = parseRunTime(c && c[S.refKey]); return t >= S.refMin ? t * Math.pow(km/S.refDist, 1.06) : 0; }
+function corridaRacePace(c) { const S = SP(), km = parseFloat(c.provaKm) || 0; if (!km) return 0; const t = parseRunTime(c.tempoAlvo); return (t >= S.refMin ? t : corridaPredict(c, km)) * S.div / km; }
 function corridaZonesHTML(c) {
   if (!corridaRef(c)) return '';
-  const rows = ['recup','leve','longo','fartlek','tempo','interv'].map(id => {
+  const rows = SP().zoneIds.map(id => {
     const t = runType(id);
-    return `<div class="run-zone" style="--rt:${t.color}"><span><span class="run-dot"></span>${t.label}</span><b>${corridaZone(c,id)} /km</b></div>`;
+    return `<div class="run-zone" style="--rt:${t.color}"><span><span class="run-dot"></span>${t.label}</span><b>${corridaZone(c,id)} ${SP().PU}</b></div>`;
   }).join('');
-  const preds = [[5,'5 km'],[10,'10 km'],[21.0975,'Meia maratona'],[42.195,'Maratona']]
+  const preds = SP().preds
     .map(([k,l]) => `<div class="run-pred"><span>${l}</span><b>${fmtRunTime(corridaPredict(c,k))}</b></div>`).join('');
   return `<div class="run-zones">${rows}</div>
     <div class="run-pred-title">Tempos previstos com a forma atual</div><div class="run-preds">${preds}</div>`;
@@ -11374,10 +11450,11 @@ function corridaWeeksChart(c, cur, onClickFn) {
   // Se alguma sessão só tem duração (sem km), o volume é mostrado em minutos para todas as semanas
   const sess = c.semanas.flatMap(s => s.sessoes||[]);
   const useMin = sess.some(x => !(parseFloat(x.distancia) > 0) && parseFloat(x.duracao) > 0);
-  const paceOf = x => { const m = String(x.ritmo||'').match(/(\d+)[:'](\d{1,2})/); return m ? (+m[1] + +m[2]/60) : 6.5; };
-  const sessVal = x => useMin ? (parseFloat(x.duracao) > 0 ? parseFloat(x.duracao) : (parseFloat(x.distancia)||0) * paceOf(x)) : (parseFloat(x.distancia)||0);
-  const regVal = r => useMin ? (r.tempoSeg > 0 ? r.tempoSeg/60 : (parseFloat(r.distancia)||0) * 6.5) : (parseFloat(r.distancia)||0);
-  const unit = useMin ? 'min' : 'km';
+  const S = SP();
+  const paceOf = x => { const m = String(x.ritmo||'').match(/(\d+)[:'](\d{1,2})/); return m ? (+m[1] + +m[2]/60) : S.defPace; };
+  const sessVal = x => useMin ? (parseFloat(x.duracao) > 0 ? parseFloat(x.duracao) : (parseFloat(x.distancia)||0) / S.div * paceOf(x)) : (parseFloat(x.distancia)||0);
+  const regVal = r => useMin ? (r.tempoSeg > 0 ? r.tempoSeg/60 : (parseFloat(r.distancia)||0) / S.div * S.defPace) : (parseFloat(r.distancia)||0);
+  const unit = useMin ? 'min' : S.U;
   const data = c.semanas.map((s, i) => ({
     plan: (s.sessoes||[]).reduce((a,x) => a + sessVal(x), 0),
     done: c.registos.filter(r => r.semana === i+1).reduce((a,r) => a + regVal(r), 0)
@@ -11389,7 +11466,7 @@ function corridaWeeksChart(c, cur, onClickFn) {
       <span class="run-bar-col"><span class="run-bar-plan" style="height:${d.plan/max*100}%"></span><span class="run-bar-done" style="height:${Math.min(d.done,max)/max*100}%"></span></span>
       <span class="run-bar-lbl">S${i+1}</span>
     </button>`).join('')}</div>
-    <div class="run-chart-legend"><span><i class="lg-plan"></i>Planeado</span><span><i class="lg-done"></i>Feito</span><span class="run-chart-unit">Valores em ${useMin ? 'minutos' : 'km'}</span></div>`;
+    <div class="run-chart-legend"><span><i class="lg-plan"></i>Planeado</span><span><i class="lg-done"></i>Feito</span><span class="run-chart-unit">Valores em ${useMin ? 'minutos' : (S.U === 'm' ? 'metros' : 'km')}</span></div>`;
 }
 
 // ---- Recordes pessoais ----
@@ -11397,7 +11474,7 @@ function corridaRecords(c) {
   const r = c.registos.filter(x => parseFloat(x.distancia) > 0 && x.tempoSeg > 0);
   const km = r.reduce((a,x) => a + parseFloat(x.distancia), 0);
   const longest = r.reduce((m,x) => parseFloat(x.distancia) > (m?parseFloat(m.distancia):0) ? x : m, null);
-  const fast = r.filter(x => parseFloat(x.distancia) >= 3).reduce((m,x) => (!m || x.tempoSeg/x.distancia < m.tempoSeg/m.distancia) ? x : m, null);
+  const fast = r.filter(x => parseFloat(x.distancia) >= SP().fastMin).reduce((m,x) => (!m || x.tempoSeg/x.distancia < m.tempoSeg/m.distancia) ? x : m, null);
   return { km, n: r.length, longest, fast };
 }
 
@@ -11859,17 +11936,124 @@ function renderCheckinCard() {
     </div>`;
 }
 // ---- Visibilidade do separador ----
+// ---- Gerador automático de plano de natação ----
+const SWIM_GOALS = {
+  '750':  { m: 750,  label: 'Sprint (750 m)',        peak: 1.3, taper: 1 },
+  '1500': { m: 1500, label: '1500 m / Olímpico',     peak: 1.4, taper: 1 },
+  '1900': { m: 1900, label: 'Meio Ironman (1,9 km)', peak: 1.5, taper: 2 },
+  '3800': { m: 3800, label: 'Ironman (3,8 km)',      peak: 1.6, taper: 2 },
+  'forma': { m: 0,   label: 'Manter a forma',        peak: 1.3, taper: 0 }
+};
+const SWIM_LEVEL_M = { ini: 1300, int: 2300, av: 3300 };      // metros por sessão no início
+const SWIM_LEVEL_400 = { ini: 570, int: 450, av: 360 };       // 400 m típicos por nível (s)
+const SWIM_DAYSETS = { 2:[1,4], 3:[0,2,5], 4:[0,1,3,5], 5:[0,1,2,4,5] };
+function openNatacaoGen() {
+  const c = getCorrida();
+  document.getElementById('nag-goal').value = c.provaKm ? String(Object.keys(SWIM_GOALS).find(k => SWIM_GOALS[k].m && Math.abs(SWIM_GOALS[k].m - c.provaKm) < 60) || '1500') : 'forma';
+  document.getElementById('nag-level').value = c.nivel || 'int';
+  document.getElementById('nag-days').value = String(Math.min(Math.max(c.diasSemana || 3, 2), 5));
+  document.getElementById('nag-weeks').value = String(Math.max(c.semanas.length > 1 ? c.semanas.length : 8, 4));
+  document.getElementById('nag-start').value = c.inicio || runIso(runMonday(new Date(Date.now() + 6*86400000)));
+  document.getElementById('nag-ref').value = c.ref400 || '';
+  document.getElementById('nag-target').value = c.tempoAlvo || '';
+  natacaoGenHint();
+  openModal('modal-natacao-gen');
+}
+function natacaoGenPaces() {
+  const G = SWIM_GOALS[document.getElementById('nag-goal').value] || SWIM_GOALS['1500'];
+  const level = document.getElementById('nag-level').value;
+  const refIn = parseRunTime(document.getElementById('nag-ref').value.trim());
+  const target = G.m ? parseRunTime(document.getElementById('nag-target').value.trim()) : 0;
+  let ref = refIn >= 150 ? refIn : 0, src = 'ref';
+  if (!ref && target >= 150) { ref = target * Math.pow(400 / G.m, 1.06) * 1.02; src = 'alvo'; }
+  if (!ref) { ref = SWIM_LEVEL_400[level] || SWIM_LEVEL_400.int; src = 'nivel'; }
+  const p100 = ref / 4;
+  const racePace = G.m ? (target >= 150 ? target / G.m * 100 : ref * Math.pow(G.m / 400, 1.06) / G.m * 100) : 0;
+  return { G, ref, p100, src, target, racePace };
+}
+function natacaoGenHint() {
+  const el = document.getElementById('nag-hint'); if (!el) return;
+  const row = document.getElementById('nag-target-row'); if (row) row.style.display = document.getElementById('nag-goal').value === 'forma' ? 'none' : '';
+  const { p100, src, racePace } = natacaoGenPaces();
+  const z = t => { const r = SWIM_ZONES[t]; return `${fmtPaceSec(p100*r[0])}–${fmtPaceSec(p100*r[1])}`; };
+  el.innerHTML = `<div class="crg-hint-t">Ritmos por 100 m ${src === 'ref' ? 'pelo tempo nos 400 m' : src === 'alvo' ? 'estimados pelo tempo objetivo' : 'estimados pelo nível'}</div>
+    <div class="crg-hint-g">${racePace ? `<span>Prova <b>${fmtPaceSec(racePace)}</b></span>` : ''}<span>Aeróbio <b>${z('aerobio')}</b></span><span>Limiar <b>${z('limiar')}</b></span><span>Séries <b>${z('series')}</b></span></div>`;
+}
+function natacaoGenerate() {
+  const goalId = document.getElementById('nag-goal').value, G = SWIM_GOALS[goalId] || SWIM_GOALS['1500'];
+  const level = document.getElementById('nag-level').value;
+  const days = Math.min(Math.max(parseInt(document.getElementById('nag-days').value) || 3, 2), 5);
+  const N = Math.min(Math.max(parseInt(document.getElementById('nag-weeks').value) || 8, 3), 30);
+  const inicio = document.getElementById('nag-start').value;
+  const refTxt = document.getElementById('nag-ref').value.trim();
+  if (refTxt && parseRunTime(refTxt) < 150) { showToast('Tempo nos 400 m inválido (ex: 8:00)', true); return; }
+  const tgtTxt = document.getElementById('nag-target').value.trim();
+  if (G.m && tgtTxt && parseRunTime(tgtTxt) < 150) { showToast('Tempo objetivo inválido (ex: 30:00)', true); return; }
+  const GP = natacaoGenPaces();
+  const c = getCorrida();
+  if (c.semanas.some(w => (w.sessoes||[]).length) && !confirm('Isto substitui as semanas e sessões atuais do plano de natação (os registos do cliente mantêm-se). Continuar?')) return;
+  const r50 = x => Math.max(50, Math.round(x / 50) * 50);
+  const zm = t => { const z = SWIM_ZONES[t]; return z ? GP.p100 * (z[0] + z[1]) / 2 : GP.p100 * 1.15; };
+  const mk = (dia, tipo, m, desc) => { const p = tipo === 'prova' && GP.racePace ? GP.racePace : zm(tipo);
+    return { id: corridaUid(), dia, tipo, distancia: String(m), duracao: String(Math.round(m / 100 * p / 60 * (tipo === 'prova' || tipo === 'longo' ? 1.03 : 1.18))), ritmo: fmtPaceSec(p), descricao: desc }; };
+  const desc = (tipo, m, prog) => {
+    const aq = r50(Math.min(600, Math.max(200, m * 0.15))), cal = m >= 2000 ? 200 : 100, main = Math.max(100, m - aq - cal);
+    if (tipo === 'tecnica') { const n = Math.max(4, Math.round(main * 0.4 / 50)); return `${aq} m aquecimento + ${n}×50 m de técnica (desc. 15'') + ${r50(main - n * 50)} m aeróbio + ${cal} m solto`; }
+    if (tipo === 'series') { const len = prog < 0.34 ? 100 : prog < 0.67 ? 200 : 100; const reps = Math.max(4, Math.round(main * 0.85 / len)); return `${aq} m aquecimento + ${reps}×${len} m a ritmo de séries (desc. ${len === 100 ? "20''" : "30''"}) + ${cal} m solto`; }
+    if (tipo === 'limiar') { const len = main >= 1500 ? 400 : 200; const reps = Math.max(3, Math.round(main * 0.85 / len)); return `${aq} m aquecimento + ${reps}×${len} m a ritmo de limiar (desc. 20'') + ${cal} m solto`; }
+    if (tipo === 'velocidade') { return `${aq} m aquecimento + 8×25 m muito rápido (desc. 40'') + ${r50(main - 200)} m aeróbio + ${cal} m solto`; }
+    if (tipo === 'longo') return `${aq} m aquecimento + ${r50(main)} m contínuos a ritmo aeróbio, respiração regular + ${cal} m solto`;
+    if (tipo === 'recup') return `${m} m muito leve, a variar estilos. Foco em soltar.`;
+    return `${aq} m aquecimento + ${r50(main)} m aeróbio (podes fazer em blocos de 200–400 m com 15'' de descanso) + ${cal} m solto`;
+  };
+  const lv = { ini: 0.9, int: 1, av: 1.1 }[level] || 1;
+  const perSess = (SWIM_LEVEL_M[level] || 2300);
+  const start = perSess * days, peak = start * G.peak * lv;
+  const taper = Math.min(G.taper, N - 2), build = N - taper;
+  const dset = SWIM_DAYSETS[days] || SWIM_DAYSETS[3];
+  const semanas = [];
+  for (let i = 0; i < N; i++) {
+    const isTaper = i >= build, isRace = G.m && i === N - 1;
+    const prog = build > 1 ? Math.min(i, build - 1) / (build - 1) : 1;
+    let vol = start + (peak - start) * prog;
+    if (!isTaper && i > 0 && (i + 1) % 4 === 0) vol *= 0.75;
+    if (isTaper) vol = peak * (taper - (i - build) > 1 ? 0.7 : 0.5);
+    const sess = [];
+    if (isRace) {
+      dset.filter(d => d < 6).slice(-2).forEach((d, k) => sess.push(mk(d, k ? 'tecnica' : 'aerobio', r50(Math.min(2000, vol / 4)), k ? 'Sessão curta e solta: técnica e 4×25 m rápidos. Descansa para a prova.' : desc('aerobio', r50(Math.min(2000, vol / 4)), 0.2))));
+      sess.push(mk(6, 'prova', G.m, `Dia da prova: ${G.label}. Começa controlado, encontra o teu ritmo e acelera nos últimos 200 m se te sentires bem.`));
+      semanas.push({ sessoes: sess }); continue;
+    }
+    const order = days === 2 ? ['series', 'longo'] : days === 3 ? ['tecnica', 'series', 'longo'] : days === 4 ? ['tecnica', 'series', 'aerobio', 'longo'] : ['tecnica', 'series', 'aerobio', 'limiar', 'longo'];
+    if (days >= 3 && i % 2 === 1) order[1] = 'limiar';
+    if (days === 5 && i % 2 === 1) order[3] = level === 'av' ? 'velocidade' : 'series';
+    if (level === 'ini' && i < 2) order.forEach((t, k) => { if (t === 'series' || t === 'limiar') order[k] = 'tecnica'; });
+    const share = { tecnica: 0.85, series: 1, limiar: 1, aerobio: 1, velocidade: 0.85, longo: 1.3, recup: 0.6 };
+    const tot = order.reduce((a, t) => a + share[t], 0);
+    order.forEach((t, k) => { const m = r50(vol * share[t] / tot); sess.push(mk(dset[k], t, m, desc(t, m, isTaper ? 0.2 : prog))); });
+    semanas.push({ sessoes: sess });
+  }
+  Object.assign(c, {
+    semanas, inicio, ref400: fmtRunTime(GP.ref), tempoAlvo: GP.target ? fmtRunTime(GP.target) : '', provaKm: G.m || '', nivel: level, diasSemana: days, semanaAtual: 1,
+    objetivo: G.m ? `${G.label} em ${fmtRunTime(GP.racePace * G.m / 100)} (${fmtPaceSec(GP.racePace)}/100 m)` : (c.objetivo || 'Manter a forma a nadar')
+  });
+  _cdCorridaWeek = 0;
+  _cdCorridaSave(true);
+  closeModal('modal-natacao-gen');
+  showToast(`Plano de natação de ${N} semanas criado. Revê e ajusta as sessões se quiseres.`);
+  renderCdCorrida();
+}
 function anyClientCorridaEnabled() {
   const db = getDBSync();
-  return (db.users || []).some(u => u.role === 'client' && db.clientsData?.[u.id]?.permissions?.corrida);
+  return (db.users || []).some(u => u.role === 'client' && sportsEnabled(db.clientsData?.[u.id]));
 }
 function updateCorridaVisibility() {
   if (!currentUser) return;
   const isAdmin = currentUser.role === 'admin';
   // Cliente: só quando o treinador ativa. Treinador: quando está ativo para algum cliente.
-  const show = isAdmin ? anyClientCorridaEnabled() : corridaEnabled();
+  const show = isAdmin ? anyClientCorridaEnabled() : sportsEnabled();
   const nav = document.getElementById('nav-corrida');
-  if (nav) nav.style.display = show ? '' : 'none';
+  if (nav) { nav.style.display = show ? '' : 'none'; const _pm = (!isAdmin && appData && appData.permissions) || {}; const _lbl = !isAdmin && _pm.natacao ? (_pm.corrida ? 'Corrida e Natação' : 'Plano de Natação') : 'Plano de Corrida'; const _tn = [...nav.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim()); if (_tn) _tn.textContent = ' ' + _lbl + '\n        '; }
   const sheetItem = document.getElementById('ms-corrida');
   if (!!sheetItem !== show) {
     const activeId = (document.querySelector('.panel.active')?.id || '').replace('panel-','');
@@ -11890,6 +12074,9 @@ function renderCorridaPanel() {
   if (!view) return;
   if (currentUser && currentUser.role === 'admin') { renderCorridaAdminPanel(); return; }
   if (!appData) { view.innerHTML = ''; return; }
+  const _pm = appData.permissions || {}, _both = !!(_pm.corrida && _pm.natacao);
+  if (!_pm[_sport]) _sport = _pm.corrida ? 'corrida' : (_pm.natacao ? 'natacao' : 'corrida');
+  const S = SP();
   const c = getCorrida();
   const total = c.semanas.length;
   const wi = corridaWeekInfo(c);
@@ -11908,7 +12095,7 @@ function renderCorridaPanel() {
   // Treino de hoje (sempre da semana atual, independentemente da semana que está a ser vista)
   let hojeHTML = '';
   if (wi.before) {
-    hojeHTML = `<div class="run-today rest"><div class="run-today-label">Plano de corrida</div><div class="run-today-title">Começa a ${runMonday(c.inicio+'T12:00:00').toLocaleDateString('pt-PT',{day:'numeric',month:'long'})}</div><div class="run-today-sub">Já podes ver as sessões da primeira semana.</div></div>`;
+    hojeHTML = `<div class="run-today rest"><div class="run-today-label">${S.plano}</div><div class="run-today-title">Começa a ${runMonday(c.inicio+'T12:00:00').toLocaleDateString('pt-PT',{day:'numeric',month:'long'})}</div><div class="run-today-sub">Já podes ver as sessões da primeira semana.</div></div>`;
   } else if (!wi.after) {
     const cw = c.semanas[wi.week-1], cwRegs = c.registos.filter(r => r.semana === wi.week);
     const hoje = (cw.sessoes||[]).filter(s => String(s.dia) === String(today));
@@ -11921,18 +12108,18 @@ function renderCorridaPanel() {
           <div class="run-today-label">${reg ? 'Treino de hoje concluído' : 'Treino de hoje'}</div>
           <div class="run-today-title"><span class="run-dot"></span>${t.label}</div>
           <div class="run-today-stats">
-            ${s.distancia ? `<div><b>${fmtKm(s.distancia)}</b><span>km</span></div>` : ''}
+            ${s.distancia ? `<div><b>${fmtDistN(s.distancia)}</b><span>${S.U}</span></div>` : ''}
             ${s.duracao ? `<div><b>${escH(s.duracao)}</b><span>min</span></div>` : ''}
-            ${rit ? `<div><b>${escH(rit)}</b><span>/km</span></div>` : ''}
+            ${rit ? `<div><b>${escH(rit)}</b><span>${S.PU}</span></div>` : ''}
           </div>
           ${s.descricao ? `<div class="run-today-desc">${escH(s.descricao)}</div>` : ''}
-          ${reg ? `<div class="run-card-result">${fmtKm(reg.distancia)} km · ${fmtRunTime(reg.tempoSeg)} · ${fmtPace(reg.tempoSeg, reg.distancia)}</div>`
+          ${reg ? `<div class="run-card-result">${fmtDist(reg.distancia)} · ${fmtRunTime(reg.tempoSeg)} · ${fmtPace(reg.tempoSeg, reg.distancia)}</div>`
                 : `<button class="btn btn-accent run-today-btn" onclick="openCorridaLog('${s.id}')">Registar este treino</button>`}
         </div>`;
       }).join('');
     } else {
       hojeHTML = `<div class="run-today rest"><div class="run-today-label">Hoje</div><div class="run-today-title">Dia de descanso</div>
-        <div class="run-today-sub">${next ? `Próximo treino: ${RUN_DAYS[next.dia]}, ${runType(next.tipo).label.toLowerCase()}${next.distancia?' de '+fmtKm(next.distancia)+' km':''}.` : 'Recupera bem: o descanso também faz parte do plano.'}</div></div>`;
+        <div class="run-today-sub">${next ? `Próximo treino: ${RUN_DAYS[next.dia]}, ${runType(next.tipo).label.toLowerCase()}${next.distancia?' de '+fmtDist(next.distancia):''}.` : 'Recupera bem: o descanso também faz parte do plano.'}</div></div>`;
     }
   }
 
@@ -11948,9 +12135,9 @@ function renderCorridaPanel() {
     const t = runType(s.tipo);
     const reg = regsSemana.find(r => r.sessaoId === s.id);
     const metas = [
-      s.distancia ? `${fmtKm(s.distancia)} km` : '',
+      s.distancia ? fmtDist(s.distancia) : '',
       s.duracao ? `${escH(s.duracao)} min` : '',
-      s.ritmo ? `${escH(s.ritmo)} /km` : (corridaZone(c, s.tipo) ? `${corridaZone(c, s.tipo)} /km` : '')
+      s.ritmo ? `${escH(s.ritmo)} ${S.PU}` : (corridaZone(c, s.tipo) ? `${corridaZone(c, s.tipo)} ${S.PU}` : '')
     ].filter(Boolean).join(' · ');
     return `<div class="run-card ${reg?'done':''}" style="--rt:${t.color}">
       <div class="run-card-top">
@@ -11963,7 +12150,7 @@ function renderCorridaPanel() {
           : `<button class="rotina-start-btn" onclick="openCorridaLog('${s.id}')">Registar</button>`}
       </div>
       ${s.descricao ? `<div class="run-card-desc">${escH(s.descricao)}</div>` : ''}
-      ${reg ? `<div class="run-card-result">${fmtKm(reg.distancia)} km · ${fmtRunTime(reg.tempoSeg)} · ${fmtPace(reg.tempoSeg, reg.distancia)}${reg.sensacao?' · '+RUN_FEELS[reg.sensacao-1]:''}</div>` : ''}
+      ${reg ? `<div class="run-card-result">${fmtDist(reg.distancia)} · ${fmtRunTime(reg.tempoSeg)} · ${fmtPace(reg.tempoSeg, reg.distancia)}${reg.sensacao?' · '+RUN_FEELS[reg.sensacao-1]:''}</div>` : ''}
     </div>`;
   };
   const dayStatus = d => {
@@ -11973,6 +12160,7 @@ function renderCorridaPanel() {
   };
 
   view.innerHTML = `
+    ${sportSwitchHTML('corridaSetSport', _both)}
     ${c.objetivo ? `<div class="run-goal"><span class="run-goal-label">Objetivo</span><span class="run-goal-text">${escH(c.objetivo)}</span></div>` : ''}
     ${hojeHTML}
     <div class="run-week-head">
@@ -11989,8 +12177,8 @@ function renderCorridaPanel() {
     </div>
     <div class="card mb-16">
       <div class="run-progress-row">
-        <div><div class="stat-label">Feito</div><div class="stat-val">${fmtKm(kmFeito)}<span class="run-unit"> km</span></div></div>
-        <div><div class="stat-label">Planeado</div><div class="stat-val" style="color:var(--muted)">${fmtKm(kmPlan)}<span class="run-unit"> km</span></div></div>
+        <div><div class="stat-label">Feito</div><div class="stat-val">${fmtDistN(kmFeito)}<span class="run-unit"> ${S.U}</span></div></div>
+        <div><div class="stat-label">Planeado</div><div class="stat-val" style="color:var(--muted)">${fmtDistN(kmPlan)}<span class="run-unit"> ${S.U}</span></div></div>
         <div><div class="stat-label">Sessões</div><div class="stat-val">${feitas}<span class="run-unit">/${sessoes.length}</span></div></div>
       </div>
       <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div>
@@ -12004,21 +12192,22 @@ function renderCorridaPanel() {
         </div>`).join('')}
       ${semDia.length ? `<div class="run-day" id="run-day-x"><div class="run-day-head"><span>Qualquer dia da semana</span></div><div class="run-sessions">${semDia.map(sessionCard).join('')}</div></div>` : ''}
     </div>
-    <div style="display:flex;gap:8px;margin:4px 0 22px;"><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="openCorridaLog('')">+ Registar corrida extra</button><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="openCorridaLog('');setTimeout(()=>document.querySelector('#crl-imp input').click(),80)">Importar do Strava</button></div>
+    <div style="display:flex;gap:8px;margin:4px 0 22px;"><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="openCorridaLog('')">${S.extra}</button><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="openCorridaLog('');setTimeout(()=>document.querySelector('#crl-imp input').click(),80)">Importar ficheiro</button></div>
 
     ${total > 1 ? `<div class="section-title">Volume por semana</div><div class="card mb-16">${corridaWeeksChart(c, isCurrent ? semNum : wi.week, 'corridaPickWeek')}</div>` : ''}
     ${corridaRef(c) ? `<div class="section-title">Os teus ritmos</div><div class="card mb-16">${corridaZonesHTML(c)}</div>` : ''}
     <div class="section-title">Histórico</div>
     <div class="grid-2 mb-16" style="grid-template-columns:1fr 1fr;">
-      <div class="stat-card"><div class="stat-label">Km este mês</div><div class="stat-val">${fmtKm(kmMes)}</div></div>
+      <div class="stat-card"><div class="stat-label">${S.U === 'm' ? 'Metros' : 'Km'} este mês</div><div class="stat-val">${fmtDistN(kmMes)}</div></div>
       <div class="stat-card"><div class="stat-label">Ritmo médio (mês)</div><div class="stat-val" style="font-size:26px;">${fmtPace(secMes, kmMes)}</div></div>
-      <div class="stat-card"><div class="stat-label">Total de km</div><div class="stat-val">${fmtKm(rec.km)}</div><div class="run-rec-sub">${rec.n} corrida${rec.n===1?'':'s'}</div></div>
-      <div class="stat-card"><div class="stat-label">Corrida mais longa</div><div class="stat-val">${rec.longest ? fmtKm(rec.longest.distancia) : '—'}<span class="run-unit"> km</span></div></div>
-      <div class="stat-card" style="grid-column:span 2"><div class="stat-label">Melhor ritmo (3 km ou mais)</div><div class="stat-val" style="font-size:26px;">${rec.fast ? fmtPace(rec.fast.tempoSeg, rec.fast.distancia) : '—'}</div>${rec.fast ? `<div class="run-rec-sub">${fmtKm(rec.fast.distancia)} km em ${fmtRunTime(rec.fast.tempoSeg)}</div>` : ''}</div>
+      <div class="stat-card"><div class="stat-label">Total de ${S.U === 'm' ? 'metros' : 'km'}</div><div class="stat-val">${fmtDistN(rec.km)}</div><div class="run-rec-sub">${rec.n} ${rec.n===1?S.reg:S.regs}</div></div>
+      <div class="stat-card"><div class="stat-label">${S.longest}</div><div class="stat-val">${rec.longest ? fmtDistN(rec.longest.distancia) : '—'}<span class="run-unit"> ${S.U}</span></div></div>
+      <div class="stat-card" style="grid-column:span 2"><div class="stat-label">Melhor ritmo (${S.fastLbl})</div><div class="stat-val" style="font-size:26px;">${rec.fast ? fmtPace(rec.fast.tempoSeg, rec.fast.distancia) : '—'}</div>${rec.fast ? `<div class="run-rec-sub">${fmtDist(rec.fast.distancia)} em ${fmtRunTime(rec.fast.tempoSeg)}</div>` : ''}</div>
     </div>
     <div class="card">${corridaHistoryHTML(c.registos, false)}</div>`;
 }
 
+function corridaSetSport(k) { setSport(k, renderCorridaPanel); }
 function corridaScrollToDay(d) {
   const el = document.getElementById('run-day-' + d);
   const main = document.querySelector('.main');
@@ -12029,12 +12218,14 @@ function corridaScrollToDay(d) {
 
 // ---- Treinador: separador no menu lateral com seletor de cliente ----
 let _corridaAdminClient = null, _corridaEditorTarget = 'cd-corrida';
+function corridaAdminSetSport(k) { setSport(k, renderCorridaAdminPanel); }
+function cdSetSport(k) { setSport(k, renderCdCorrida); }
 function renderCorridaAdminPanel() {
   const view = document.getElementById('corrida-view');
   if (!view) return;
   const db = getDBSync();
   const clients = (db.users || []).filter(u => u.role === 'client');
-  const isOn = id => !!db.clientsData?.[id]?.permissions?.corrida;
+  const isOn = id => !!db.clientsData?.[id]?.permissions?.[SP().key];
   const ativos = clients.filter(u => isOn(u.id)), outros = clients.filter(u => !isOn(u.id));
   if (!_corridaAdminClient || !clients.some(u => u.id === _corridaAdminClient)) {
     _corridaAdminClient = (viewingClientId && isOn(viewingClientId)) ? viewingClientId : (ativos[0]?.id || null);
@@ -12042,8 +12233,9 @@ function renderCorridaAdminPanel() {
   const btn = u => `<button class="run-client ${u.id===_corridaAdminClient?'active':''} ${isOn(u.id)?'on':''}" onclick="selectCorridaClient('${u.id}')">
       <span class="run-client-dot"></span>${escH(u.name)}</button>`;
   view.innerHTML = `
+    ${sportSwitchHTML('corridaAdminSetSport', true)}
     <div class="card mb-16">
-      <div class="card-header"><div class="card-title">Clientes com plano de corrida ativo</div></div>
+      <div class="card-header"><div class="card-title">Clientes com ${SP().plano.toLowerCase()} ativo</div></div>
       <div class="run-client-list">${ativos.length ? ativos.map(btn).join('') : '<span style="color:var(--muted);font-size:13px;">Nenhum cliente com o plano ativo.</span>'}</div>
       ${outros.length ? `<details class="run-others"><summary>Outros clientes (${outros.length})</summary><div class="run-client-list" style="margin-top:10px;">${outros.map(btn).join('')}</div></details>` : ''}
     </div>
@@ -12064,7 +12256,7 @@ function selectCorridaClient(id) {
 
 function corridaHistoryHTML(registos, isAdmin) {
   const list = [...registos].sort((a,b) => (b.data||'').localeCompare(a.data||'')).slice(0, 30);
-  if (!list.length) return `<div style="text-align:center;padding:22px;color:var(--muted);">Sem corridas registadas</div>`;
+  if (!list.length) return `<div style="text-align:center;padding:22px;color:var(--muted);">Sem ${SP().regs} registad${_sport === 'natacao' ? 'os' : 'as'}</div>`;
   return list.map(r => {
     const t = runType(r.tipo);
     const d = r.data ? new Date(r.data + 'T12:00:00').toLocaleDateString('pt-PT', {day:'2-digit', month:'short'}) : '—';
@@ -12072,7 +12264,7 @@ function corridaHistoryHTML(registos, isAdmin) {
       <div class="run-hist-date">${d}<div class="run-hist-week">Sem. ${r.semana||'—'}</div></div>
       <div style="flex:1;min-width:0;">
         <div class="run-hist-type"><span class="run-dot"></span>${t.label}${r.sensacao?` <span class="run-feel-tag">${RUN_FEELS[r.sensacao-1]}</span>`:''}</div>
-        <div class="run-hist-meta">${fmtKm(r.distancia)} km · ${fmtRunTime(r.tempoSeg)} · ${fmtPace(r.tempoSeg, r.distancia)}${r.fcMedia ? ' · ' + r.fcMedia + ' bpm' : ''}${r.desnivel ? ' · +' + r.desnivel + ' m' : ''}</div>
+        <div class="run-hist-meta">${fmtDist(r.distancia)} · ${fmtRunTime(r.tempoSeg)} · ${fmtPace(r.tempoSeg, r.distancia)}${r.fcMedia ? ' · ' + r.fcMedia + ' bpm' : ''}${r.desnivel ? ' · +' + r.desnivel + ' m' : ''}</div>
         ${r.notas ? `<div class="run-hist-notes">${escH(r.notas)}</div>` : ''}
       </div>
       <button class="set-remove-btn" title="Apagar" onclick="${isAdmin?'cdCorridaRemoveLog':'removeCorridaLog'}('${r.id}')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -12093,8 +12285,14 @@ function openCorridaLog(sessaoId, regId) {
   document.getElementById('crl-sessao').dataset.week = String(wIdx + 1);
   document.getElementById('crl-sessao').value = sessaoId || '';
   document.getElementById('crl-sessao').dataset.reg = reg ? reg.id : '';
-  document.getElementById('crl-tipo').innerHTML = RUN_TYPES.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
-  document.getElementById('crl-tipo').value = reg ? reg.tipo : (s ? s.tipo : 'leve');
+  document.getElementById('crl-tipo').innerHTML = sportTypes().map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+  document.getElementById('crl-tipo').value = reg ? reg.tipo : (s ? s.tipo : SP().defTipo);
+  const _S = SP();
+  setText('crl-dist-lbl', _S.distLbl);
+  const _dIn = document.getElementById('crl-dist'); if (_dIn) { _dIn.step = _S.U === 'm' ? '25' : '0.01'; _dIn.placeholder = _S.U === 'm' ? 'ex: 2000' : 'ex: 8.2'; }
+  const _sv = document.getElementById('crl-save'); if (_sv) _sv.textContent = _S.U === 'm' ? 'Guardar treino' : 'Guardar corrida';
+  const _tIn = document.getElementById('crl-tempo'); if (_tIn) _tIn.placeholder = _S.U === 'm' ? 'ex: 42:30' : 'ex: 45:30';
+  const _imN = document.querySelector('#crl-imp b'); if (_imN) _imN.textContent = _S.U === 'm' ? 'Importar ficheiro de natação' : 'Importar ficheiro de corrida';
   document.getElementById('crl-data').value = reg ? reg.data : new Date().toISOString().split('T')[0];
   document.getElementById('crl-dist').value = reg ? reg.distancia : (s && s.distancia ? s.distancia : '');
   document.getElementById('crl-tempo').value = reg ? fmtRunTime(reg.tempoSeg) : '';
@@ -12102,8 +12300,8 @@ function openCorridaLog(sessaoId, regId) {
   _crlFeel = reg ? (reg.sensacao||3) : 3;
   _crlImp = null; const _isub = document.getElementById('crl-imp-sub'); if (_isub) _isub.textContent = 'GPX ou TCX exportado do Strava, Garmin ou outra app'; document.getElementById('crl-imp')?.classList.remove('ok');
   const _imw = document.getElementById('crl-imp'); if (_imw) _imw.style.display = reg ? 'none' : '';
-  setText('crl-title', reg ? 'Editar corrida' : 'Registar corrida');
-  setText('crl-sub', s ? `${s.dia!=null&&s.dia!==''?RUN_DAYS[s.dia]+' · ':''}${runType(s.tipo).label}${s.distancia?' · '+fmtKm(s.distancia)+' km planeados':''}` : 'Corrida fora do plano');
+  setText('crl-title', (reg ? 'Editar ' : 'Registar ') + _S.reg);
+  setText('crl-sub', s ? `${s.dia!=null&&s.dia!==''?RUN_DAYS[s.dia]+' · ':''}${runType(s.tipo).label}${s.distancia?' · '+fmtDist(s.distancia)+' planeados':''}` : (_S.U === 'm' ? 'Treino fora do plano' : 'Corrida fora do plano'));
   renderCrlFeel();
   corridaUpdatePacePreview();
   openModal('modal-corrida-log');
@@ -12137,7 +12335,18 @@ function corridaParseFile(txt, nome) {
       return { la: pos ? num((one(pos, 'LatitudeDegrees') || {}).textContent) : null, lo: pos ? num((one(pos, 'LongitudeDegrees') || {}).textContent) : null,
         t: one(p, 'Time') ? Date.parse(one(p, 'Time').textContent) : null, e: one(p, 'AltitudeMeters') ? num(one(p, 'AltitudeMeters').textContent) : null,
         hr: hr ? num((one(hr, 'Value') || {}).textContent) : null, d: one(p, 'DistanceMeters') ? num(one(p, 'DistanceMeters').textContent) : null }; });
-  } else throw new Error('Não encontrei nenhum percurso neste ficheiro.');
+  } else if (!all(doc, 'Lap').length) throw new Error('Não encontrei nenhum percurso neste ficheiro.');
+  // Piscina (TCX sem GPS): usa as voltas (Lap) com distância e tempo
+  const laps = all(doc, 'Lap');
+  const lapD = laps.reduce((a, l) => a + (num((one(l, 'DistanceMeters') || {}).textContent) || 0), 0);
+  const lapT = laps.reduce((a, l) => a + (num((one(l, 'TotalTimeSeconds') || {}).textContent) || 0), 0);
+  if (laps.length && lapD > 0 && lapT > 0) {
+    const st = Date.parse(laps[0].getAttribute('StartTime') || '') || (pts.find(p => p.t) || {}).t || Date.now();
+    const hrs0 = laps.map(l => num(((one(l, 'AverageHeartRateBpm') && one(one(l, 'AverageHeartRateBpm'), 'Value')) || {}).textContent)).filter(v => v > 30);
+    const d0 = new Date(st), z0 = n => String(n).padStart(2, '0');
+    return { fmt: 'tcx', titulo: (one(doc, 'Notes') || {}).textContent || '', km: Math.round(lapD) / 1000, seg: Math.round(lapT), total: Math.round(lapT),
+      data: d0.getFullYear() + '-' + z0(d0.getMonth() + 1) + '-' + z0(d0.getDate()), subida: 0, fc: hrs0.length ? Math.round(hrs0.reduce((a, v) => a + v, 0) / hrs0.length) : 0, nome };
+  }
   pts = pts.filter(p => p.t != null && isFinite(p.t)).sort((a, b) => a.t - b.t);
   if (pts.length < 2) throw new Error('O ficheiro não tem pontos com hora suficientes.');
   // distância: TCX traz a distância acumulada; senão soma pelo GPS
@@ -12150,7 +12359,7 @@ function corridaParseFile(txt, nome) {
     else if (a.la != null && b.la != null && a.lo != null && b.lo != null) dd = hav(a, b);
     if (!(tcxD.length > 1)) dist += dd;
     // tempo em movimento: ignora pausas (parado ou mais de 30 s sem andar)
-    if (dd / dt > 0.6 && dt < 60) mov += dt;
+    if (dd / dt > (_sport === 'natacao' ? 0.25 : 0.6) && dt < 60) mov += dt;
   }
   if (tcxD.length > 1) dist = tcxD[tcxD.length - 1].d - tcxD[0].d;
   pts.forEach(p => { if (p.e == null) return; if (eRef == null) { eRef = p.e; return; } if (p.e - eRef >= 3) { subida += p.e - eRef; eRef = p.e; } else if (p.e < eRef) eRef = p.e; });
@@ -12171,15 +12380,16 @@ function corridaImport(inp) {
   rd.onload = () => {
     try {
       const r = corridaParseFile(String(rd.result || ''), f.name);
-      if (!(r.km > 0.05)) throw new Error('Não consegui calcular a distância deste ficheiro.');
+      if (!(r.km > 0.02)) throw new Error('Não consegui calcular a distância deste ficheiro.');
       _crlImp = r;
+      const _dv = SP().U === 'm' ? Math.round(r.km * 1000) : r.km;
       document.getElementById('crl-data').value = r.data;
-      document.getElementById('crl-dist').value = r.km;
+      document.getElementById('crl-dist').value = _dv;
       document.getElementById('crl-tempo').value = fmtRunTime(r.seg);
       const notas = document.getElementById('crl-notas');
       if (notas && !notas.value.trim()) notas.value = [r.titulo, r.subida ? 'Desnível +' + r.subida + ' m' : '', r.fc ? 'FC média ' + r.fc + ' bpm' : ''].filter(Boolean).join(' · ');
       corridaUpdatePacePreview();
-      if (sub) sub.textContent = 'Importado: ' + fmtKm(r.km) + ' km · ' + fmtRunTime(r.seg) + (r.fc ? ' · ' + r.fc + ' bpm' : '') + '. Confirma o tipo e guarda.';
+      if (sub) sub.textContent = 'Importado: ' + fmtDist(_dv) + ' · ' + fmtRunTime(r.seg) + (r.fc ? ' · ' + r.fc + ' bpm' : '') + '. Confirma o tipo e guarda.';
       if (box) box.classList.add('ok');
     } catch (e) { _crlImp = null; showToast(e.message || 'Não foi possível ler o ficheiro.', true); }
   };
@@ -12190,7 +12400,7 @@ function saveCorridaLog() {
   const c = getCorrida();
   const km = parseFloat(document.getElementById('crl-dist').value);
   const sec = parseRunTime(document.getElementById('crl-tempo').value);
-  if (!km || km <= 0) { showToast('Indica a distância em km', true); return; }
+  if (!km || km <= 0) { showToast('Indica a distância em ' + (SP().U === 'm' ? 'metros' : 'km'), true); return; }
   if (!sec) { showToast('Indica o tempo (ex: 45:30)', true); return; }
   const sessaoEl = document.getElementById('crl-sessao');
   const regId = sessaoEl.dataset.reg;
@@ -12213,11 +12423,11 @@ function saveCorridaLog() {
   }
   setClientData(viewingClientId, appData);
   closeModal('modal-corrida-log');
-  showToast(`Corrida guardada — ${fmtKm(km)} km a ${fmtPace(sec, km)}`);
+  showToast(`${SP().guardado} — ${fmtDist(km)} a ${fmtPace(sec, km)}`);
   renderCorridaPanel();
 }
 function removeCorridaLog(id) {
-  if (!confirm('Apagar esta corrida?')) return;
+  if (!confirm(_sport === 'natacao' ? 'Apagar este treino?' : 'Apagar esta corrida?')) return;
   const c = getCorrida();
   c.registos = c.registos.filter(r => r.id !== id);
   setClientData(viewingClientId, appData);
@@ -12238,7 +12448,8 @@ function renderCdCorrida() {
   const sessoes = c.semanas[w].sessoes || [];
   const kmPlan = sessoes.reduce((a,s) => a + (parseFloat(s.distancia)||0), 0);
   const wi = corridaWeekInfo(c);
-  const typeOpts = v => RUN_TYPES.map(t => `<option value="${t.id}" ${t.id===v?'selected':''}>${t.label}</option>`).join('');
+  const S = SP();
+  const typeOpts = v => sportTypes().map(t => `<option value="${t.id}" ${t.id===v?'selected':''}>${t.label}</option>`).join('');
   const dayOpts = v => RUN_DAYS.map((d,i) => `<option value="${i}" ${String(v)===String(i)?'selected':''}>${d}</option>`).join('')
     + `<option value="" ${v===''||v==null?'selected':''}>Qualquer dia</option>`;
   const indexed = sessoes.map((s,i) => ({s,i}));
@@ -12247,13 +12458,13 @@ function renderCdCorrida() {
     <div class="run-edit" style="--rt:${runType(s.tipo).color}">
       <div class="run-edit-grid">
         <div><label>Tipo</label><select onchange="cdCorridaSet(${i},'tipo',this.value,true)">${typeOpts(s.tipo)}</select></div>
-        <div><label>Distância (km)</label><input type="number" step="0.1" min="0" value="${escH(s.distancia)}" placeholder="8" oninput="cdCorridaSet(${i},'distancia',this.value)"></div>
+        <div><label>${S.distLbl}</label><input type="number" step="${S.distStep}" min="0" value="${escH(s.distancia)}" placeholder="${S.distPh}" oninput="cdCorridaSet(${i},'distancia',this.value)"></div>
         <div><label>Duração (min)</label><input type="number" min="0" value="${escH(s.duracao)}" placeholder="45" oninput="cdCorridaSet(${i},'duracao',this.value)"></div>
-        <div><label>Ritmo alvo</label><input type="text" value="${escH(s.ritmo)}" placeholder="${escH((corridaZone(c, s.tipo)||'5:30').split('–')[0])}" oninput="cdCorridaSet(${i},'ritmo',this.value)"></div>
+        <div><label>Ritmo alvo</label><input type="text" value="${escH(s.ritmo)}" placeholder="${escH((corridaZone(c, s.tipo)||S.ritmoPh).split('–')[0])}" oninput="cdCorridaSet(${i},'ritmo',this.value)"></div>
         <div><label>Dia</label><select onchange="cdCorridaSet(${i},'dia',this.value,true)">${dayOpts(s.dia)}</select></div>
       </div>
       <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px;">
-        <div style="flex:1;"><label>Descrição</label><input type="text" value="${escH(s.descricao)}" placeholder="ex: 10' aquecimento + 6×800m a 4:30 (rec. 2') + 10' calma" oninput="cdCorridaSet(${i},'descricao',this.value)"></div>
+        <div style="flex:1;"><label>Descrição</label><input type="text" value="${escH(s.descricao)}" placeholder="${escH(S.descPh)}" oninput="cdCorridaSet(${i},'descricao',this.value)"></div>
         <button class="ex-remove-btn" style="height:42px;" onclick="cdCorridaRemoveSession(${i})" title="Remover sessão"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
     </div>`;
@@ -12263,7 +12474,7 @@ function renderCdCorrida() {
     return `<div class="run-eday ${list.length?'':'rest'}">
       <div class="run-eday-head">
         <div><span class="run-eday-name">${label}</span>
-          <span class="run-eday-meta">${list.length ? `${list.length} sess${list.length===1?'ão':'ões'}${km?` · ${fmtKm(km)} km`:''}` : 'Descanso'}</span></div>
+          <span class="run-eday-meta">${list.length ? `${list.length} sess${list.length===1?'ão':'ões'}${km?` · ${fmtDist(km)}`:''}` : 'Descanso'}</span></div>
         ${d === '' ? '' : `<button class="btn btn-ghost btn-sm" onclick="cdCorridaAddSession(${d})">+ Sessão</button>`}
       </div>
       ${list.map(sessionRow).join('')}
@@ -12272,10 +12483,11 @@ function renderCdCorrida() {
   const semDia = indexed.filter(({s}) => s.dia === '' || s.dia == null);
 
   el.innerHTML = `
+    ${_corridaEditorTarget === 'cd-corrida' ? sportSwitchHTML('cdSetSport', true) : ''}
     <div class="card mb-16 run-access ${on?'on':''}">
       <div style="flex:1;">
-        <div style="font-weight:700;font-size:15px;">Mostrar plano de corrida ao cliente</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px;">${on ? 'Ativo — o cliente vê o separador “Plano de Corrida”.' : 'Desativado — o cliente não vê este separador. Podes preparar o plano antes de ativar.'}</div>
+        <div style="font-weight:700;font-size:15px;">Mostrar ${S.plano.toLowerCase()} ao cliente</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">${on ? 'Ativo — o cliente vê este plano no separador de corrida' + (_sport === 'natacao' ? ' (natação)' : '') + '.' : 'Desativado — o cliente não vê este plano. Podes prepará-lo antes de ativar.'}</div>
       </div>
       <label class="toggle"><input type="checkbox" ${on?'checked':''} onchange="cdCorridaToggle(this.checked)"><span class="toggle-slider"></span></label>
     </div>
@@ -12283,23 +12495,23 @@ function renderCdCorrida() {
     <div class="card mb-16">
       <div class="card-header"><div class="card-title">Objetivo e notas</div></div>
       <div class="form-row cols-2">
-        <div><label>Objetivo</label><input type="text" value="${escH(c.objetivo)}" placeholder="ex: 10 km abaixo de 50 min" oninput="cdCorridaSetMeta('objetivo',this.value)"></div>
+        <div><label>Objetivo</label><input type="text" value="${escH(c.objetivo)}" placeholder="${escH(S.objPh)}" oninput="cdCorridaSetMeta('objetivo',this.value)"></div>
         <div><label>Início do plano</label><input type="date" value="${escH(c.inicio||'')}" onchange="cdCorridaSetMeta('inicio',this.value)"></div>
       </div>
       <div class="form-row cols-2">
-        <div><label>Tempo nos 5 km</label><input type="text" inputmode="numeric" value="${escH(c.ref5k||'')}" placeholder="ex: 27:30" onchange="cdCorridaSetMeta('ref5k',this.value)"></div>
+        <div><label>${S.refLbl}</label><input type="text" inputmode="numeric" value="${escH(c[S.refKey]||'')}" placeholder="${S.refPh}" onchange="cdCorridaSetMeta('${S.refKey}',this.value)"></div>
         ${c.inicio ? `<div><label>Semana atual</label><div class="run-curweek">${wi.before ? 'Ainda não começou' : wi.after ? 'Plano terminado' : 'Semana ' + wi.week + ' de ' + total}</div></div>`
           : `<div><label>Semana atual do cliente</label><input type="number" min="1" max="${total}" value="${c.semanaAtual}" onchange="cdCorridaSetMeta('semanaAtual',this.value)"></div>`}
       </div>
       ${corridaRef(c) ? `<details class="run-others" style="margin-bottom:12px"><summary>Ver ritmos por zona e tempos previstos</summary><div style="margin-top:10px">${corridaZonesHTML(c)}</div></details>` : ''}
-      <div class="form-row"><div><label>Notas para o cliente</label><textarea placeholder="ex: Aquece 10 min antes de cada sessão. Hidrata bem nos longões." oninput="cdCorridaSetMeta('notas',this.value)">${escH(c.notas)}</textarea></div></div>
+      <div class="form-row"><div><label>Notas para o cliente</label><textarea placeholder="${escH(S.notasPh)}" oninput="cdCorridaSetMeta('notas',this.value)">${escH(c.notas)}</textarea></div></div>
     </div>
 
     <div class="card mb-16">
       <div class="card-header" style="flex-wrap:wrap;gap:8px;">
         <div class="card-title">Plano semanal · ${total} semana${total>1?'s':''}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-accent btn-sm" onclick="openCorridaGen()">Gerar plano automático</button>
+          <button class="btn btn-accent btn-sm" onclick="${_sport === 'natacao' ? 'openNatacaoGen()' : 'openCorridaGen()'}">Gerar plano automático</button>
           <button class="btn btn-ghost btn-sm" onclick="cdCorridaAddWeek(false)">+ Semana</button>
           <button class="btn btn-ghost btn-sm" onclick="cdCorridaAddWeek(true)">Duplicar semana ${w+1}</button>
           ${total>1?`<button class="btn btn-danger btn-sm" onclick="cdCorridaRemoveWeek()">Apagar semana ${w+1}</button>`:''}
@@ -12309,13 +12521,13 @@ function renderCdCorrida() {
         ${c.semanas.map((_,i) => `<button class="run-chip ${i===w?'active':''}" onclick="_cdCorridaWeek=${i};renderCdCorrida()">S${i+1}${i+1===wi.week?' •':''}</button>`).join('')}
       </div>
       ${total > 1 ? `<div style="margin-top:12px">${corridaWeeksChart(c, wi.week, 'cdCorridaPickWeek')}</div>` : ''}
-      <div style="font-size:12px;color:var(--muted);margin:10px 0 4px;">Semana ${w+1}${c.inicio?' ('+corridaWeekDates(c,w)+')':''}: ${sessoes.length} sess${sessoes.length===1?'ão':'ões'} · ${fmtKm(kmPlan)} km planeados</div>
+      <div style="font-size:12px;color:var(--muted);margin:10px 0 4px;">Semana ${w+1}${c.inicio?' ('+corridaWeekDates(c,w)+')':''}: ${sessoes.length} sess${sessoes.length===1?'ão':'ões'} · ${fmtDist(kmPlan)} planeados</div>
       ${RUN_DAYS.map((dName, d) => dayBlock(d, dName, indexed.filter(({s}) => String(s.dia) === String(d)))).join('')}
       ${semDia.length ? dayBlock('', 'Qualquer dia', semDia) : ''}
       <div class="autosave-hint">As alterações são guardadas automaticamente.</div>
     </div>
 
-    <div class="section-title">Corridas registadas pelo cliente</div>
+    <div class="section-title">${_sport === 'natacao' ? 'Treinos de natação registados' : 'Corridas registadas'} pelo cliente</div>
     <div class="card">${corridaHistoryHTML(c.registos, true)}</div>`;
 }
 function _cdCorridaSave(immediate) {
@@ -12325,10 +12537,10 @@ function _cdCorridaSave(immediate) {
 }
 function cdCorridaToggle(on) {
   if (!appData.permissions) appData.permissions = {};
-  appData.permissions.corrida = on;
+  appData.permissions[SP().key] = on;
   getCorrida();
   _cdCorridaSave(true);
-  showToast(on ? 'Plano de corrida visível para o cliente' : 'Plano de corrida escondido do cliente');
+  showToast(SP().plano + (on ? ' visível para o cliente' : ' escondido do cliente'));
   updateCorridaVisibility();
   if (_corridaEditorTarget === 'corrida-admin-editor' && document.getElementById('panel-corrida')?.classList.contains('active')) renderCorridaAdminPanel();
   else renderCdCorrida();
@@ -12336,10 +12548,10 @@ function cdCorridaToggle(on) {
 function cdCorridaPickWeek(i) { _cdCorridaWeek = i; renderCdCorrida(); }
 function cdCorridaSetMeta(field, val) {
   const c = getCorrida();
-  if (field === 'ref5k' && val && parseRunTime(val) < 600) { showToast('Tempo dos 5 km inválido (ex: 27:30)', true); return; }
+  if (field === SP().refKey && val && parseRunTime(val) < SP().refMin) { showToast(SP().refLbl + ' inválido (' + SP().refPh + ')', true); return; }
   if (field === 'semanaAtual') val = Math.min(Math.max(parseInt(val)||1, 1), c.semanas.length);
   c[field] = val;
-  const now = ['semanaAtual','inicio','ref5k'].includes(field);
+  const now = ['semanaAtual','inicio','ref5k','ref400'].includes(field);
   _cdCorridaSave(now);
   if (now) renderCdCorrida();
 }
@@ -12353,7 +12565,7 @@ function cdCorridaSet(i, field, val, rerender) {
 function cdCorridaAddSession(dia) {
   const sem = getCorrida().semanas[_cdCorridaWeek];
   sem.sessoes = sem.sessoes || [];
-  sem.sessoes.push({id: corridaUid(), dia: (dia === undefined ? '' : dia), tipo:'leve', distancia:'', duracao:'', ritmo:'', descricao:''});
+  sem.sessoes.push({id: corridaUid(), dia: (dia === undefined ? '' : dia), tipo:SP().defTipo, distancia:'', duracao:'', ritmo:'', descricao:''});
   _cdCorridaSave(true);
   renderCdCorrida();
 }

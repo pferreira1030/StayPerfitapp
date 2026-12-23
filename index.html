@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200037">
+<meta name="app-build" content="202612200038">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -338,6 +338,28 @@ body.is-admin .client-only { display:none !important; }
 .chat-btn:hover { border-color:var(--accent); color:var(--accent); }
 .chat-dot { position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--accent); color:#fff; font-size:11px; font-weight:700; display:none; align-items:center; justify-content:center; border:2px solid var(--surface); box-sizing:content-box; }
 .chat-dot.on { display:flex; }
+
+/* Notificações */
+.nt-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:900; opacity:0; pointer-events:none; transition:opacity .22s; }
+.nt-overlay.open { opacity:1; pointer-events:auto; }
+.nt-panel { position:fixed; top:calc(env(safe-area-inset-top,0px) + 64px); right:12px; width:380px; max-width:calc(100vw - 24px); max-height:min(72vh,620px); z-index:910; background:var(--surface); border:1px solid var(--border); border-radius:18px; box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; overflow:hidden; opacity:0; transform:translateY(-8px) scale(.98); transform-origin:top right; pointer-events:none; transition:opacity .2s, transform .2s; }
+.nt-panel.open { opacity:1; transform:none; pointer-events:auto; }
+.nt-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 16px 12px; border-bottom:1px solid var(--border); }
+.nt-head b { font-size:16px; }
+.nt-all { background:none; border:0; color:var(--accent); font:inherit; font-size:13px; font-weight:600; cursor:pointer; padding:4px; }
+.nt-list { overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px; }
+.nt-item { display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left; background:none; border:0; color:var(--text); font:inherit; padding:12px 10px; border-radius:12px; cursor:pointer; position:relative; }
+.nt-item:hover { background:var(--surface2); }
+.nt-item.unread { background:rgba(200,241,53,.06); }
+.nt-item.unread::after { content:''; position:absolute; top:16px; right:12px; width:8px; height:8px; border-radius:50%; background:var(--accent); }
+.nt-ic { flex:0 0 36px; height:36px; border-radius:11px; display:flex; align-items:center; justify-content:center; background:var(--surface2); border:1px solid var(--border); color:var(--accent); }
+.nt-ic svg { width:18px; height:18px; }
+.nt-t { font-size:14px; font-weight:700; line-height:1.3; padding-right:18px; }
+.nt-x { font-size:13px; color:var(--muted); line-height:1.45; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.nt-d { font-size:11.5px; color:var(--muted); margin-top:5px; }
+.nt-empty { padding:36px 18px; text-align:center; color:var(--muted); font-size:14px; line-height:1.5; }
+.nt-empty svg { width:30px; height:30px; display:block; margin:0 auto 10px; opacity:.6; }
+#nt-btn .chat-dot { color:#000; }
 
 /* Chat */
 .chat-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:900; opacity:0; pointer-events:none; transition:opacity .25s; }
@@ -2948,10 +2970,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
   var DUR=reduce?600:3400;
   window.introEnd=function(){ clearTimeout(t1); if(el.style.display==='none'||el.classList.contains('out'))return; el.classList.add('out'); t2=setTimeout(function(){el.style.display='none';el.classList.remove('run','out');document.body.classList.add('intro-done');},700); };
   window.introPlay=function(){ clearTimeout(t1); clearTimeout(t2); document.body.classList.remove('intro-done'); el.style.display=''; el.classList.remove('run','out'); void el.offsetWidth; el.classList.add('run'); t1=setTimeout(window.introEnd,DUR); };
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden){ hiddenAt=Date.now(); return; }
-    if(hiddenAt && Date.now()-hiddenAt>30000 && document.body.classList.contains('app-open')) window.introPlay();
-  });
+  // A animação só aparece quando a app é aberta de novo (arranque); ao bloquear e desbloquear o telemóvel não repete.
 })();
 </script>
 
@@ -3138,6 +3157,10 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
         <span class="save-status" id="save-status" aria-live="polite"></span>
         <button class="chat-btn cal-btn" id="cal-btn" onclick="calOpen()" aria-label="Contador de calorias" title="Contador de calorias" style="display:none">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.9 0-7-2.8-7-6.6 0-2.9 1.8-4.9 3.4-6.6.3 1.6 1.1 2.7 2.2 3.2C10.8 7.6 12 5 14.6 3c-.2 2.6.8 4.4 2.3 6.1 1.3 1.5 2.1 3.2 2.1 5.3C19 18.2 15.9 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.6 1.2-2.6 2.2-3.7.2 1 .8 1.6 1.6 1.9.4-1 1-1.6 1.6-2.1.4 1 .6 1.7.6 2.6 0 2.4-1.3 4.2-3 4.2z"/></svg>
+        </button>
+        <button class="chat-btn client-only" id="nt-btn" onclick="ntToggle()" aria-label="Notificações" title="Notificações" style="display:none">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/></svg>
+          <span class="chat-dot" id="nt-dot"></span>
         </button>
         <button class="chat-btn" id="chat-btn" onclick="chatToggle()" aria-label="Mensagens" title="Mensagens" style="display:none">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-4.9A8 8 0 1 1 20.5 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>
@@ -4473,6 +4496,11 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 </div>
 
 <div id="toast"></div>
+<div class="nt-overlay" id="nt-overlay" onclick="ntToggle(false)"></div>
+<div class="nt-panel" id="nt-panel" role="dialog" aria-label="Notificações">
+  <div class="nt-head"><b>Notificações</b><button class="nt-all" onclick="ntReadAll()">Marcar todas como lidas</button></div>
+  <div class="nt-list" id="nt-list"></div>
+</div>
 
 <!-- ===== FITNESS TIP POPUP ===== -->
 <div id="fitness-tip-overlay">
@@ -4579,6 +4607,7 @@ async function onRemoteChange() {
     }
     try { localStorage.setItem(DB_KEY, incoming); } catch(e) {}
     if (typeof reloadAfterSync === 'function') reloadAfterSync();
+    try { ntCheckPlans(); } catch (e) {}
   } catch(e) { console.warn('Sync error', e); }
 }
 
@@ -5138,6 +5167,8 @@ function loadApp() {
       try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {}
     }
     updatePaymentBadge();
+    // Notificações (alterações de planos feitas pelo treinador)
+    try { ntInit(); } catch (e) {}
     // Mostrar dica fitness a cada 2 semanas
     setTimeout(() => maybeShowFitnessTip(), 1500);
   }
@@ -5166,6 +5197,7 @@ function getClientData(clientId) {
   return db.clientsData[clientId];
 }
 function setClientData(clientId, data) {
+  try { if (ntUid() && clientId === currentUser.id) ntSyncPrints(data); } catch (e) {}
   const db = getDBSync();
   db.clientsData[clientId] = data;
   saveDB(db);
@@ -11284,7 +11316,123 @@ Respondes APENAS em JSON com este formato exato, sem mais nada:
   // Update next tip date
   const nextEl = document.getElementById('tip-next-info');
   if (nextEl) nextEl.textContent = `Próxima dica: ${calcNextTipDate()}`;
+  // Guardar a dica nas notificações para poder ser revista mais tarde
+  try {
+    const area = document.getElementById('tip-content-area');
+    const titulo = document.querySelector('.tip-title-text')?.textContent || 'Dica da quinzena';
+    const texto = area?.querySelector('.tip-text')?.textContent || '';
+    if (texto) ntAdd({ tipo: 'dica', titulo, texto, html: area.innerHTML, lida: true });
+  } catch (e) {}
 }
+
+// ============================================================
+// NOTIFICAÇÕES (cliente): dicas quinzenais e alterações de planos
+// ============================================================
+const NT_IC = {
+  dica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
+  treino: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
+  alim: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7 0 2 1 3 3 3"/></svg>',
+  corrida: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4.5" r="1.8"/><path d="M10 21l2.5-5.5L10 12l3-4 2.5 3.5H19M7 11l3-3M12.5 15.5L16 21"/></svg>',
+  natacao: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17c1.6 0 1.6 1.3 3.2 1.3S7.3 17 8.9 17s1.6 1.3 3.2 1.3 1.6-1.3 3.2-1.3 1.6 1.3 3.2 1.3 1.6-1.3 3.2-1.3"/><circle cx="16" cy="8" r="1.8"/><path d="M4 13.5l5-4 3 2.5 3-1.5"/></svg>'
+};
+const NT_PLAN = {
+  treino:  { titulo: 'Plano de treino atualizado', texto: 'O teu treinador fez alterações ao teu plano de treino. Toca para ver.' },
+  alim:    { titulo: 'Plano alimentar atualizado', texto: 'O teu treinador fez alterações ao teu plano alimentar. Toca para ver.' },
+  corrida: { titulo: 'Plano de corrida atualizado', texto: 'Há alterações no teu plano de corrida. Toca para ver.' },
+  natacao: { titulo: 'Plano de natação atualizado', texto: 'Há alterações no teu plano de natação. Toca para ver.' }
+};
+function ntUid() { return (typeof currentUser !== 'undefined' && currentUser && currentUser.role !== 'admin') ? currentUser.id : null; }
+function ntGet() { const u = ntUid(); if (!u) return []; try { return JSON.parse(localStorage.getItem('sp_notif_' + u) || '[]'); } catch (e) { return []; } }
+function ntSet(list) { const u = ntUid(); if (!u) return; try { localStorage.setItem('sp_notif_' + u, JSON.stringify(list.slice(0, 60))); } catch (e) {} ntBadge(); }
+function ntAdd(n) {
+  const list = ntGet();
+  // não repete a mesma notificação de plano ainda por ler
+  if (n.tipo !== 'dica') { const i = list.findIndex(x => x.tipo === n.tipo && !x.lida); if (i >= 0) list.splice(i, 1); }
+  list.unshift(Object.assign({ id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data: Date.now(), lida: false }, n));
+  ntSet(list);
+  if (document.getElementById('nt-panel')?.classList.contains('open')) ntRender();
+}
+function ntHash(v) { const t = JSON.stringify(v == null ? null : v); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); }
+function ntPrints(d) {
+  d = d || {};
+  return {
+    treino: ntHash(d.treinoPlano || null),
+    alim: ntHash([d.planoTreino || null, d.planoDescanso || null, d.planoTreinoNotas || '', d.planoDescansoNotas || '']),
+    corrida: ntHash(d.corrida && d.corrida.semanas || null),
+    natacao: ntHash(d.natacao && d.natacao.semanas || null)
+  };
+}
+// Guarda o estado atual sem avisar (usado quando é o próprio aluno a gravar)
+function ntSyncPrints(d) { const u = ntUid(); if (!u) return; try { localStorage.setItem('sp_nfp_' + u, JSON.stringify(ntPrints(d))); } catch (e) {} }
+// Compara os planos com a última versão vista e cria avisos quando o treinador os altera
+function ntCheckPlans() {
+  const u = ntUid(); if (!u || !appData) return;
+  const now = ntPrints(appData);
+  let prev = null; try { prev = JSON.parse(localStorage.getItem('sp_nfp_' + u) || 'null'); } catch (e) {}
+  if (prev) {
+    const pm = appData.permissions || {};
+    Object.keys(now).forEach(k => {
+      if (!prev[k] || prev[k] === now[k]) return;
+      if ((k === 'corrida' || k === 'natacao') && !pm[k]) return;
+      const empty = { treino: !appData.treinoPlano, alim: !appData.planoTreino && !appData.planoDescanso && !appData.planoTreinoNotas && !appData.planoDescansoNotas, corrida: !(appData.corrida && appData.corrida.semanas), natacao: !(appData.natacao && appData.natacao.semanas) }[k];
+      if (empty) return;
+      ntAdd(Object.assign({ tipo: k }, NT_PLAN[k]));
+    });
+  }
+  try { localStorage.setItem('sp_nfp_' + u, JSON.stringify(now)); } catch (e) {}
+}
+function ntBadge() {
+  const btn = document.getElementById('nt-btn'), dot = document.getElementById('nt-dot');
+  if (btn) btn.style.display = ntUid() ? '' : 'none';
+  if (!dot) return;
+  const n = ntGet().filter(x => !x.lida).length;
+  dot.textContent = n > 9 ? '9+' : String(n);
+  dot.classList.toggle('on', n > 0);
+}
+function ntWhen(ts) {
+  const m = Math.round((Date.now() - ts) / 60000);
+  if (m < 1) return 'Agora';
+  if (m < 60) return 'Há ' + m + ' min';
+  const h = Math.round(m / 60); if (h < 24) return 'Há ' + h + ' h';
+  const d = Math.round(h / 24); if (d === 1) return 'Ontem';
+  if (d < 7) return 'Há ' + d + ' dias';
+  return new Date(ts).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' });
+}
+function ntRender() {
+  const el = document.getElementById('nt-list'); if (!el) return;
+  const list = ntGet();
+  const all = document.querySelector('#nt-panel .nt-all'); if (all) all.style.display = list.some(x => !x.lida) ? '' : 'none';
+  if (!list.length) { el.innerHTML = `<div class="nt-empty">${NT_IC.dica.replace('<svg', '<svg width="30" height="30"')}Ainda não tens notificações.<br>Aqui vais ver as dicas quinzenais e as alterações aos teus planos.</div>`; return; }
+  const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  el.innerHTML = list.map(n => `<button class="nt-item${n.lida ? '' : ' unread'}" onclick="ntOpen('${n.id}')">
+    <span class="nt-ic">${NT_IC[n.tipo] || NT_IC.dica}</span>
+    <span style="min-width:0"><div class="nt-t">${esc(n.titulo)}</div><div class="nt-x">${esc(n.texto)}</div><div class="nt-d">${n.tipo === 'dica' ? 'Dica da quinzena · ' : ''}${ntWhen(n.data)}</div></span>
+  </button>`).join('');
+}
+function ntToggle(force) {
+  const p = document.getElementById('nt-panel'), o = document.getElementById('nt-overlay'); if (!p) return;
+  const open = typeof force === 'boolean' ? force : !p.classList.contains('open');
+  if (open) ntRender();
+  p.classList.toggle('open', open); o.classList.toggle('open', open);
+}
+function ntReadAll() { ntSet(ntGet().map(x => Object.assign(x, { lida: true }))); ntRender(); }
+function ntOpen(id) {
+  const list = ntGet(), n = list.find(x => x.id === id); if (!n) return;
+  n.lida = true; ntSet(list); ntToggle(false);
+  const nav = k => document.querySelector(`.nav-item[onclick*="'${k}'"]`);
+  if (n.tipo === 'treino') showPanel('treino', nav('treino'));
+  else if (n.tipo === 'alim') showPanel('plano-alimentar', nav('plano-alimentar'));
+  else if (n.tipo === 'corrida' || n.tipo === 'natacao') { try { _sport = n.tipo; } catch (e) {} showPanel('corrida', document.getElementById('nav-corrida')); }
+  else if (n.tipo === 'dica') {
+    const ov = document.getElementById('fitness-tip-overlay'); if (!ov) return;
+    const area = document.getElementById('tip-content-area'), tt = document.querySelector('.tip-title-text'), nx = document.getElementById('tip-next-info');
+    if (area) area.innerHTML = n.html || `<div class="tip-text">${n.texto}</div>`;
+    if (tt) tt.textContent = n.titulo || 'A tua dica fitness';
+    if (nx) nx.textContent = 'Recebida a ' + new Date(n.data).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' });
+    ov.classList.add('open');
+  }
+}
+function ntInit() { if (!ntUid()) { ntBadge(); return; } ntCheckPlans(); ntBadge(); }
 
 async function maybeShowFitnessTip() {
   if (!shouldShowFitnessTip()) return;

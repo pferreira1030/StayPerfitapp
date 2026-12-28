@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200038">
+<meta name="app-build" content="202612200039">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -237,7 +237,8 @@ window._sbPay = async (plan, email, renew = true) => {
 
 window._sbPushSave = async (sub) => {
   const j = sub.toJSON();
-  const { data } = await sb.auth.getSession(); const uid = data.session && data.session.user.id;
+  let { data } = await sb.auth.getSession(); let uid = data.session && data.session.user.id;
+  if (!uid) { try { const r = await sb.auth.refreshSession(); uid = r.data && r.data.session && r.data.session.user.id; } catch (e) {} }
   if (!uid) throw new Error('Sem sessão');
   await sb.from('push_subscriptions').delete().eq('endpoint', j.endpoint).neq('user_id', uid);
   return sb.from('push_subscriptions').upsert({ user_id: uid, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: navigator.userAgent.slice(0, 200) }, { onConflict: 'endpoint' }).then(unwrap);
@@ -10456,20 +10457,44 @@ async function pushEnsure() {
   if (!pushSupported()) { pushGate('install'); return; }
   if (Notification.permission === 'denied') { pushGate('denied'); return; }
   if (Notification.permission === 'default') { pushGate('ask'); return; }
+  // A permissão já foi dada: a partir daqui nunca bloqueia a app. Se o registo falhar, tenta de novo em segundo plano.
+  document.getElementById('push-gate')?.remove();
+  if (_pushBusy) return; _pushBusy = true;
   try {
-    const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(VAPID_PUBLIC) });
-    await window._sbPushSave(sub);
-    document.getElementById('push-gate')?.remove();
-  } catch (e) { console.warn('push', e); pushGate('error'); }
+    try { await pushRegister(false); }
+    catch (e1) {
+      console.warn('push (1)', e1);
+      await new Promise(r => setTimeout(r, 1500));
+      await pushRegister(true);   // subscrição nova (resolve endpoints antigos ou de outra conta neste telemóvel)
+    }
+    _pushOk = true;
+  } catch (e) {
+    console.warn('push', e);
+    _pushOk = false;
+  } finally { _pushBusy = false; }
 }
+let _pushBusy = false, _pushOk = false;
+async function pushReg() {
+  const t = ms => new Promise((_, rej) => setTimeout(() => rej(new Error('sw timeout')), ms));
+  try { return await Promise.race([navigator.serviceWorker.ready, t(8000)]); }
+  catch (e) { await navigator.serviceWorker.register('./sw.js'); return await Promise.race([navigator.serviceWorker.ready, t(8000)]); }
+}
+async function pushRegister(fresh) {
+  const reg = await pushReg();
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && fresh) { try { await sub.unsubscribe(); } catch (e) {} sub = null; }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(VAPID_PUBLIC) });
+  await window._sbPushSave(sub);
+}
+// Se o registo falhou (ex.: sem rede), volta a tentar quando a app volta ao ecrã ou a ligação regressa
+document.addEventListener('visibilitychange', () => { if (!document.hidden && typeof currentUser !== 'undefined' && currentUser && !_pushOk && pushSupported() && Notification.permission === 'granted') pushEnsure(); });
+window.addEventListener('online', () => { if (typeof currentUser !== 'undefined' && currentUser && !_pushOk && pushSupported() && Notification.permission === 'granted') pushEnsure(); });
 async function pushEnable() {
   try {
     const perm = await Notification.requestPermission();
     if (perm === 'denied') { pushGate('denied'); return; }
     if (perm !== 'granted') { pushGate('ask'); return; }
-  } catch (e) { pushGate('error'); return; }
+  } catch (e) { document.getElementById('push-gate')?.remove(); return; }
   await pushEnsure();
 }
 

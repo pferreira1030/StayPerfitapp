@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200039">
+<meta name="app-build" content="202612200040">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -6285,7 +6285,7 @@ function calAddRender() {
   let h = `<div class="cal-tabs">${tab('pesquisa', 'Pesquisar', CAL_IC.search)}${tab('codigo', 'Código', CAL_IC.bar, 1)}${tab('foto', 'Foto IA', CAL_IC.cam, 1)}</div>`;
   if (_calA.tab === 'pesquisa') {
     h += `<input class="cal-in" id="cal-q" type="search" placeholder="Procurar alimento ou produto" autocomplete="off" oninput="calSearch()">
-      <div class="cal-ffc" aria-label="Fast food"><span>Fast food</span>${CAL_FF_MARCAS.map(m => `<button type="button" onclick="calFFChip(this.textContent)">${escH(m)}</button>`).join('')}</div>
+      <div class="cal-ffc" aria-label="Atalhos">${CAL_PAST_CATS.map(m => `<button type="button" onclick="calFFChip(this.textContent)">${escH(m)}</button>`).join('')}<span>Fast food</span>${CAL_FF_MARCAS.map(m => `<button type="button" onclick="calFFChip(this.textContent)">${escH(m)}</button>`).join('')}</div>
       <div class="cal-res" id="cal-res"></div>`;
     box.innerHTML = h; calSearch(); setTimeout(() => document.getElementById('cal-q')?.focus(), 60); return;
   }
@@ -6423,6 +6423,75 @@ const CAL_FF = [
 ];
 const CAL_FF_MARCAS = [...new Set(CAL_FF.map(x => x[0]))];
 function calFromFF(x) { return { n: x[1], brand: x[0], u: 'un', bq: 1, k: x[2], p: x[3], h: x[4], g: x[5], s: 'manual', q0: 1, ff: 1 }; }
+// Pastelaria, café e outros: valores aproximados por unidade (porção típica em Portugal)
+// [categoria, nome, kcal, proteína, hidratos, gordura, unidade]
+const CAL_PAST = [
+  ['Pastelaria', 'Pastel de nata', 220, 3.5, 26, 11],
+  ['Pastelaria', 'Croissant simples', 240, 5, 26, 13],
+  ['Pastelaria', 'Croissant misto (fiambre e queijo)', 360, 15, 28, 21],
+  ['Pastelaria', 'Croissant com chocolate', 330, 5, 36, 18],
+  ['Pastelaria', 'Bola de Berlim com creme', 380, 6, 45, 19],
+  ['Pastelaria', 'Bola de Berlim sem creme', 300, 5, 35, 15],
+  ['Pastelaria', 'Queque', 280, 4, 36, 13],
+  ['Pastelaria', 'Bolo de arroz', 330, 5, 44, 15],
+  ['Pastelaria', 'Pão de Deus', 280, 7, 42, 9],
+  ['Pastelaria', 'Palmier', 300, 3, 34, 17],
+  ['Pastelaria', 'Pastel de feijão', 160, 3, 22, 7],
+  ['Pastelaria', 'Queijada', 170, 4, 24, 6],
+  ['Pastelaria', 'Travesseiro', 350, 5, 38, 20],
+  ['Pastelaria', 'Mil-folhas', 380, 5, 45, 20],
+  ['Pastelaria', 'Éclair de chocolate', 260, 5, 28, 14],
+  ['Pastelaria', 'Muffin de chocolate', 420, 6, 52, 21],
+  ['Pastelaria', 'Donut com cobertura', 280, 4, 33, 15],
+  ['Pastelaria', 'Scone', 280, 6, 40, 10],
+  ['Pastelaria', 'Pastel de Tentúgal', 230, 4, 28, 11],
+  ['Pastelaria', 'Fatia de bolo de chocolate', 380, 5, 48, 19, 'fatia'],
+  ['Pastelaria', 'Fatia de tarte de amêndoa', 390, 7, 38, 24, 'fatia'],
+  ['Pastelaria', 'Fatia de bolo de laranja', 320, 5, 45, 13, 'fatia'],
+  ['Salgados', 'Rissol de camarão', 150, 4, 14, 9],
+  ['Salgados', 'Croquete', 140, 6, 10, 9],
+  ['Salgados', 'Pastel de bacalhau', 110, 6, 8, 6],
+  ['Salgados', 'Chamuça', 160, 3, 16, 9],
+  ['Salgados', 'Empada de galinha', 260, 8, 25, 14],
+  ['Salgados', 'Folhado de salsicha', 300, 8, 22, 20],
+  ['Salgados', 'Folhado misto', 320, 10, 26, 20],
+  ['Salgados', 'Pão com chouriço', 390, 13, 45, 17],
+  ['Salgados', 'Fatia de bola de carne', 330, 14, 35, 15, 'fatia'],
+  ['Salgados', 'Fatia de quiche', 350, 11, 22, 24, 'fatia'],
+  ['Padaria e sandes', 'Papo-seco', 140, 5, 28, 1],
+  ['Padaria e sandes', 'Papo-seco com manteiga', 210, 5, 28, 9],
+  ['Padaria e sandes', 'Torrada (2 fatias com manteiga)', 300, 7, 36, 14, 'dose'],
+  ['Padaria e sandes', 'Sandes de fiambre', 260, 13, 30, 9],
+  ['Padaria e sandes', 'Sandes de queijo', 290, 13, 29, 13],
+  ['Padaria e sandes', 'Sandes mista', 330, 17, 30, 15],
+  ['Padaria e sandes', 'Sandes de atum', 330, 17, 32, 14],
+  ['Padaria e sandes', 'Sandes de frango', 340, 24, 34, 11],
+  ['Padaria e sandes', 'Sandes de presunto', 300, 16, 29, 13],
+  ['Padaria e sandes', 'Baguete de frango e queijo', 480, 30, 52, 16],
+  ['Café', 'Café expresso', 2, 0.1, 0, 0, 'chávena'],
+  ['Café', 'Café com açúcar (1 pacote)', 22, 0.1, 5, 0, 'chávena'],
+  ['Café', 'Galão', 120, 7, 11, 5, 'copo'],
+  ['Café', 'Meia de leite', 90, 5, 8, 4, 'chávena'],
+  ['Café', 'Cappuccino', 110, 6, 10, 5, 'chávena'],
+  ['Café', 'Chocolate quente', 220, 8, 30, 8, 'chávena'],
+  ['Café', 'Chá (sem açúcar)', 2, 0, 0.3, 0, 'chávena'],
+  ['Café', 'Sumo de laranja natural', 110, 1.7, 25, 0.5, 'copo'],
+  ['Sobremesas', 'Arroz doce', 280, 6, 48, 7, 'taça'],
+  ['Sobremesas', 'Leite creme', 240, 6, 32, 10, 'taça'],
+  ['Sobremesas', 'Mousse de chocolate', 290, 6, 28, 17, 'taça'],
+  ['Sobremesas', 'Pudim flan', 220, 6, 34, 6, 'fatia'],
+  ['Sobremesas', 'Baba de camelo', 360, 7, 45, 16, 'taça'],
+  ['Sobremesas', 'Salame de chocolate', 230, 3, 26, 13, 'fatia'],
+  ['Sobremesas', 'Bola de gelado', 130, 2, 16, 7],
+  ['Sobremesas', 'Cone de gelado', 200, 3, 24, 10],
+  ['Sobremesas', 'Fatia de cheesecake', 400, 6, 32, 28, 'fatia'],
+  ['Snacks', 'Barra de cereais', 100, 1.5, 16, 3.5],
+  ['Snacks', 'Pacote de batatas fritas (45 g)', 240, 3, 24, 15, 'pacote'],
+  ['Snacks', 'Barra de chocolate (50 g)', 270, 4, 28, 16],
+  ['Snacks', 'Bolachas Maria (4)', 120, 2, 20, 3.5, 'dose']
+];
+const CAL_PAST_CATS = [...new Set(CAL_PAST.map(x => x[0]))];
+function calFromPast(x) { return { n: x[1], brand: x[0], u: 'un', bq: 1, k: x[2], p: x[3], h: x[4], g: x[5], s: 'manual', q0: 1, pu: x[6] || 'unidade' }; }
 // Menus: produto principal + acompanhamento + bebida (valores somados numa só entrada)
 const CAL_MENU = {
   "McDonald's": { medio: ['Batatas fritas médias', 400], grande: ['Batatas fritas grandes', 500] },
@@ -6465,13 +6534,12 @@ function calMenuSet(k, v) {
   _calA.item = calMenuItem(); calAddRender();
 }
 function calFFChip(m) { const i = document.getElementById('cal-q'); if (!i) return; i.value = m; calSearch(); i.focus(); }
+let _calSearchSeq = 0;
 function calSearch() {
   const inp = document.getElementById('cal-q'), res = document.getElementById('cal-res'); if (!inp || !res) return;
   refreshALIMENTOS();
-  const q = foodNorm(inp.value.trim()), words = q.split(/\s+/).filter(Boolean);
-  let loc = (ALIMENTOS || []).filter(a => { const n = foodNorm(a.n); return words.every(w => n.includes(w)); });
-  if (q) loc.sort((a, b) => (foodNorm(a.n).startsWith(q) ? 0 : 1) - (foodNorm(b.n).startsWith(q) ? 0 : 1) || a.n.localeCompare(b.n, 'pt'));
-  else loc = loc.slice().sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+  const raw = inp.value.trim(), q = foodNorm(raw), words = q.split(/\s+/).filter(Boolean);
+  const hit = t => { const n = foodNorm(t); return words.every(w => n.includes(w)); };
   // recentes (últimos 30 dias) aparecem primeiro quando não há pesquisa
   const rec = [];
   if (!q) {
@@ -6481,44 +6549,51 @@ function calSearch() {
       rec.push({ n: e.n, u: e.u, bq: e.bq, k: e.k, p: e.p, h: e.h, g: e.g, s: e.s === 'ia' ? 'manual' : e.s, c: e.c, q0: e.q });
     }));
   }
-  _calHits = [];
-  const row = (it, sub) => { _calHits.push(it); const i = _calHits.length - 1; const t = calTot({ ...it, q: it.q0 });
-    return `<div class="cal-item" onclick="calPick(${i})"><div class="cal-item-n"><b>${escH(it.n)}</b><span>${escH(sub || calQtyTxt({ q: it.q0, u: it.u }))}</span></div><div class="cal-item-k">${Math.round(t.kcal)} kcal</div></div>`; };
-  let h = '';
-  if (rec.length) h += `<div class="cal-sec">Recentes</div>` + rec.map(it => row(it)).join('');
-  const ff = q ? CAL_FF.filter(x => { const n = foodNorm(x[0] + ' ' + x[1]); return words.every(w => n.includes(w)); }) : [];
-  if (ff.length) h += `<div class="cal-sec">Fast food</div>` + ff.map(x => row(calFromFF(x), x[0] + ' · 1 unidade')).join('') + `<div class="cal-note">Valores aproximados, segundo a informação nutricional das cadeias.</div>`;
-  const la = loc.slice(0, q ? 40 : 25).map(calFromAlim);
-  if (la.length) h += `<div class="cal-sec">Alimentos</div>` + la.map(it => row(it)).join('');
-  h += `<div id="cal-res-db"></div><div id="cal-res-off"></div>`;
-  if (q.length >= 3) h += `<button class="cal-more" id="cal-off-btn" onclick="calOffSearch()">${_gi(CAL_IC.globe)} Procurar em produtos de supermercado</button>`;
-  else if (!la.length && !rec.length && !ff.length) h += `<div class="cal-empty">Escreve pelo menos 3 letras para procurar produtos de supermercado.</div>`;
-  res.innerHTML = h;
+  // Uma só lista: base de alimentos, pastelaria e café, fast food, produtos guardados e de supermercado
+  const local = [];
+  if (q) {
+    (ALIMENTOS || []).filter(a => hit(a.n)).forEach(a => local.push({ it: calFromAlim(a), sub: '' }));
+    CAL_PAST.filter(x => hit(x[0] + ' ' + x[1])).forEach(x => local.push({ it: calFromPast(x), sub: x[0] + ' · 1 ' + (x[6] || 'unidade') }));
+    CAL_FF.filter(x => hit(x[0] + ' ' + x[1])).forEach(x => local.push({ it: calFromFF(x), sub: x[0] + ' · 1 unidade' }));
+  } else {
+    (ALIMENTOS || []).slice().sort((a, b) => a.n.localeCompare(b.n, 'pt')).slice(0, 25).forEach(a => local.push({ it: calFromAlim(a), sub: '' }));
+  }
+  const seq = ++_calSearchSeq;
+  const st = { local, db: [], off: [], loading: q.length >= 3 };
+  const rank = r => { const n = foodNorm(r.it.n), ws = n.split(/[^a-z0-9]+/); return n === q ? 0 : words.every(w => ws.includes(w)) ? 1 : n.startsWith(q) ? 2 : (' ' + n).includes(' ' + (words[0] || '')) ? 3 : 4; };
+  const draw = () => {
+    if (seq !== _calSearchSeq || !document.getElementById('cal-res')) return;
+    _calHits = [];
+    const row = (it, sub) => { _calHits.push(it); const i = _calHits.length - 1; const t = calTot({ ...it, q0: it.q0, q: it.q0 });
+      return `<div class="cal-item" onclick="calPick(${i})"><div class="cal-item-n"><b>${escH(it.n)}</b><span>${escH(sub || calQtyTxt({ q: it.q0, u: it.u }))}</span></div><div class="cal-item-k">${Math.round(t.kcal)} kcal</div></div>`; };
+    const seen = new Set(), all = [];
+    [st.local, st.db, st.off].forEach((src, si) => src.forEach((r, ii) => {
+      const key = foodNorm(r.it.n) + '|' + foodNorm(r.it.brand || '');
+      if (seen.has(key)) return; seen.add(key); all.push(Object.assign({ si, ii }, r));
+    }));
+    if (q) all.sort((x, y) => rank(x) - rank(y) || x.si - y.si || x.ii - y.ii);
+    let h = '';
+    if (rec.length) h += `<div class="cal-sec">Recentes</div>` + rec.map(it => row(it)).join('');
+    if (all.length) h += (q || rec.length ? `<div class="cal-sec">${q ? 'Resultados' : 'Alimentos'}</div>` : '') + all.slice(0, 80).map(r => row(r.it, r.sub)).join('');
+    if (st.loading) h += '<div class="cal-spin"></div>';
+    else if (q && !all.length) h += '<div class="cal-empty">Sem resultados com esse nome. Tenta outro nome, usa o código de barras ou cria o alimento.</div>';
+    if (q && all.some(r => r.it.ff || r.it.pu)) h += `<div class="cal-note">Pastelaria, café e fast food: valores aproximados por unidade.</div>`;
+    if (!q && !all.length && !rec.length) h += `<div class="cal-empty">Escreve o nome de um alimento, produto ou bolo.</div>`;
+    document.getElementById('cal-res').innerHTML = h;
+  };
+  draw();
   clearTimeout(_calSearchT);
-  if (q.length >= 3 && window._sbFoodSearch) _calSearchT = setTimeout(async () => {
-    try {
-      const rows = await window._sbFoodSearch(inp.value.trim());
-      const el = document.getElementById('cal-res-db'); if (!el || !rows || !rows.length || document.getElementById('cal-q')?.value !== inp.value) return;
-      el.innerHTML = `<div class="cal-sec">Produtos guardados</div>` + rows.map(r => row(calFromRow(r), (r.brand ? r.brand + ' · ' : '') + '100 g')).join('');
-    } catch (e) {}
-  }, 350);
-}
-async function calOffSearch() {
-  const inp = document.getElementById('cal-q'), el = document.getElementById('cal-res-off'), btn = document.getElementById('cal-off-btn');
-  if (!inp || !el) return;
-  const q = inp.value.trim(); if (q.length < 3) return;
-  if (btn) btn.remove();
-  el.innerHTML = '<div class="cal-spin"></div>';
-  try {
-    const url = 'https://pt.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=24&fields=code,product_name,product_name_pt,brands,nutriments,serving_quantity&search_terms=' + encodeURIComponent(q);
-    const r = await fetch(url); if (!r.ok) throw new Error('http');
-    const j = await r.json();
-    const its = (j.products || []).map(p => ({ ...calFromOff(p), s: 'manual' })).filter(it => it.ok);
-    if (document.getElementById('cal-q')?.value !== inp.value) return;
-    const row = it => { _calHits.push(it); const i = _calHits.length - 1;
-      return `<div class="cal-item" onclick="calPick(${i})"><div class="cal-item-n"><b>${escH(it.n)}</b><span>${escH((it.brand ? it.brand + ' · ' : '') + '100 g')}</span></div><div class="cal-item-k">${Math.round(it.k)} kcal</div></div>`; };
-    el.innerHTML = its.length ? `<div class="cal-sec">Supermercado</div>` + its.map(row).join('') : '<div class="cal-empty">Sem produtos com esse nome. Tenta outro nome ou usa o código de barras.</div>';
-  } catch (e) { el.innerHTML = '<div class="cal-empty">Não foi possível procurar agora. Verifica a ligação à internet.</div>'; }
+  if (q.length < 3) return;
+  _calSearchT = setTimeout(() => {
+    const jobs = [];
+    if (window._sbFoodSearch) jobs.push(window._sbFoodSearch(raw).then(rows => { st.db = (rows || []).map(r => ({ it: calFromRow(r), sub: (r.brand ? r.brand + ' · ' : '') + '100 g' })); draw(); }).catch(() => {}));
+    const url = 'https://pt.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=24&fields=code,product_name,product_name_pt,brands,nutriments,serving_quantity&search_terms=' + encodeURIComponent(raw);
+    jobs.push(fetch(url).then(r => r.ok ? r.json() : null).then(j => {
+      st.off = ((j && j.products) || []).map(p => ({ ...calFromOff(p), s: 'manual' })).filter(it => it.ok).map(it => ({ it, sub: (it.brand ? it.brand + ' · ' : '') + '100 g' }));
+      draw();
+    }).catch(() => {}));
+    Promise.all(jobs).then(() => { st.loading = false; draw(); });
+  }, 450);
 }
 function calPick(i) { const it = _calHits[i]; if (!it || !_calA) return; calScanStop(); _calA.item = { ...it }; _calA.base = it.ff ? { ...it } : null; _calA.menu = null; _calA.q = it.q0; calAddRender(); }
 

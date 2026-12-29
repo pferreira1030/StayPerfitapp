@@ -1,0 +1,9 @@
+Fontes usadas na app StayPerfit
+
+- Geist e Geist Mono: Copyright The Geist Project Authors (Vercel)
+- Bebas Neue: Copyright The Bebas Neue Project Authors
+- DM Sans: Copyright The DM Sans Project Authors
+- DM Mono: Copyright The DM Mono Project Authors
+
+Todas distribuídas com a SIL Open Font License 1.1, que permite uso comercial
+e alojamento próprio. Texto da licença: https://openfontlicense.org

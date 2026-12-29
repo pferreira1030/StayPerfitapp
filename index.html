@@ -2,13 +2,17 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200040">
+<meta name="app-build" content="202612200041">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
 </script>
 <script src="https://js-de.sentry-cdn.com/a91e6ac58e4347d962570e0d7e9329c0.min.js" crossorigin="anonymous"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>
+// No iPhone o maximum-scale só evita o zoom automático ao tocar num campo (o zoom com os dedos continua a funcionar). No resto fica o zoom livre.
+try { if (/iphone|ipad|ipod/i.test(navigator.userAgent)) document.querySelector('meta[name="viewport"]').content += ", maximum-scale=1"; } catch (e) {}
+</script>
 <script>
 // iPhone: marca a app instalada no ecrã inicial (para a correção da janela curta do iOS 26)
 try { if (window.navigator.standalone === true) document.documentElement.classList.add('ios-standalone'); } catch(e) {}
@@ -33,8 +37,7 @@ try { if (window.navigator.standalone === true) document.documentElement.classLi
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon.ico">
 
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 
 <script>
 // Remove Service Workers antigos (mantém o atual, necessário para as notificações)
@@ -331,13 +334,13 @@ body {
   margin-bottom:16px; display:none;
 }
 body.is-admin .client-only { display:none !important; }
-.nav-badge { margin-left:auto; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--accent); color:#fff; font-size:11px; font-weight:700; display:none; align-items:center; justify-content:center; }
+.nav-badge { margin-left:auto; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--accent); color:var(--accent-on,#fff); font-size:11px; font-weight:700; display:none; align-items:center; justify-content:center; }
 .nav-badge.on { display:inline-flex; }
 
 /* Topbar: ícone do chat */
 .chat-btn { position:relative; width:40px; height:40px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--text); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:all .2s; }
 .chat-btn:hover { border-color:var(--accent); color:var(--accent); }
-.chat-dot { position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--accent); color:#fff; font-size:11px; font-weight:700; display:none; align-items:center; justify-content:center; border:2px solid var(--surface); box-sizing:content-box; }
+.chat-dot { position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--accent); color:var(--accent-on,#fff); font-size:11px; font-weight:700; display:none; align-items:center; justify-content:center; border:2px solid var(--surface); box-sizing:content-box; }
 .chat-dot.on { display:flex; }
 
 /* Notificações */
@@ -360,7 +363,7 @@ body.is-admin .client-only { display:none !important; }
 .nt-d { font-size:11.5px; color:var(--muted); margin-top:5px; }
 .nt-empty { padding:36px 18px; text-align:center; color:var(--muted); font-size:14px; line-height:1.5; }
 .nt-empty svg { width:30px; height:30px; display:block; margin:0 auto 10px; opacity:.6; }
-#nt-btn .chat-dot { color:#000; }
+.nav-badge,.chat-dot { color:var(--accent-on,#fff) !important; }
 
 /* Chat */
 .chat-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:900; opacity:0; pointer-events:none; transition:opacity .25s; }
@@ -378,14 +381,14 @@ body.is-admin .client-only { display:none !important; }
 .chat-day { align-self:center; font-size:11px; color:var(--muted); background:var(--surface2); padding:3px 10px; border-radius:20px; margin:10px 0 4px; letter-spacing:.4px; }
 .chat-msg { max-width:80%; padding:9px 13px; border-radius:16px; font-size:14px; line-height:1.45; word-wrap:break-word; overflow-wrap:anywhere; white-space:pre-wrap; }
 .chat-msg.them { align-self:flex-start; background:var(--surface2); border:1px solid var(--border); border-bottom-left-radius:5px; }
-.chat-msg.me { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:5px; }
+.chat-msg.me { align-self:flex-end; background:var(--accent); color:var(--accent-on,#fff); border-bottom-right-radius:5px; }
 .chat-meta { font-size:11px; opacity:.65; margin-top:3px; text-align:right; white-space:normal; }
 .chat-empty { margin:auto; text-align:center; color:var(--muted); font-size:13px; line-height:1.6; max-width:260px; }
 .chat-form { display:flex; align-items:flex-end; gap:8px; padding:12px; padding-bottom:max(12px, env(safe-area-inset-bottom)); border-top:1px solid var(--border); background:var(--surface); }
 .chat-form textarea { flex:1; resize:none; max-height:120px; border-radius:20px; border:1px solid var(--border); background:var(--surface2); color:var(--text); padding:10px 15px; font:inherit; font-size:15px; line-height:1.4; outline:none; }
 .chat-form textarea:focus { border-color:var(--accent); }
 .chat-form textarea:disabled { opacity:.5; }
-.chat-send { width:44px; height:44px; border-radius:50%; border:none; background:var(--accent); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:transform .15s; }
+.chat-send { width:44px; height:44px; border-radius:50%; border:none; background:var(--accent); color:var(--accent-on,#fff); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:transform .15s; }
 .chat-send:active { transform:scale(.93); }
 .chat-send:disabled { opacity:.5; }
 @media(max-width:600px) { .chat-drawer { width:100vw; border-left:none; } }
@@ -406,7 +409,7 @@ body.is-admin .client-only { display:none !important; }
 .mgs-row-time { font-weight:400; font-size:11px; color:var(--muted); flex-shrink:0; }
 .mgs-row-last { font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
 .mgs-row-last.unread { color:var(--text); font-weight:500; }
-.mgs-badge { min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--accent); color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.mgs-badge { min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--accent); color:var(--accent-on,#fff); font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
 @media(max-width:900px) {
   .mgs { grid-template-columns:1fr; height:calc(100vh - 190px); }
   .mgs .mgs-thread-col { display:none; }
@@ -1248,7 +1251,7 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 .rotina-card-name { font-size:18px; font-weight:700; font-family:'Bebas Neue',sans-serif; letter-spacing:1px; }
 .rotina-card-meta { font-size:11px; color:var(--muted); margin-top:4px; }
 .rotina-start-btn {
-  background:var(--accent); color:#fff; border:none;
+  background:var(--accent); color:var(--accent-on,#fff); border:none;
   border-radius:10px; padding:11px 20px; font-weight:700; font-size:13px;
   cursor:pointer; flex-shrink:0; letter-spacing:.5px; transition:all .2s;
 }
@@ -1353,7 +1356,7 @@ tbody td { padding:10px 11px; font-size:13px; border-bottom:1px solid rgba(255,2
 .wx-btn-del,.wx-btn-add{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:10px 16px;font:600 14px 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border)}
 .wx-btn-del{background:var(--surface);color:var(--text)}
 .wx-btn-add{background:var(--text);color:var(--bg);border-color:var(--text)}
-.wx-concluido{display:block;width:100%;margin-top:14px;padding:16px;border-radius:999px;border:none;background:var(--accent);color:#fff;font:700 17px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+.wx-concluido{display:block;width:100%;margin-top:14px;padding:16px;border-radius:999px;border:none;background:var(--accent);color:var(--accent-on,#fff);font:700 17px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent)}
 .active-ex-card.wx.wx-complete .wx-body{display:none}
 .active-ex-card.wx.wx-complete{opacity:.8}
 .active-ex-card.wx.wx-complete .wx-title::after{content:" · feito";color:var(--success);font-size:13px;font-weight:600}
@@ -1614,7 +1617,7 @@ body.pt-look .mg-kpi.bad .mg-kpi-v,body.pt-look .mg-kpi.bad .mg-kpi-v{color:#ff4
 /* botões em pílula, como o site */
 body.pt-look .btn{border-radius:999px;font-weight:600;letter-spacing:-.005em;min-height:40px;padding:10px 18px;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
 body.pt-look .btn-sm{min-height:36px;padding:8px 14px;font-size:13px}
-body.pt-look .btn-accent{background:var(--accent);color:#fff;box-shadow:0 8px 24px -8px rgba(255,0,0,.6)}
+body.pt-look .btn-accent{background:var(--accent);color:var(--accent-on,#fff);box-shadow:0 8px 24px -8px rgba(255,0,0,.6)}
 body.pt-look .btn-accent:hover{background:#e00000;transform:translateY(-1px)}
 body.pt-look .btn-ghost{background:rgba(255,255,255,.04);border:1px solid var(--border-strong);color:#efefef}
 body.pt-look .btn-ghost:hover{border-color:rgba(255,255,255,.3);color:#fff}
@@ -1821,7 +1824,7 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .cal-tabs{display:flex;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:4px;margin-bottom:14px}
 .cal-tab{flex:1;border:0;background:transparent;color:var(--muted);border-radius:10px;padding:9px 4px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .cal-tab.on{background:var(--surface3,#1b1b1b);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
-.cal-pro{font-size:9.5px;font-weight:800;letter-spacing:.04em;background:var(--accent);color:#fff;border-radius:6px;padding:2px 5px}
+.cal-pro{font-size:9.5px;font-weight:800;letter-spacing:.04em;background:var(--accent);color:var(--accent-on,#fff);border-radius:6px;padding:2px 5px}
 .cal-in{width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:14px;color:var(--text);padding:12px 14px;font-size:15px;font-family:inherit}
 .cal-in:focus{outline:none;border-color:color-mix(in srgb,var(--accent) 60%,var(--border))}
 .cal-res{margin-top:10px}
@@ -1841,7 +1844,7 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .cal-msg{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 12px}
 .cal-row{display:flex;gap:8px}
 .cal-row .cal-in{flex:1}
-.cal-btn-p{border:0;background:var(--accent);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit}
+.cal-btn-p{border:0;background:var(--accent);color:var(--accent-on,#fff);border-radius:14px;padding:12px 16px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit}
 .cal-btn-p:disabled{opacity:.5}
 .cal-btn-s{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:14px;padding:12px 16px;font-weight:600;font-size:14.5px;cursor:pointer;font-family:inherit}
 .cal-lock{text-align:center;padding:26px 12px}
@@ -1861,7 +1864,7 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .cal-plan-t em.forte{color:var(--accent);font-weight:800}
 .cal-plan-p{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .cal-plan-p b{font-size:16px;white-space:nowrap}
-.cal-plan-p i{font-style:normal;font-size:10.5px;font-weight:800;background:var(--accent);color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.cal-plan-p i{font-style:normal;font-size:10.5px;font-weight:800;background:var(--accent);color:var(--accent-on,#fff);border-radius:6px;padding:2px 6px;white-space:nowrap}
 /* ── Diário: hábitos de hoje e cárdio da semana ── */
 .dhh-card{margin-bottom:14px}
 .dhh-top{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
@@ -1880,7 +1883,7 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .dhh-ic{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 .dhh-h.ok .dhh-ic{color:var(--text)}
 .dhh-ic .gi{width:21px;height:21px}
-.dhh-ok{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;border:2px solid var(--surface);animation:dhhPop .4s cubic-bezier(.2,1.5,.4,1)}
+.dhh-ok{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-on,#fff);display:grid;place-items:center;border:2px solid var(--surface);animation:dhhPop .4s cubic-bezier(.2,1.5,.4,1)}
 .dhh-ok .gi{width:13px;height:13px;stroke-width:3}
 @keyframes dhhPop{from{transform:scale(0)}to{transform:none}}
 .dhh-l{font-size:12.5px;color:var(--muted)}
@@ -1916,7 +1919,7 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .dhm-t b{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dhm-i:not(.ok) .dhm-t b{color:var(--muted);font-weight:600}
 .dhm-ck,.dhm-add{width:22px;height:22px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center}
-.dhm-ck{background:var(--accent);color:#fff}
+.dhm-ck{background:var(--accent);color:var(--accent-on,#fff)}
 .dhm-add{border:1.5px solid var(--border);color:var(--muted)}
 .dhm-ck .gi,.dhm-add .gi{width:12px;height:12px;stroke-width:3}
 .dhm-esc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
@@ -1934,7 +1937,7 @@ body.pt-look .cal-card{background:var(--glass);border-color:var(--glass-b);box-s
 .lcs-i{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:12px 2px;color:var(--text);font-family:inherit;cursor:pointer}
 .lcs-c{width:24px;height:24px;flex:0 0 auto;border-radius:50%;border:1.5px solid var(--border);display:grid;place-items:center;color:transparent;transition:background .2s,border-color .2s}
 .lcs-c .gi{width:13px;height:13px;stroke-width:3}
-.lcs-i.on .lcs-c{background:var(--accent);border-color:var(--accent);color:#fff}
+.lcs-i.on .lcs-c{background:var(--accent);border-color:var(--accent);color:var(--accent-on,#fff)}
 .lcs-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .lcs-t b{font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lcs-t small{font-size:12px;color:var(--muted)}
@@ -1996,7 +1999,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .pf-tab{display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;padding:13px 0;color:var(--muted);font:700 13px inherit;font-family:inherit;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color .2s}
 .pf-tab .gi{width:18px;height:18px}
 .pf-tab.active{color:var(--text)}
-.pf-tab em{font-style:normal;font-size:11px;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--accent);color:#fff;padding:0 5px;box-sizing:border-box}
+.pf-tab em{font-style:normal;font-size:11px;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--accent);color:var(--accent-on,#fff);padding:0 5px;box-sizing:border-box}
 .pf-tab em:empty{display:none}
 .pf-tabs-ind{position:absolute;left:0;bottom:-1px;height:2px;background:var(--text);border-radius:2px;transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s}
 .pf-sec{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
@@ -2015,6 +2018,17 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .pf-mac b{margin-left:auto;font-size:14px}
 .pf-lock{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.5;padding:4px 2px 16px}
 .pf-lock .gi{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
+.pv-l{padding:4px 0!important;overflow:hidden}
+.pv-l :is(a,button){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:12px 16px;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font-family:inherit;font-size:14px;font-weight:500;line-height:1.35;text-align:left;text-decoration:none;cursor:pointer}
+.pv-l>:first-child{border-top:0}.pv-l small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
+.pv-l svg{width:16px;height:16px;flex:none;color:var(--muted)}.pv-l .pv-del{color:var(--danger)}
+.pv-d{margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:22px}
+.pv-d::backdrop{background:rgba(0,0,0,.72)}
+.pv-d h3{margin:0 0 10px;font-size:19px}.pv-d p,.pv-d li{font-size:14px;line-height:1.55;color:var(--muted);margin:0 0 12px}.pv-d ul{margin:0 0 4px 18px}
+.pv-d label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--text);text-transform:none;letter-spacing:0;margin:0;cursor:pointer}.pv-d input[type=radio]{width:18px;height:18px;flex:none;margin:0;accent-color:var(--accent)}
+.pv-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.pv-b .btn{width:100%;justify-content:center;min-height:46px;white-space:normal}
+.pv-d a,#cal-cond a{color:var(--text)}
+#anam-gate .an-consent{margin-top:10px}
 .pf-logout{width:100%;margin-top:16px;color:var(--danger)!important;border-color:rgba(255,71,87,.3)!important}
 .eb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}
 .eb{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -2067,7 +2081,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .hs-sec{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:4px 0 8px}
 .hs-ul{margin:0 0 16px;padding-left:18px;color:var(--text);font-size:14.5px;line-height:1.55}
 .hs-ul li{margin-bottom:6px}
-.hs-ok{width:100%;border:0;border-radius:16px;padding:14px;background:var(--accent);color:#fff;font:700 15.5px inherit;font-family:inherit;cursor:pointer;margin-top:4px}
+.hs-ok{width:100%;border:0;border-radius:16px;padding:14px;background:var(--accent);color:var(--accent-on,#fff);font:700 15.5px inherit;font-family:inherit;cursor:pointer;margin-top:4px}
 .hs-ok:active{transform:scale(.98)}
 
 /* ── Plano alimentar: resumo de hoje e refeições feitas ── */
@@ -2094,7 +2108,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .pah-acts button:active{transform:scale(.97)}
 .pa-chk{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--border);background:transparent;color:var(--muted);border-radius:999px;padding:6px 12px 6px 8px;font:600 12.5px inherit;font-family:inherit;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .pa-chk .gi{width:16px;height:16px;padding:2px;border-radius:50%;border:1.5px solid currentColor;box-sizing:content-box}
-.pa-chk.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.pa-chk.on{border-color:var(--accent);background:var(--accent);color:var(--accent-on,#fff)}
 .pa-chk.on .gi{border-color:transparent;background:rgba(255,255,255,.2)}
 .pa-chk:active{transform:scale(.96)}
 .meal-card.feita{border-color:color-mix(in srgb,var(--accent) 40%,var(--border))!important}
@@ -2133,7 +2147,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .cal-plan.destaque{border-color:transparent;padding-top:18px;background:linear-gradient(var(--surface2),var(--surface2)) padding-box,linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 25%,transparent) 55%,var(--accent)) border-box;box-shadow:0 14px 34px -16px color-mix(in srgb,var(--accent) 75%,transparent)}
 .cal-plan.destaque.on{background:linear-gradient(color-mix(in srgb,var(--accent) 12%,var(--surface2)),color-mix(in srgb,var(--accent) 12%,var(--surface2))) padding-box,linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 40%,transparent) 55%,var(--accent)) border-box}
 .cal-plan.destaque .cal-plan-p b{font-size:18px}
-.cal-plan-rib{position:absolute;top:-10px;left:14px;display:inline-flex;align-items:center;gap:4px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px 3px 7px;border-radius:999px;box-shadow:0 6px 14px -4px color-mix(in srgb,var(--accent) 80%,transparent)}
+.cal-plan-rib{position:absolute;top:-10px;left:14px;display:inline-flex;align-items:center;gap:4px;background:var(--accent);color:var(--accent-on,#fff);font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px 3px 7px;border-radius:999px;box-shadow:0 6px 14px -4px color-mix(in srgb,var(--accent) 80%,transparent)}
 .cal-plan-rib svg{width:11px;height:11px}
 .cal-plan:not(.destaque):not(.on){background:transparent}
 .cal-plan:not(.destaque):not(.on) .cal-plan-t b,.cal-plan:not(.destaque):not(.on) .cal-plan-p b{color:var(--muted)}
@@ -2178,7 +2192,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .pk-bar i{display:block;height:100%;width:var(--w);border-radius:inherit;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);animation:pkBar .9s 1.25s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes pkBar{to{transform:scaleX(1)}}
 .pk-fim{font-size:13.5px;font-weight:600;color:var(--text);margin:0 0 16px;opacity:0;animation:pkUp .45s 1.35s cubic-bezier(.22,1,.36,1) forwards}
-.pk-ok{width:100%;border:0;border-radius:14px;padding:13px 16px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;opacity:0;animation:pkUp .45s 1.45s cubic-bezier(.22,1,.36,1) forwards;transition:transform .12s}
+.pk-ok{width:100%;border:0;border-radius:14px;padding:13px 16px;background:var(--accent);color:var(--accent-on,#fff);font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;opacity:0;animation:pkUp .45s 1.45s cubic-bezier(.22,1,.36,1) forwards;transition:transform .12s}
 .pk-ok:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.pk-press::after,.pk-burst{display:none}.pk-card,.pk-card *,.pk-ring::before{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 .cal-price{display:flex;align-items:baseline;justify-content:center;gap:4px;margin:0 0 14px}
@@ -2922,7 +2936,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 .lg-v2 .lg-only svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px;color:var(--accent)}
 .lg-v2 .lg-only b{color:#fff;font-weight:600}
 .lg-v2 .lg-legal{display:flex;justify-content:center;gap:10px;margin-top:16px;font-size:12px;color:rgba(255,255,255,.3)}
-.lg-v2 .lg-legal a{color:rgba(255,255,255,.42);text-decoration:none}
+.lg-v2 .lg-legal a{color:rgba(255,255,255,.68);text-decoration:underline;text-underline-offset:3px}
 .lg-v2 .login-error,.lg-v2 .login-ok{border-radius:16px}
 @media(min-width:700px){.lg-v2 .lg-planet{width:max(130vw,1200px)}}
 @media(max-height:700px){.lg-v2 #login-logo-text img{height:64px!important}.lg-v2 .lg-brand{padding:84px 0 18px}
@@ -3591,6 +3605,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
           </div>
           <button class="btn btn-accent" onclick="changeMyPassword()">Guardar nova password</button>
         </div>
+        <div id="pf-priv"></div>
         <button class="btn btn-ghost pf-logout" onclick="doLogout()">Terminar Sessão</button>
         </div><!-- /pf-tab-dados -->
       </div>
@@ -4113,7 +4128,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- MODAL ADD RECEITA -->
 <div class="modal-overlay" id="modal-add-receita">
   <div class="modal" style="max-width:640px;">
-    <button class="modal-close" onclick="closeModal('modal-add-receita');resetReceitaModal()"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-add-receita');resetReceitaModal()"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title"><span id="rec-modal-title-text">Nova Receita</span></div>
 
     <!-- Nome + Categoria -->
@@ -4201,7 +4216,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- MODAL NEW CLIENT -->
 <div class="modal-overlay" id="modal-new-client">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-new-client')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-new-client')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title" id="nc-modal-title">Criar Novo Utilizador</div>
     <div class="form-row cols-2">
       <div><label>Nome Completo</label><input type="text" id="nc-nome" placeholder="Nome"></div>
@@ -4236,7 +4251,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- MODAL ADD EXERCICIO -->
 <div class="modal-overlay" id="modal-add-exercicio">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-add-exercicio')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-add-exercicio')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Novo Exercício</div>
     <div class="form-row cols-2">
       <div><label>Nome do Exercício</label><input type="text" id="new-ex-nome" placeholder="ex: Supino Plano"></div>
@@ -4262,7 +4277,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- MODAL ADD SUPPLEMENT -->
 <div class="modal-overlay" id="modal-suppl">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-suppl')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-suppl')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Adicionar Suplemento</div>
     <div class="form-row cols-2">
       <input type="hidden" id="suppl-icon" value="">
@@ -4291,7 +4306,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- MODAL ADD ALIMENTO -->
 <div class="modal-overlay" id="modal-add-alimento">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-add-alimento')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-add-alimento')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Novo Alimento</div>
     <div class="form-row cols-2">
       <div><label>Nome do Alimento</label><input type="text" id="new-alim-nome" placeholder="ex: Quinoa cozida"></div>
@@ -4363,7 +4378,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- SYNC MODAL -->
 <div class="modal-overlay" id="modal-sync">
   <div class="modal" style="max-width:480px;">
-    <button class="modal-close" onclick="closeModal('modal-sync')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-sync')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Sincronizar Dados</div>
     <div style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6;">
       Para sincronizar entre dispositivos, exporta os dados num dispositivo e importa no outro.
@@ -4386,7 +4401,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- REGISTAR CORRIDA -->
 <div class="modal-overlay" id="modal-corrida-log" onclick="if(event.target===this)closeModal('modal-corrida-log')">
   <div class="modal" style="max-width:440px;">
-    <button class="modal-close" onclick="closeModal('modal-corrida-log')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-corrida-log')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title" id="crl-title">Registar corrida</div>
     <div id="crl-sub" style="font-size:13px;color:var(--muted);margin:-10px 0 16px;"></div>
     <input type="hidden" id="crl-sessao">
@@ -4412,7 +4427,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- NEGÓCIO: PRODUTO -->
 <div class="modal-overlay" id="modal-ng-product" onclick="if(event.target===this)closeModal('modal-ng-product')">
   <div class="modal" style="max-width:440px;">
-    <button class="modal-close" onclick="closeModal('modal-ng-product')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-ng-product')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title" id="ngp-title">Novo produto</div>
     <input type="hidden" id="ngp-key">
     <div class="form-row"><div><label>Nome do produto</label><input type="text" id="ngp-name" placeholder="ex: Acompanhamento Online Gold"></div></div>
@@ -4428,7 +4443,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- NEGÓCIO: LINK DE PAGAMENTO -->
 <div class="modal-overlay" id="modal-ng-link" onclick="if(event.target===this)closeModal('modal-ng-link')">
   <div class="modal" style="max-width:460px;">
-    <button class="modal-close" onclick="closeModal('modal-ng-link')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-ng-link')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Link de pagamento</div>
     <div class="form-row"><div><label>Produto</label><select id="ngl-product"></select></div></div>
     <div class="form-row"><div><label>Aluno da app</label><select id="ngl-client" onchange="ngPickClient(this)"></select></div></div>
@@ -4446,7 +4461,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- GERAR PLANO DE NATAÇÃO -->
 <div class="modal-overlay" id="modal-natacao-gen" onclick="if(event.target===this)closeModal('modal-natacao-gen')">
   <div class="modal" style="max-width:480px;">
-    <button class="modal-close" onclick="closeModal('modal-natacao-gen')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-natacao-gen')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Gerar plano de natação</div>
     <div style="font-size:13px;color:var(--muted);margin:-10px 0 16px;">Cria um plano progressivo com técnica, séries, limiar e contínuos longos, semanas de descarga e afinação antes da prova. Depois podes ajustar tudo.</div>
     <div class="form-row cols-2">
@@ -4472,7 +4487,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 <!-- GERAR PLANO DE CORRIDA -->
 <div class="modal-overlay" id="modal-corrida-gen" onclick="if(event.target===this)closeModal('modal-corrida-gen')">
   <div class="modal" style="max-width:480px;">
-    <button class="modal-close" onclick="closeModal('modal-corrida-gen')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal-close" aria-label="Fechar" onclick="closeModal('modal-corrida-gen')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title">Gerar plano de corrida</div>
     <div style="font-size:13px;color:var(--muted);margin:-10px 0 16px;">Cria um plano progressivo com semanas de descarga, treinos de qualidade, longões e afinação antes da prova. Depois podes ajustar tudo.</div>
     <div class="form-row cols-2">
@@ -4843,6 +4858,7 @@ function applyBrand() {
   document.documentElement.style.setProperty('--accent-hover', shadeColor(brand.accent, -15));
   const textColor = getLuminance(brand.accent) > 0.5 ? '#0a0a0f' : '#ffffff';
   document.documentElement.style.setProperty('--accent-text', textColor);
+  document.documentElement.style.setProperty('--accent-on', a11yOn(brand.accent));
 
   // Logo vs text
   const sidebarMark = document.getElementById('sidebar-logo-mark');
@@ -4925,7 +4941,7 @@ function previewLogoUpload(input) {
   reader.onload = e => {
     const base64 = e.target.result;
     const box = document.getElementById('brand-logo-preview');
-    if (box) box.innerHTML = `<img src="${base64}" style="max-width:100%;max-height:100%;object-fit:contain;">`;
+    if (box) box.innerHTML = `<img src="${base64}" alt="Logótipo" style="max-width:100%;max-height:100%;object-fit:contain;">`;
     // Temporarily store for save
     window._pendingLogo = base64;
     showToast('Logo carregado — clica em Guardar para aplicar.');
@@ -4953,6 +4969,13 @@ function getLuminance(hex) {
   const b = parseInt(hex.slice(5,7),16)/255;
   return 0.299*r + 0.587*g + 0.114*b;
 }
+// Preto ou branco, o que tiver mais contraste (WCAG) sobre a cor da marca
+function a11yOn(hex) {
+  const h = String(hex || '').replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(h)) return '#ffffff';
+  const c = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+  const L = .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+  const w = 1.05 / (L + .05); return w >= 4.4 || w >= (L + .05) / .05 ? '#ffffff' : '#000000';
+}
 function shadeColor(hex, pct) {
   const num = parseInt(hex.slice(1),16);
   const amt = Math.round(2.55*pct);
@@ -4976,6 +4999,7 @@ function previewBrandColor(color) {
   document.documentElement.style.setProperty('--accent', color);
   const textColor = getLuminance(color) > 0.5 ? '#0a0a0f' : '#ffffff';
   document.documentElement.style.setProperty('--accent-text', textColor);
+  document.documentElement.style.setProperty('--accent-on', a11yOn(color));
 }
 
 function saveBrandSettings() {
@@ -5733,7 +5757,7 @@ function renderClientDetailTab(tabId) {
               <span style="font-size:12px;font-weight:600;width:34px;text-align:right">${q[k]}/10</span>
             </div>`:'').join('')}
           ${q.comentarios?`<div style="margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:10px;font-size:13px;">${escH(q.comentarios)}</div>`:''}
-          ${q.fotos && q.fotos.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">${q.fotos.map(src=>`<img ${photoAttr(src)} loading="lazy" onclick="openLightbox(this.src)" style="width:84px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer;">`).join('')}</div>` : ''}
+          ${q.fotos && q.fotos.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">${q.fotos.map(src=>`<img ${photoAttr(src)} alt="Fotografia de progresso, abrir em grande" loading="lazy" onclick="openLightbox(this.src)" style="width:84px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer;">`).join('')}</div>` : ''}
         </div>`;}).join('') : '<div style="text-align:center;padding:32px;color:var(--muted);">Sem check-ins ainda</div>'}
     `;
   }
@@ -6302,12 +6326,12 @@ function calAddRender() {
   h += `<div id="cal-ai">${calAiHTML()}</div>`;
   box.innerHTML = h;
 }
-const _calPrecos = { 'contador-pro': 799, 'contador-pro-anual': 7999 }; let _calPrecosOk = false, _calPlano = 'contador-pro-anual';
+const _calPrecos = { 'contador-pro': 799, 'contador-pro-anual': 7999 }; let _calPrecosOk = false, _calPlano = 'contador-pro';
 const calEur = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
 function calLoadPreco() {
   if (_calPrecosOk || !window._sbProduct) return; _calPrecosOk = true;
   Object.keys(_calPrecos).forEach(k => window._sbProduct(k).then(r => {
-    if (r && r.amount && r.amount !== _calPrecos[k]) { _calPrecos[k] = r.amount; const el = document.getElementById('cal-plans'); if (el) el.outerHTML = calPlansHTML(); }
+    if (r && r.amount && r.amount !== _calPrecos[k]) { _calPrecos[k] = r.amount; calPrecoUI(); }
   }).catch(() => { _calPrecosOk = false; }));
 }
 function calPlansHTML() {
@@ -6317,23 +6341,31 @@ function calPlansHTML() {
       ${forte ? `<span class="cal-plan-rib">${_gi('<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')}Recomendado</span>` : ''}<span class="cal-plan-r"></span><span class="cal-plan-t"><b>${titulo}</b><span>${sub}</span><em class="${forte ? 'forte' : ''}">${_gi(CAL_IC.cam)} ${fotos}</em></span><span class="cal-plan-p"><b>${preco}</b>${badge ? `<i>${badge}</i>` : ''}${forte ? '<i>2x fotos</i>' : ''}</span></button>`;
   return `<div class="cal-plans" id="cal-plans">${card('contador-pro-anual', 'Anual', calEur(a), 'Equivale a ' + calEur(Math.round(a / 12)) + ' por mês', poupa > 0 ? 'Poupa ' + poupa + '%' : '', '60 fotos com IA por mês', true)}${card('contador-pro', 'Mensal', calEur(m), 'Por mês, cancelas quando quiseres', '', '30 fotos com IA por mês', false)}</div>`;
 }
-function calEscolherPlano(k) { _calPlano = k; const el = document.getElementById('cal-plans'); if (el) el.outerHTML = calPlansHTML(); }
+const calPeriodo = () => _calPlano === 'contador-pro-anual' ? 'ano' : 'mês';
+const calBuyTxt = () => `Subscrever e pagar ${calEur(_calPrecos[_calPlano])} por ${calPeriodo()}`;
+const calCondTxt = () => `É o valor total cobrado, por débito direto (GoCardless). Renova automaticamente todos os ${_calPlano === 'contador-pro-anual' ? 'anos' : 'meses'} até cancelares, em Perfil, Privacidade e conta. <a href="https://stayperfit.pt/reembolsos" target="_blank" rel="noopener">Cancelamento e reembolsos</a>`;
+function calPrecoUI() {
+  const el = document.getElementById('cal-plans'), b = document.getElementById('cal-buy'), c = document.getElementById('cal-cond');
+  if (el) el.outerHTML = calPlansHTML(); if (b && !b.disabled) b.textContent = calBuyTxt(); if (c) c.innerHTML = calCondTxt();
+}
+function calEscolherPlano(k) { _calPlano = k; calPrecoUI(); }
 function calLockHTML(tab) {
   calLoadPreco();
   const t = tab === 'codigo' ? 'Leitor de código de barras' : 'Fotografia com IA';
   return `<div class="cal-lock"><div class="cal-lock-i">${_gi(CAL_IC.lock)}</div><h3>${t}</h3>
     <p>O leitor de código de barras e a análise de refeições por fotografia com IA fazem parte do Contador Pro.</p>
-    <ul class="cal-perks"><li>${_gi(CAL_IC.bar)} Código de barras de produtos portugueses</li><li>${_gi(CAL_IC.cam)} Fotografia da refeição analisada com IA</li><li>${_gi(CAL_IC.spark)} Pesquisa e registo de refeições ilimitados</li></ul>
+    <ul class="cal-perks"><li>${_gi(CAL_IC.bar)} Código de barras de produtos portugueses</li><li>${_gi(CAL_IC.cam)} Fotografia da refeição analisada com IA</li></ul>
+    <p class="cal-note" style="margin:0 0 12px">A pesquisa e o registo manual de alimentos continuam gratuitos.</p>
     ${calPlansHTML()}
-    <button class="cal-btn-p" id="cal-buy" style="width:100%;max-width:360px" onclick="calComprarPro()">Ativar Contador Pro</button>
-    <div class="cal-note" style="text-align:center">Pagamento por débito direto (GoCardless).</div></div>`;
+    <button class="cal-btn-p" id="cal-buy" style="width:100%;max-width:360px" onclick="calComprarPro()">${calBuyTxt()}</button>
+    <div class="cal-note" id="cal-cond" style="text-align:center;max-width:360px;margin-left:auto;margin-right:auto">${calCondTxt()}</div></div>`;
 }
 async function calComprarPro() {
   const btn = document.getElementById('cal-buy');
   if (!currentUser || !currentUser.email || !window._sbPay) { showToast('Não foi possível abrir o pagamento.', true); return; }
   if (btn) { spPress(btn); btn.disabled = true; btn.textContent = 'A abrir o pagamento…'; }
   try { flushAllAutoSaves(); const url = await window._sbPay(_calPlano, currentUser.email, true); await new Promise(r => setTimeout(r, 450)); window.location.href = url; }
-  catch (e) { showToast(e.message || 'Não foi possível abrir o pagamento.', true); if (btn) { btn.disabled = false; btn.textContent = 'Ativar Contador Pro'; } }
+  catch (e) { showToast(e.message || 'Não foi possível abrir o pagamento.', true); if (btn) { btn.disabled = false; btn.textContent = calBuyTxt(); } }
 }
 // Regresso da página de pagamento do Contador Pro
 if (/[?&]pro=ok\b/.test(location.search)) {
@@ -7093,7 +7125,7 @@ function renderSuplDynamic() {
         <div class="suppl-name">${s.nome}</div>
         <div class="suppl-dose">${s.dose}</div>
       </div>
-      ${s.link ? `<a href="${s.link}" target="_blank" class="suppl-link">${new URL(s.link.startsWith('http')?s.link:'https://'+s.link).hostname} →</a>` : ''}
+      ${s.link ? `<a href="${s.link}" target="_blank" rel="noopener" class="suppl-link">${new URL(s.link.startsWith('http')?s.link:'https://'+s.link).hostname} →</a>` : ''}
       ${isAdmin ? `<button class="suppl-remove-btn" onclick="removeSuplement(${i})"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Remover</button>` : ''}
     </div>
   `).join('');
@@ -9074,7 +9106,7 @@ function openLightbox(src) {
     modal.id = 'photo-lightbox';
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;flex-direction:column;gap:16px;';
     modal.innerHTML = `
-      <img id="lightbox-img" style="max-width:92vw;max-height:85vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 40px rgba(0,0,0,.6);">
+      <img id="lightbox-img" alt="Fotografia ampliada" style="max-width:92vw;max-height:85vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 40px rgba(0,0,0,.6);">
       <button onclick="document.getElementById('photo-lightbox').style.display='none'" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 24px;border-radius:8px;cursor:pointer;font-size:13px;"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Fechar</button>`;
     modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.style.display !== 'none') modal.style.display = 'none'; });
@@ -9179,7 +9211,7 @@ function handleQPhotos(input) {
       window._qPhotos.push(ref);
       const img = document.createElement('div');
       img.style.cssText = 'position:relative;';
-      img.innerHTML = `<img src="${compressed}" style="width:80px;height:80px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">
+      img.innerHTML = `<img src="${compressed}" alt="Fotografia escolhida" style="width:80px;height:80px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">
         <button onclick="removeQPhoto(this,${window._qPhotos.length-1})" style="position:absolute;top:-6px;right:-6px;background:var(--danger);border:none;color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
       preview.appendChild(img);
       loaded++;
@@ -9214,7 +9246,7 @@ function renderQuestionarioHistorico() {
         <div style="flex:1;background:var(--surface2);border-radius:4px;height:4px;overflow:hidden;"><div style="width:${q[k]*10}%;background:var(--accent);height:100%;"></div></div>
         <span style="font-size:12px;font-weight:600;">${q[k]}/10</span>
       </div>`:'').join('');
-    const photosHtml = q.fotos && q.fotos.length ? `<div style="margin-top:12px;"><div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;"><i class=i-camera></i> Fotos</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${q.fotos.map(src=>`<img ${photoAttr(src)} loading="lazy" onclick="openLightbox(this.src)" style="width:72px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">`).join('')}</div></div>` : '';
+    const photosHtml = q.fotos && q.fotos.length ? `<div style="margin-top:12px;"><div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;"><i class=i-camera></i> Fotos</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${q.fotos.map(src=>`<img ${photoAttr(src)} alt="Fotografia de progresso, abrir em grande" loading="lazy" onclick="openLightbox(this.src)" style="width:72px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">`).join('')}</div></div>` : '';
     return `<div class="card mb-16"><div class="card-header"><div class="card-title">${q.data||'—'}</div></div>${ratings}${q.comentarios?`<div style="margin-top:10px;padding:10px;background:var(--surface2);border-radius:8px;font-size:13px;color:var(--muted);">"${q.comentarios}"</div>`:''}${photosHtml}</div>`;
   }).join('');
 }
@@ -10173,10 +10205,93 @@ function renderPerfilPro() {
   document.querySelector('#panel-perfil .pf-logout').style.display = isCli ? '' : 'none';
   const info = document.getElementById('pf-info');
   if (info) info.innerHTML = isCli ? pfInfoHTML(pf) : '';
+  privRender();
   const n = (getDBSync().ebooks || []).length, ne = document.getElementById('pf-eb-n'); if (ne) ne.textContent = n ? n : '';
   if (_pfAba === 'ebooks') renderEbooks();
   requestAnimationFrame(pfInd);
 }
+// ── Privacidade e conta (políticas, exportar dados, cancelar, apagar) ──
+const PV_WA = 'https://wa.me/351915123589';
+const _pvKey = t => 'sp_pedido_' + t + '_' + (currentUser ? currentUser.id : '');
+const pvPedido = t => { try { return localStorage.getItem(_pvKey(t)); } catch (e) { return null; } };
+function privRender() {
+  const el = document.getElementById('pf-priv'); if (!el) return;
+  const cli = currentUser && currentUser.role === 'client', seta = _gi('<path d="m9 6 6 6-6 6"/>');
+  const lk = (u, t) => `<a href="https://stayperfit.pt/${u}" target="_blank" rel="noopener"><span>${t}</span>${seta}</a>`;
+  const bt = (f, t, sub, c) => `<button type="button" class="${c || ''}" onclick="${f}"><span>${t}<small>${sub}</small></span>${seta}</button>`;
+  const quando = t => { const d = pvPedido(t); return d ? 'Pedido enviado a ' + new Date(d).toLocaleDateString('pt-PT') : ''; };
+  el.innerHTML = `<div class="pf-sec">Privacidade e conta</div><div class="card pv-l">
+    ${lk('privacidade', 'Política de Privacidade')}${lk('termos', 'Termos de Serviço')}${lk('reembolsos', 'Cancelamento e reembolsos')}${lk('cookies', 'Cookies e armazenamento')}
+    ${cli ? bt('pvExportar(this)', 'Descarregar os meus dados', 'Recebes um ficheiro com tudo o que registaste')
+      + bt("pvAbrir('cancelar')", 'Cancelar subscrição', quando('cancelar') || 'Coaching ou Contador Pro')
+      + bt("pvAbrir('apagar')", 'Apagar os meus dados', quando('apagar') || 'Conta, registos, fotografias e anamnese', 'pv-del') : ''}</div>`;
+}
+async function pvExportar(btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const [msgs, anam] = await Promise.all([window._sbMsgs(currentUser.id, 5000), window._sbAnamneseGet(currentUser.id)]);
+    const out = { exportado_em: new Date().toISOString(), conta: { nome: currentUser.name || '', email: currentUser.email || '' }, dados: appData, anamnese: anam || null,
+      mensagens: (msgs || []).map(m => ({ data: m.created_at, de: m.sender_role === 'client' ? 'eu' : 'treinador', texto: m.body })) };
+    const nome = 'stayperfit-os-meus-dados.json', blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    const file = typeof File === 'function' ? new File([blob], nome, { type: 'application/json' }) : null;
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    showToast('Ficheiro com os teus dados criado.');
+  } catch (e) { console.warn(e); showToast('Não foi possível juntar os teus dados. Verifica a ligação e tenta outra vez.', true); }
+  finally { if (btn) btn.disabled = false; }
+}
+function pvAbrir(t) {
+  document.getElementById('pv-dlg')?.remove();
+  const d = document.createElement('dialog'); d.id = 'pv-dlg'; d.className = 'pv-d'; d.setAttribute('aria-labelledby', 'pv-t');
+  const ja = pvPedido(t), nota = ja ? `<p><b>Já enviaste este pedido a ${new Date(ja).toLocaleDateString('pt-PT')}.</b> Podes enviar de novo se não tiveste resposta.</p>` : '';
+  const op = (v, l) => `<label><input type="radio" name="pv-o" value="${v}"${v === 'Coaching' ? ' checked' : ''}><span>${l}</span></label>`;
+  d.innerHTML = t === 'cancelar'
+    ? `<h3 id="pv-t">Cancelar subscrição</h3>${nota}${op('Coaching', 'Coaching')}${op('Contador Pro', 'Contador Pro')}${op('Coaching e Contador Pro', 'As duas')}
+       <p style="margin-top:10px">O pedido segue já para o teu treinador, para parar as cobranças seguintes. Não precisas de dar um motivo. Manténs o acesso até ao fim do período pago.</p>
+       <div class="pv-b"><button type="button" class="btn btn-ghost" onclick="pvFechar()">Voltar</button><button type="button" class="btn btn-ghost" id="pv-ok" onclick="pvEnviar('cancelar')">Pedir cancelamento</button></div>`
+    : `<h3 id="pv-t">Apagar os meus dados</h3>${nota}<p>Vais pedir ao teu treinador para apagar a tua conta, os treinos, a alimentação, o peso e medidas, as fotografias, a anamnese e as mensagens.</p>
+       <ul><li>Depois de apagados, não é possível recuperar.</li><li>Perdes o acesso à app e o acompanhamento termina.</li><li>As faturas ficam guardadas pelo prazo que a lei fiscal obriga.</li></ul>
+       <p>O pedido é tratado no prazo máximo de 30 dias. Se quiseres uma cópia, descarrega primeiro os teus dados.</p>
+       <div class="pv-b"><button type="button" class="btn btn-ghost" onclick="pvFechar()">Voltar</button><button type="button" class="btn btn-ghost" id="pv-ok" style="color:var(--danger)" onclick="pvEnviar('apagar')">Pedir para apagar</button></div>`;
+  d.insertAdjacentHTML('beforeend', '<div id="pv-err" role="alert"></div>');
+  d.addEventListener('close', () => d.remove());
+  document.body.appendChild(d); d.showModal();
+}
+function pvFechar() { document.getElementById('pv-dlg')?.close(); }
+async function pvEnviar(t) {
+  const ok = document.getElementById('pv-ok'), que = document.querySelector('#pv-dlg input[name="pv-o"]:checked')?.value;
+  const txt = t === 'cancelar' ? `Pedido de cancelamento: quero cancelar a minha subscrição (${que}). Por favor confirma quando estiver feito.`
+    : 'Pedido de apagamento de dados (RGPD): quero que a minha conta e todos os meus dados sejam apagados, e que o meu acompanhamento termine. Por favor confirma quando estiver feito.';
+  ok.disabled = true; ok.textContent = 'A enviar…';
+  try {
+    const m = await window._sbMsgSend(currentUser.id, currentUser.id, 'client', txt);
+    try { localStorage.setItem(_pvKey(t), new Date().toISOString()); } catch (e) {}
+    try { const l = CHAT.msgs[currentUser.id] = CHAT.msgs[currentUser.id] || []; if (m && m.id && !l.some(x => x.id === m.id)) l.push(m); chatRefreshUI(); } catch (e) {}
+    pvFechar(); privRender(); showToast('Pedido enviado. Podes acompanhar a resposta nas mensagens.');
+  } catch (e) {
+    console.warn(e); ok.disabled = false; ok.textContent = 'Tentar outra vez';
+    document.getElementById('pv-err').innerHTML = `<p style="margin:12px 0 0;color:var(--danger)">Não foi possível enviar.</p><p style="margin:4px 0 0">Podes fazer o pedido por <a href="${PV_WA}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">WhatsApp</a>.</p>`;
+  }
+}
+// ── Teclado: elementos clicáveis que não são botões passam a ter foco, Enter e Espaço; Esc fecha janelas ──
+(function () {
+  const SEL = '[onclick]:not(button):not(a):not(input):not(select):not(textarea):not(label):not(summary):not([tabindex])';
+  let t = 0;
+  const run = () => { t = 0; document.querySelectorAll(SEL).forEach(e => {
+    if (/target\s*===?\s*this|stopPropagation\(\)\s*;?\s*$/.test(e.getAttribute('onclick')) || e.id === 'intro') return;
+    e.tabIndex = 0; if (!e.hasAttribute('role') && !e.querySelector('button,a,input,select,textarea')) e.setAttribute('role', 'button');
+  }); };
+  const plan = () => { if (!t) t = setTimeout(() => (window.requestIdleCallback || setTimeout)(run), 400); };
+  const go = () => { plan(); new MutationObserver(m => { if (m.some(x => x.addedNodes.length)) plan(); }).observe(document.body, { childList: true, subtree: true }); };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[onclick][tabindex="0"]:not(button):not(a):not(input):not(select):not(textarea)')) { e.preventDefault(); e.target.click(); }
+    else if (e.key === 'Escape' && !e.defaultPrevented) { const o = [...document.querySelectorAll('.modal-overlay.open')].pop(), c = o && o.querySelector('.modal-close'); if (c) c.click(); }
+  });
+})();
 function pfInfoHTML(pf) {
   const t = (l, vv, full) => `<div class="pf-t${full ? ' full' : ''}"><small>${l}</small><b>${vv ? escH(String(vv)) : '—'}</b></div>`;
   const mac = (pr, h, g, k) => (pr || h || g) ? `<div class="pf-mac"><span><i class="p"></i>${Math.round(_num(pr))}g</span><span><i class="c"></i>${Math.round(_num(h))}g</span><span><i class="g"></i>${Math.round(_num(g))}g</span><b>${k ? Math.round(_num(k)).toLocaleString('pt-PT') + ' kcal' : ''}</b></div>` : '<div class="pf-mac"><span>Por definir pelo teu coach</span></div>';
@@ -10410,12 +10525,20 @@ function anamVal(f) {
   return (document.getElementById(id).value || '').trim();
 }
 let _anPage = 0;
+const anChk = (id, txt) => `<button type="button" class="an-chk an-consent" role="checkbox" aria-checked="false" id="${id}" onclick="this.classList.toggle('on');this.setAttribute('aria-checked',this.classList.contains('on'))"><span class="an-box"></span><span>${txt}</span></button>`;
+const anOn = id => !!document.getElementById(id)?.classList.contains('on');
+function anMenor() { const f = ANAM[0].f.find(x => x.k === 'nasc'), v = anamVal(f), i = v && v !== 'invalid' ? _pfIdade(v) : null; return i !== null && i !== '' && i < 18; }
 function anamneseEnsure() {
   if (!currentUser || currentUser.role !== 'client' || !appData || appData.anamnese || appData.anamneseEnviada) return;
   if (document.getElementById('anam-gate')) return;
   _anPage = 0;
   const pages = ANAM.map((sec, i) => `<section class="an-page" data-p="${i}"><h3>${sec.t}</h3><div class="an-grid">${sec.f.map(anamField).join('')}</div></section>`).join('')
-    + `<section class="an-page" data-p="${ANAM.length}"><h3>Confirmar e enviar</h3><p class="an-note">Revê se está tudo certo. Podes voltar atrás para alterar qualquer resposta.</p><button type="button" class="an-chk an-consent" role="checkbox" aria-checked="false" id="an-consent" onclick="this.classList.toggle('on');this.setAttribute('aria-checked',this.classList.contains('on'))"><span class="an-box"></span><span>Declaro que as informações são verdadeiras e autorizo o tratamento dos meus dados de saúde pela StayPerfit, apenas para elaborar e acompanhar o meu plano.</span></button></section>`;
+    + `<section class="an-page" data-p="${ANAM.length}"><h3>Confirmar e enviar</h3><p class="an-note">Revê se está tudo certo. Podes voltar atrás para alterar qualquer resposta.</p><div id="an-menor" hidden><p class="an-note"><b>Tens menos de 18 anos.</b> Para continuares, o teu responsável legal tem de autorizar o acompanhamento. Pede-lhe que preencha esta parte.</p>
+      <div class="an-grid"><div class="an-f"><label for="an-rl-nome">Nome do responsável legal <span class="an-req">*</span></label><input type="text" id="an-rl-nome" maxlength="120" autocomplete="off"></div><div class="an-f"><label for="an-rl-tel">Telemóvel ou email do responsável <span class="an-req">*</span></label><input type="text" id="an-rl-tel" maxlength="120" autocomplete="off"></div></div>
+      ${anChk('an-c-resp', 'Sou o responsável legal deste menor e autorizo o acompanhamento e o tratamento dos seus dados, incluindo dados de saúde.')}</div>
+      ${anChk('an-c-verdade', 'Declaro que as informações que dei são verdadeiras.')}
+      ${anChk('an-consent', 'Autorizo a StayPerfit a tratar os meus dados de saúde, apenas para elaborar e acompanhar o meu plano.')}
+      <p class="an-note" style="margin-top:12px">Podes retirar esta autorização quando quiseres, em Perfil, Privacidade e conta. Sem estes dados não é possível fazer um plano seguro. Lê a <a href="https://stayperfit.pt/privacidade" target="_blank" rel="noopener" style="color:inherit">Política de Privacidade</a>.</p></section>`;
   const g = document.createElement('div'); g.id = 'anam-gate';
   g.innerHTML = `<div class="an-wrap"><div class="an-head"><span class="eyebrow-chip"><span class="dot"></span>Primeiro acesso</span><h2>Anamnese</h2><p>Preciso de te conhecer bem para montar um plano seguro e feito para ti. São ${ANAM.length + 1} passos curtos. Os campos com <span class="an-req">*</span> são obrigatórios.</p>
   <div class="an-prog"><div class="an-prog-t"><span id="an-step"></span><span id="an-sect"></span></div><div class="an-prog-b"><i id="an-bar"></i></div></div></div>
@@ -10435,6 +10558,7 @@ function anamShow() {
   document.getElementById('an-back').style.visibility = _anPage ? 'visible' : 'hidden';
   document.getElementById('an-btn').textContent = _anPage === n - 1 ? 'Enviar anamnese' : 'Seguinte';
   document.getElementById('an-err').style.display = 'none';
+  if (_anPage === n - 1) document.getElementById('an-menor').hidden = !anMenor();
   document.getElementById('anam-gate').scrollTop = 0;
 }
 function anamCheckPage(i) {
@@ -10465,7 +10589,15 @@ function anamCollect() {
 async function anamSubmit() {
   const err = document.getElementById('an-err'), { r, miss } = anamCollect();
   if (miss.length) { err.textContent = `Falta preencher: ${miss.slice(0, 4).join('; ')}.`; err.style.display = 'block'; return false; }
-  if (!document.getElementById('an-consent').classList.contains('on')) { err.textContent = 'Confirma a declaração para enviar.'; err.style.display = 'block'; return false; }
+  const falha = t => { err.textContent = t; err.style.display = 'block'; return false; };
+  const agora = new Date().toISOString();
+  if (anMenor()) {
+    const rn = document.getElementById('an-rl-nome').value.trim(), rt = document.getElementById('an-rl-tel').value.trim();
+    if (!rn || !rt || !anOn('an-c-resp')) return falha('Falta a autorização do responsável legal.');
+    r.resp_legal = { nome: rn, contacto: rt, data: agora };
+  }
+  if (!anOn('an-c-verdade') || !anOn('an-consent')) return falha('Para enviar, confirma as duas declarações.');
+  r.consentimento = { saude: true, versao: '2026-12-29', data: agora };
   err.style.display = 'none';
   const btn = document.getElementById('an-btn'); btn.disabled = true; btn.textContent = 'A enviar...';
   ['altura', 'peso', 'peso_obj', 'agua', 'sono'].forEach(k => { if (r[k]) r[k] = r[k].replace(',', '.'); });
@@ -10504,6 +10636,7 @@ async function renderAnamneseTab(cd) {
   if (!none(r.ex_nao)) alerts.push('Exercícios a evitar: ' + r.ex_nao);
   ['parq1', 'parq2', 'parq3'].forEach(k => { if (r[k] === 'Sim') alerts.push('Questionário de risco (PAR-Q): resposta "Sim" em "' + ANAM.flatMap(x => x.f).find(f => f.k === k).l + '"'); });
   if (r.parq4 === 'Sim') alerts.push('Grávida ou a amamentar');
+  if (r.resp_legal) alerts.push('Menor de idade. Autorizado por ' + r.resp_legal.nome + ' (' + r.resp_legal.contacto + '). Confirma com o responsável antes de começar.');
   el.innerHTML = `<div class="section-title" style="margin-bottom:6px">Anamnese</div><div style="font-size:13px;color:var(--muted);margin-bottom:14px">Preenchida a ${a.data ? phDateFull(a.data) : '—'}</div>
     ${alerts.length ? `<div class="an-alert"><strong>Pontos de atenção</strong><ul>${alerts.map(x => `<li>${escH(x)}</li>`).join('')}</ul></div>` : '<div class="an-ok">Sem pontos de atenção na saúde.</div>'}
     ${ANAM.map(sec => `<div class="card mb-16"><div class="card-title" style="margin-bottom:8px">${sec.t}</div>${sec.f.map(f => anamBlock(f.l, r[f.k])).join('')}</div>`).join('')}`;
@@ -11359,43 +11492,7 @@ async function fetchFitnessTip() {
   const iconWrap = document.querySelector('.tip-icon-wrap');
   if (iconWrap) iconWrap.innerHTML = '<i class=i-info></i>';
 
-  try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: `És um coach fitness experiente e motivador que fala português europeu (Portugal). 
-Dás dicas práticas, concretas e baseadas em ciência. Escreves de forma direta, entusiasmante e pessoal (tuteia o utilizador). 
-Respondes APENAS em JSON com este formato exato, sem mais nada:
-{"categoria":"<nome da categoria>","titulo":"<título curto e impactante>","dica":"<dica detalhada em 3-5 frases, prática e acionável>","destaque":"<1 frase curta e memorável para destacar>"}`,
-        messages: [{
-          role: 'user',
-          content: `Gera uma dica de fitness sobre o tema: ${cat.tema}. A dica deve ser prática, nova e motivadora para alguém que treina regularmente.`
-        }]
-      })
-    });
-
-    const data = await response.json();
-    const text = data.content?.map(b => b.text || '').join('') || '';
-    const clean = text.replace(/```json|```/g, '').trim();
-    const tip = JSON.parse(clean);
-
-    document.getElementById('tip-content-area').innerHTML = `
-      <div class="tip-category">${tip.categoria || cat.label}</div>
-      <div class="tip-text" style="margin-bottom:14px;">${tip.dica}</div>
-      <div style="background:rgba(255,0,0,.08);border:1px solid rgba(255,0,0,.2);border-radius:10px;padding:12px 14px;">
-        <span style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;">Para recordar</span>
-        <div style="font-size:13px;font-weight:600;margin-top:5px;line-height:1.5;">"${tip.destaque}"</div>
-      </div>`;
-
-    // Update the modal title
-    const titleEl = document.querySelector('.tip-title-text');
-    if (titleEl && tip.titulo) titleEl.textContent = tip.titulo;
-
-  } catch (err) {
-    // Fallback com dicas estáticas caso a API falhe
+  {
     const fallbacks = [
       { titulo: 'Treina com Intenção', dica: 'Cada repetição conta. Foca-te na contração muscular em vez de apenas mover o peso. A qualidade do movimento supera sempre a quantidade — 8 repetições bem feitas valem mais do que 15 descuidadas.', destaque: 'Qualidade antes de quantidade, sempre.' },
       { titulo: 'Proteína é Prioridade', dica: 'Para ganhar ou manter massa muscular, visa ingerir entre 1.6g a 2.2g de proteína por kg de peso corporal por dia. Distribui essa proteína em 3-5 refeições ao longo do dia para maximizar a síntese proteica.', destaque: 'Sem proteína suficiente, o teu treino perde metade do efeito.' },

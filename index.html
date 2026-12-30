@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="202612200041">
+<meta name="app-build" content="202612200042">
 <script>
 window.sentryOnLoad=function(){Sentry.init({environment:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?"production":"development",tracesSampleRate:/(^|\.)stayperfit\.pt$|github\.io$/.test(location.hostname)?0.1:1.0,sendDefaultPii:false,integrations:function(i){return i.filter(function(x){return x.name!=="Replay"})}});
 };
@@ -2018,6 +2018,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .pf-mac b{margin-left:auto;font-size:14px}
 .pf-lock{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.5;padding:4px 2px 16px}
 .pf-lock .gi{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
+.av-bar{display:none;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 10px 10px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface2);font-size:13.5px;color:var(--muted)}
+body.is-admin .av-bar:not([hidden]){display:flex}
+.av-bar .btn{flex:none;min-height:40px}
+.pv-d textarea{width:100%;font-size:16px;line-height:1.45;resize:vertical}
 .pv-l{padding:4px 0!important;overflow:hidden}
 .pv-l :is(a,button){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:12px 16px;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font-family:inherit;font-size:14px;font-weight:500;line-height:1.35;text-align:left;text-decoration:none;cursor:pointer}
 .pv-l>:first-child{border-top:0}.pv-l small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
@@ -3281,6 +3285,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
           <button class="client-detail-tab" onclick="switchClientTab('cd-corrida',this)">Corrida</button>
           <button class="client-detail-tab" onclick="switchClientTab('cd-perfil',this)">Perfil</button>
         </div>
+        <div class="av-bar" id="av-cd" hidden><span>Terminaste as alterações?</span><button type="button" class="btn btn-accent btn-sm" onclick="avAbrir(this.parentElement.dataset.t)"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg> Avisar aluno</button></div>
         <div id="cd-dashboard" class="client-detail-panel active"></div>
         <div id="cd-anamnese" class="client-detail-panel"></div>
         <div id="cd-diario" class="client-detail-panel"></div>
@@ -3638,6 +3643,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 
       <!-- ===== TREINO ===== -->
       <div class="panel" id="panel-treino">
+        <div class="av-bar"><span>Terminaste as alterações?</span><button type="button" class="btn btn-accent btn-sm" onclick="avAbrir('treino')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg> Avisar aluno</button></div>
 
         <!-- ===== ADMIN: editor de plano ===== -->
         <div id="treino-admin-view" style="display:none;">
@@ -3751,6 +3757,7 @@ body.pt-look .food-dd{background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur
 
       <!-- ===== PLANO ALIMENTAR (TREINO + DESCANSO) ===== -->
       <div class="panel" id="panel-plano-alimentar">
+        <div class="av-bar"><span>Terminaste as alterações?</span><button type="button" class="btn btn-accent btn-sm" onclick="avAbrir('alim')"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg> Avisar aluno</button></div>
         <div class="section-title" style="margin-bottom:12px;">Plano Alimentar</div>
         <div id="pa-hoje"></div>
         <!-- Tabs internas -->
@@ -5538,6 +5545,7 @@ function renderClientDetailPanels(clientId) {
 }
 
 function renderClientDetailTab(tabId) {
+  { const av = document.getElementById('av-cd'), t = { 'cd-pa': 'alim', 'cd-corrida': 'corrida' }[tabId]; if (av) { av.hidden = !t; av.dataset.t = t || ''; } }
   if (!appData || !viewingClientId) return;
   const cd = appData;
 
@@ -10209,6 +10217,43 @@ function renderPerfilPro() {
   const n = (getDBSync().ebooks || []).length, ne = document.getElementById('pf-eb-n'); if (ne) ne.textContent = n ? n : '';
   if (_pfAba === 'ebooks') renderEbooks();
   requestAnimationFrame(pfInd);
+}
+// ── Avisar o aluno de alterações ao plano (mensagem no chat, que gera notificação mesmo com a app fechada) ──
+const AV_T = { treino: 'plano de treino', alim: 'plano alimentar', corrida: 'plano de corrida', natacao: 'plano de natação' };
+function avAbrir(tipo) {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  const u = viewingClientId && getDBSync().users.find(x => x.id === viewingClientId);
+  if (!u) { showToast('Escolhe primeiro o aluno no topo da página.', true); return; }
+  if (tipo === 'corrida') tipo = _sport === 'natacao' ? 'natacao' : 'corrida';
+  const pri = String(u.name || '').trim().split(/\s+/)[0] || 'aluno';
+  let ult = 0; try { ult = +localStorage.getItem(`sp_av_${u.id}_${tipo}`) || 0; } catch (e) {}
+  document.getElementById('av-dlg')?.remove();
+  const d = document.createElement('dialog'); d.id = 'av-dlg'; d.className = 'pv-d'; d.setAttribute('aria-labelledby', 'av-t');
+  d.innerHTML = `<h3 id="av-t">Avisar ${escH(pri)}</h3>
+    <p>A mensagem fica no chat e chega como notificação ao telemóvel, mesmo com a app fechada.</p>
+    ${ult ? `<p><b>Último aviso deste plano: ${new Date(ult).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</b></p>` : ''}
+    <textarea id="av-txt" rows="4" maxlength="1000" aria-label="Mensagem para o aluno">${escH(`Olá ${pri}! Atualizei o teu ${AV_T[tipo]}. Abre a app para veres as alterações.`)}</textarea>
+    <div id="av-err" role="alert"></div>
+    <div class="pv-b"><button type="button" class="btn btn-ghost" onclick="document.getElementById('av-dlg').close()">Voltar</button><button type="button" class="btn btn-accent" id="av-ok">Enviar aviso</button></div>`;
+  d.addEventListener('close', () => d.remove());
+  document.body.appendChild(d); d.showModal();
+  const ok = document.getElementById('av-ok'); ok.focus();
+  ok.onclick = () => avEnviar(u.id, pri, tipo);
+}
+async function avEnviar(cid, pri, tipo) {
+  const ok = document.getElementById('av-ok'), err = document.getElementById('av-err'), txt = document.getElementById('av-txt').value.trim();
+  const falha = t => { err.innerHTML = `<p style="margin:12px 0 0;color:var(--danger)">${t}</p>`; ok.disabled = false; ok.textContent = 'Enviar aviso'; };
+  if (!txt) return falha('Escreve a mensagem.');
+  err.innerHTML = ''; ok.disabled = true; ok.textContent = 'A enviar…';
+  // Primeiro garante que o plano está guardado, para o aluno não abrir a versão antiga
+  try { flushAllAutoSaves(); await window._sbSaveDB(getDBSync()); }
+  catch (e) { console.warn(e); return falha('O plano ainda não foi guardado, por isso não enviei o aviso. Verifica a ligação e tenta outra vez.'); }
+  try {
+    const m = await window._sbMsgSend(cid, currentUser.id, 'pt', txt);
+    try { localStorage.setItem(`sp_av_${cid}_${tipo}`, Date.now()); } catch (e) {}
+    try { const l = CHAT.msgs[cid] = CHAT.msgs[cid] || []; if (m && m.id && !l.some(x => x.id === m.id)) l.push(m); chatRefreshUI(); } catch (e) {}
+    document.getElementById('av-dlg')?.close(); showToast(`Aviso enviado a ${pri}.`);
+  } catch (e) { console.warn(e); falha(/demasiadas/i.test(String(e.message)) ? 'Demasiadas mensagens seguidas. Aguarda um minuto.' : /row-level|42501/i.test(String(e.message) + e.code) ? 'Só o treinador deste aluno lhe pode enviar avisos.' : 'Não foi possível enviar. Verifica a ligação e tenta outra vez.'); }
 }
 // ── Privacidade e conta (políticas, exportar dados, cancelar, apagar) ──
 const PV_WA = 'https://wa.me/351915123589';
